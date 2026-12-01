@@ -260,7 +260,7 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
     <div class="card kolom"><div class="kepala"><h3>Rata-rata per kelas</h3><span class="small muted">semua kelas, tidak mengikuti pilihan Kelas di atas</span></div><div class="gulir tinggi"><table id="rk-perkelas"></table></div></div>
     <div class="card kolom">
       <div class="kepala"><h3>Nilai per siswa <span class="small muted" id="rk-n"></span></h3>
-        <div class="row small muted rk-legenda"><span><b class="rk-kurang">68</b> di bawah batas</span><span><i class="rk-st">TH</i> tidak hadir</span><span><i class="rk-st">BL</i> belum mengerjakan</span><span><i class="rk-st">JD</i> terjadwal</span><span>· tidak punya mapel ini</span><span><sup>s</sup> susulan</span></div></div>
+        <div class="row small muted rk-legenda"><span><b class="rk-kurang">68</b> di bawah batas</span><span><i class="rk-st">TH</i> tidak hadir</span><span><i class="rk-st">DT</i> ditahan (tugas menunggak)</span><span><i class="rk-st">BL</i> belum mengerjakan</span><span><i class="rk-st">JD</i> terjadwal</span><span>· tidak punya mapel ini</span><span><sup>s</sup> susulan</span></div></div>
       <div class="gulir" style="max-height:640px;overflow:auto"><table id="rk-siswa" class="rk-tabel"></table></div>
     </div>
   </div>
@@ -389,7 +389,7 @@ function gambar(){
    asm_rekap_nilai: satu sel = siswa × mapel {n, st: nilai|terjadwal|tidak_hadir|belum, sus}. Versi pertama sebelum
    masukan kurikulum (format rapor, peringkat, KKM per mapel menyusul). Batas tuntas diingat per perangkat. */
 let RK=null;
-const RK_KKM="pas_rekap_kkm",RK_KODE={tidak_hadir:"TH",belum:"BL",terjadwal:"JD"};
+const RK_KKM="pas_rekap_kkm",RK_KODE={tidak_hadir:"TH",ditahan:"DT",belum:"BL",terjadwal:"JD"};
 const angkaID=(x,d=1)=>x==null||isNaN(x)?"–":Number(x).toLocaleString("id-ID",{maximumFractionDigits:d});
 const rataRK=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 function rkKkm(){const v=parseInt($("rk-kkm").value,10);return v>=0&&v<=100?v:75}
@@ -406,7 +406,7 @@ function rkData(){
   const SK=baris.filter(s=>!fk||s.kelas===fk),S=SK.filter(s=>!q||String(s.nama||"").toLowerCase().includes(q)||s.nisn.includes(q));
   return {M,kkm,fk,SK,S,semua:baris}}
 function rkPerMapel(M,SK,kkm){return M.map(m=>{const c=SK.map(s=>s.nilai[m]).filter(Boolean),v=c.filter(x=>x.st==="nilai").map(x=>x.n);
-  return {m,peserta:c.length,sudah:v.length,belum:c.filter(x=>x.st==="belum").length,th:c.filter(x=>x.st==="tidak_hadir").length,jd:c.filter(x=>x.st==="terjadwal").length,
+  return {m,peserta:c.length,sudah:v.length,belum:c.filter(x=>x.st==="belum").length,th:c.filter(x=>x.st==="tidak_hadir").length,dt:c.filter(x=>x.st==="ditahan").length,jd:c.filter(x=>x.st==="terjadwal").length,
     sus:c.filter(x=>x.sus).length,rata:rataRK(v),maks:v.length?Math.max(...v):null,min:v.length?Math.min(...v):null,kurang:v.filter(x=>x<kkm).length}})}
 function rkPerKelas(M,semua){const K=[...new Set(semua.map(s=>s.kelas))].sort((a,b)=>a.localeCompare(b,"id",{numeric:true}));
   return K.map(k=>{const S=semua.filter(s=>s.kelas===k);return {k,n:S.length,
@@ -418,12 +418,12 @@ function rkGambar(){
   if(!M.length){$("rk-angka").innerHTML='<p class="muted">Belum ada mapel. Unggah jadwal di tab <b>Jadwal</b> dulu.</p>';return}
   const sel=SK.flatMap(s=>M.map(m=>s.nilai[m]).filter(Boolean)),nilai=sel.filter(c=>c.st==="nilai").map(c=>c.n),hit=st=>sel.filter(c=>c.st===st).length;
   $("rk-angka").innerHTML=[[SK.length,"peserta"],[`${nilai.length}/${sel.length}`,"nilai masuk"],[angkaID(rataRK(nilai)),"rata-rata semua nilai"],
-    [nilai.filter(x=>x<kkm).length,"nilai di bawah "+kkm],[hit("belum"),"belum mengerjakan"],[hit("tidak_hadir"),"tidak hadir"],[hit("terjadwal"),"masih terjadwal"]]
+    [nilai.filter(x=>x<kkm).length,"nilai di bawah "+kkm],[hit("belum"),"belum mengerjakan"],[hit("tidak_hadir"),"tidak hadir"],[hit("ditahan"),"ditahan"],[hit("terjadwal"),"masih terjadwal"]]
     .map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
   $("rk-ket").textContent=`Dimuat pukul ${RK.dimuat.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(":",".")}. Siswa yang belum mengerjakan bisa dibuatkan susulan di tab Pantau → Susulan.`;
   const PM=rkPerMapel(M,SK,kkm);
-  $("rk-mapel").innerHTML=`<thead><tr><th>Mapel</th><th class="n">Peserta</th><th class="n">Sudah</th><th class="n">Belum</th><th class="n">Tidak hadir</th><th class="n">Terjadwal</th><th class="n">Rata-rata</th><th class="n">Tertinggi</th><th class="n">Terendah</th><th class="n">Di bawah ${kkm}</th></tr></thead><tbody>`+
-    PM.map(p=>`<tr><td><b>${esc(p.m)}</b>${p.sus?` <span class="small muted">· ${p.sus} susulan</span>`:""}</td><td class="n">${p.peserta}</td><td class="n">${p.sudah}</td><td class="n">${p.belum||"–"}</td><td class="n">${p.th||"–"}</td><td class="n">${p.jd||"–"}</td>
+  $("rk-mapel").innerHTML=`<thead><tr><th>Mapel</th><th class="n">Peserta</th><th class="n">Sudah</th><th class="n">Belum</th><th class="n">Tidak hadir</th><th class="n">Ditahan</th><th class="n">Terjadwal</th><th class="n">Rata-rata</th><th class="n">Tertinggi</th><th class="n">Terendah</th><th class="n">Di bawah ${kkm}</th></tr></thead><tbody>`+
+    PM.map(p=>`<tr><td><b>${esc(p.m)}</b>${p.sus?` <span class="small muted">· ${p.sus} susulan</span>`:""}</td><td class="n">${p.peserta}</td><td class="n">${p.sudah}</td><td class="n">${p.belum||"–"}</td><td class="n">${p.th||"–"}</td><td class="n">${p.dt||"–"}</td><td class="n">${p.jd||"–"}</td>
       <td class="n"><b>${angkaID(p.rata)}</b></td><td class="n">${p.maks??"–"}</td><td class="n">${p.min??"–"}</td><td class="n">${p.sudah?`${p.kurang} <span class="small muted">(${Math.round(p.kurang/p.sudah*100)}%)</span>`:"–"}</td></tr>`).join("")+"</tbody>";
   const PK=rkPerKelas(M,semua);
   $("rk-perkelas").innerHTML=`<thead><tr><th>Kelas</th><th class="n">Siswa</th>${M.map(m=>`<th class="n">${esc(m)}</th>`).join("")}<th class="n">Rata-rata</th></tr></thead><tbody>`+
@@ -442,7 +442,7 @@ $("rk-xlsx").onclick=e=>jalankanUnduh(e.target,async()=>{
   if(!RK)throw new Error("Rekap belum dimuat");
   const {M,kkm,fk,SK,semua}=rkData(),PM=rkPerMapel(M,SK,kkm),PK=rkPerKelas(M,semua),pos=4;
   const nama=`Rekap_Nilai_${potongNama(RK.asesmen.nama)}${fk?"_"+potongNama(fk):""}_${tglBerkas()}.xlsx`;
-  const info=[["Asesmen",RK.asesmen.nama],["Kelas",fk||"Semua kelas"],["Batas tuntas",String(kkm)],["Keterangan","TH = tidak hadir · BL = belum mengerjakan · JD = terjadwal · – = tidak punya mapel ini"]];
+  const info=[["Asesmen",RK.asesmen.nama],["Kelas",fk||"Semua kelas"],["Batas tuntas",String(kkm)],["Keterangan","TH = tidak hadir · DT = ditahan (tugas menunggak) · BL = belum mengerjakan · JD = terjadwal · – = tidak punya mapel ini"]];
   const merah=v=>typeof v==="number"&&v<kkm?{warna:XL.merah,tebal:true}:null;
   await unduhBukuXLSX({namaBerkas:nama,judulBuku:"Rekap nilai",lembar:[
     {nama:"Nilai per siswa",judul:"Rekap nilai semua mapel",sub:RK.asesmen.nama,info,beku:2,
@@ -451,8 +451,8 @@ $("rk-xlsx").onclick=e=>jalankanUnduh(e.target,async()=>{
      warnaSel:(b,j)=>j>=pos&&j<=pos+M.length?merah(b[j]):null,
      catatan:["Hanya hasil dari sesi asesmen ini (termasuk susulan) yang dihitung. Rata-rata siswa = rata-rata mapel yang sudah dinilai."]},
     {nama:"Per mapel",judul:"Ringkasan per mapel",sub:RK.asesmen.nama,info:info.slice(0,3),beku:1,melintang:false,
-     kolom:[{t:"Mapel",w:24,tebal:true},{t:"Peserta",w:9},{t:"Sudah",w:8},{t:"Belum",w:8},{t:"Tidak hadir",w:9},{t:"Terjadwal",w:10},{t:"Rata-rata",w:10,fmt:"0.0",tebal:true},{t:"Tertinggi",w:10},{t:"Terendah",w:10},{t:"Di bawah "+kkm,w:10}],
-     baris:PM.map(p=>[p.m,p.peserta,p.sudah,p.belum,p.th,p.jd,p.rata==null?"":Math.round(p.rata*10)/10,p.maks??"",p.min??"",p.sudah?p.kurang:""])},
+     kolom:[{t:"Mapel",w:24,tebal:true},{t:"Peserta",w:9},{t:"Sudah",w:8},{t:"Belum",w:8},{t:"Tidak hadir",w:9},{t:"Ditahan",w:9},{t:"Terjadwal",w:10},{t:"Rata-rata",w:10,fmt:"0.0",tebal:true},{t:"Tertinggi",w:10},{t:"Terendah",w:10},{t:"Di bawah "+kkm,w:10}],
+     baris:PM.map(p=>[p.m,p.peserta,p.sudah,p.belum,p.th,p.dt,p.jd,p.rata==null?"":Math.round(p.rata*10)/10,p.maks??"",p.min??"",p.sudah?p.kurang:""])},
     {nama:"Per kelas",judul:"Rata-rata per kelas",sub:RK.asesmen.nama,info:[info[0],info[2]],beku:1,
      kolom:[{t:"Kelas",w:10,tebal:true},{t:"Siswa",w:8},...M.map(m=>({t:m,w:Math.max(9,Math.min(16,m.length+2)),fmt:"0.0"})),{t:"Rata-rata",w:10,fmt:"0.0",tebal:true}],
      baris:PK.map(p=>[p.k,p.n,...p.mp.map(v=>v==null?"":Math.round(v*10)/10),p.rata==null?"":Math.round(p.rata*10)/10]),
@@ -821,9 +821,9 @@ async function gSoal(){
 
 /* ---------------- Dasbor Pantau (Tahap 3d) ---------------- */
 let PT=null,PT_T=null,PT_SESI=null,PT_RUANG=null,PT_OFF=0;
-const STS={belum:"Belum masuk",tunggu:"Menunggu mulai",kerja:"Mengerjakan",keluar:"Keluar halaman",terkunci:"Terkunci",diam:"Tidak aktif",kirim:"Waktu habis",selesai:"Selesai",ditutup:"Ditutup",tidak_hadir:"Tidak hadir"};
-const WARNA_ST={kerja:"var(--hadir)",keluar:"var(--emas)",terkunci:"var(--absen)",diam:"#8B8173",tunggu:"var(--sakit-muda)",kirim:"var(--sakit)",selesai:"var(--sakit)",ditutup:"var(--absen-tua)",belum:"var(--garis-2)",tidak_hadir:"var(--netral-muda)"};
-const URUT_ST=["kerja","keluar","terkunci","diam","tunggu","kirim","selesai","ditutup","belum","tidak_hadir"];
+const STS={belum:"Belum masuk",tunggu:"Menunggu mulai",kerja:"Mengerjakan",keluar:"Keluar halaman",terkunci:"Terkunci",diam:"Tidak aktif",kirim:"Waktu habis",selesai:"Selesai",ditutup:"Ditutup",tidak_hadir:"Tidak hadir",ditahan:"Ditahan (tugas)"};
+const WARNA_ST={kerja:"var(--hadir)",keluar:"var(--emas)",terkunci:"var(--absen)",diam:"#8B8173",tunggu:"var(--sakit-muda)",kirim:"var(--sakit)",selesai:"var(--sakit)",ditutup:"var(--absen-tua)",belum:"var(--garis-2)",tidak_hadir:"var(--netral-muda)",ditahan:"var(--emas)"};
+const URUT_ST=["kerja","keluar","terkunci","diam","tunggu","kirim","selesai","ditutup","belum","ditahan","tidak_hadir"];
 const durasiTeks=ms=>{let s=Math.max(0,Math.round(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const laluTeks=iso=>{if(!iso)return"—";const d=(Date.now()+PT_OFF-Date.parse(iso))/1000;return d<60?Math.max(0,Math.round(d))+" dtk":Math.round(d/60)+" mnt"};
 async function gPantau(){await muatPantau();clearInterval(PT_T);PT_T=setInterval(()=>{if(TAB==="pantau"&&!document.hidden)muatPantau()},15000)}
@@ -870,9 +870,9 @@ function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;$("pt-segar")
   document.querySelectorAll("#pt-umpan [data-lr]").forEach(b=>b.onclick=()=>{PT_RUANG=b.dataset.lr;gambarLaci()});
   $("pt-jejak").innerHTML=P.jejak.map(j=>`<tr><td style="white-space:nowrap">${waktuPendek(j.waktu)}</td><td>${esc(j.oleh)}</td><td>${esc(j.aksi)}</td><td class="small muted">${esc(ringkasRinci(j.rinci))}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">Belum ada.</td></tr>';
 }
-const JUDUL_AKSI={buka_kunci:"Buka kunci",lepas:"Lepas",tambah:"Tambah waktu",izin:"Izinkan masuk",tidak_hadir:"Tidak hadir",hadir:"Batalkan tidak hadir",tutup:"Tutup ujian siswa"};
+const JUDUL_AKSI={buka_kunci:"Buka kunci",lepas:"Lepas",tambah:"Tambah waktu",izin:"Izinkan masuk",tidak_hadir:"Tidak hadir",hadir:"Batalkan",tutup:"Tutup ujian siswa",tahan:"Tahan (tugas menunggak)"};
 async function aksiSiswa(a,nisn,ruang,menit){const x=PT.siswa.find(s=>s.nisn===nisn);
-  if(["lepas","tutup","tidak_hadir"].includes(a)&&!await tanya(JUDUL_AKSI[a]+" — "+(x?x.nama:nisn)+"?",a==="tutup"?"Ujian siswa ini diakhiri; jawaban tersimpan dinilai.":a==="lepas"?"Siswa bisa masuk lagi dari HP lain; jawaban tersimpan ikut pindah.":"Siswa masuk daftar susulan.",JUDUL_AKSI[a]))return;
+  if(["lepas","tutup","tidak_hadir","tahan"].includes(a)&&!await tanya(JUDUL_AKSI[a]+" — "+(x?x.nama:nisn)+(x&&x.mapel?" ("+x.mapel+")":"")+"?",a==="tahan"?"Siswa tidak bisa mengerjakan ujian pelajaran ini sampai tugasnya diselesaikan; bila sedang mengerjakan, langsung dilepas (jawaban tersimpan tetap ada). Mapel lain tidak terpengaruh. Tekan Batalkan untuk membuka kembali; bila sesi sudah lewat, siswa masuk daftar Susulan.":a==="tutup"?"Ujian siswa ini diakhiri; jawaban tersimpan dinilai.":a==="lepas"?"Siswa bisa masuk lagi dari HP lain; jawaban tersimpan ikut pindah.":"Siswa masuk daftar susulan.",JUDUL_AKSI[a]))return;
   try{await rpc("asm_aksi",{p_pin:PIN,p_sesi:PT.sesi.id,p_ruang:ruang,p_aksi:a,p_nisn:nisn,p_menit:menit||null,p_teks:null});toast(JUDUL_AKSI[a]+": "+(x?x.nama:nisn));muatPantau()}catch(e){toast(e.message,6000)}}
 async function aksiRuang(a,ruang,menit,teks){try{await rpc("asm_aksi",{p_pin:PIN,p_sesi:PT.sesi.id,p_ruang:ruang,p_aksi:a,p_nisn:null,p_menit:menit||null,p_teks:teks||null});toast("Tersimpan");muatPantau()}catch(e){toast(e.message,6000)}}
 async function aksiSesi(a){const s=PT.sesi;let menit=null;
@@ -890,12 +890,12 @@ function gambarLaci(){let el=$("laci-ruang");if(!el){el=document.createElement("
       <input type="text" id="lr-pesan" placeholder="Pesan ke layar ruang ini" style="flex:1;min-width:180px"><button class="ghost mini" id="lr-kirim">Kirim</button><a class="small" href="ruang.html?a=${A.asesmen.id}&ruang=${encodeURIComponent(r.ruang)}" target="_blank">Buka layar ruang ↗</a></div>
     <div class="gulir tinggi"><table><thead><tr><th>No</th><th>Siswa</th><th>Mapel</th><th>Status</th><th>Terjawab</th><th>Sisa</th><th>Keluar</th><th>Kabar</th><th>Aksi</th><th>Pindah ruang</th></tr></thead><tbody>
     ${LS.map(x=>{const ak=[];if(x.status==="terkunci")ak.push(`<button class="mini" data-la="buka_kunci" data-n="${x.nisn}">Buka kunci</button>`);
-      if(["kerja","keluar","terkunci","diam","tunggu"].includes(x.status))ak.push(`<button class="ghost mini" data-la="lepas" data-n="${x.nisn}">Lepas</button>`,`<button class="ghost mini" data-la="tambah" data-n="${x.nisn}">+5</button>`,`<button class="ghost mini" data-la="tutup" data-n="${x.nisn}">Tutup</button>`);
-      if(x.status==="belum"){ak.push(`<button class="ghost mini" data-la="izin" data-n="${x.nisn}">Izinkan</button>`,`<button class="ghost mini" data-la="tidak_hadir" data-n="${x.nisn}">Tidak hadir</button>`)}
-      if(x.status==="tidak_hadir")ak.push(`<button class="ghost mini" data-la="hadir" data-n="${x.nisn}">Batalkan</button>`);
-      const sisa=x.batas&&!["selesai","ditutup","belum","tidak_hadir"].includes(x.status)?durasiTeks(Date.parse(x.batas)-kini):"—";
+      if(["kerja","keluar","terkunci","diam","tunggu"].includes(x.status))ak.push(`<button class="ghost mini" data-la="lepas" data-n="${x.nisn}">Lepas</button>`,`<button class="ghost mini" data-la="tambah" data-n="${x.nisn}">+5</button>`,`<button class="ghost mini" data-la="tutup" data-n="${x.nisn}">Tutup</button>`,`<button class="ghost mini" data-la="tahan" data-n="${x.nisn}">Tahan</button>`);
+      if(x.status==="belum"){ak.push(`<button class="ghost mini" data-la="izin" data-n="${x.nisn}">Izinkan</button>`,`<button class="ghost mini" data-la="tidak_hadir" data-n="${x.nisn}">Tidak hadir</button>`,`<button class="ghost mini" data-la="tahan" data-n="${x.nisn}">Tahan</button>`)}
+      if(x.status==="tidak_hadir"||x.status==="ditahan")ak.push(`<button class="ghost mini" data-la="hadir" data-n="${x.nisn}">Batalkan</button>`);
+      const sisa=x.batas&&!["selesai","ditutup","belum","tidak_hadir","ditahan"].includes(x.status)?durasiTeks(Date.parse(x.batas)-kini):"—";
       return`<tr><td>${esc(x.no||"")}</td><td><b>${esc(x.nama)}</b><div class="small muted">${esc(x.kelas||"")}${x.tambah?" · +"+x.tambah+" mnt":""}</div></td><td>${esc(x.mapel)}</td><td><span class="st st-${x.status}">${STS[x.status]||x.status}</span></td>
-        <td>${["belum","tidak_hadir"].includes(x.status)?"—":x.terjawab+"/"+(x.n_soal??"?")}</td><td>${sisa}</td><td>${x.keluar||0}</td><td class="small">${["belum","tidak_hadir"].includes(x.status)?"—":x.status==="selesai"?jam(x.selesai_pada):laluTeks(x.kabar)}</td>
+        <td>${["belum","tidak_hadir","ditahan"].includes(x.status)?"—":x.terjawab+"/"+(x.n_soal??"?")}</td><td>${sisa}</td><td>${x.keluar||0}</td><td class="small">${["belum","tidak_hadir","ditahan"].includes(x.status)?"—":x.status==="selesai"?jam(x.selesai_pada):laluTeks(x.kabar)}</td>
         <td><div class="row" style="gap:4px">${ak.join("")}</div></td>
         <td>${x.status==="belum"||x.status==="tidak_hadir"?`<select data-pr="${x.nisn}"><option value="">—</option>${lain.map(k=>`<option>${esc(k)}</option>`).join("")}</select>`:'<span class="small muted">sudah masuk</span>'}</td></tr>`}).join("")}
     </tbody></table></div></div>`;
@@ -909,7 +909,7 @@ $("btn-susulan-muat").onclick=async()=>{try{const L=await rpc("asm_belum",{p_pin
   if(!L.length){$("pt-susulan").innerHTML='<p class="small muted">Tidak ada siswa yang perlu susulan.</p>';return}
   const besok=new Date(Date.now()+864e5).toLocaleDateString("sv-SE",{timeZone:"Asia/Jakarta"});
   $("pt-susulan").innerHTML=`<div class="gulir" style="max-height:360px;overflow:auto"><table><thead><tr><th><input type="checkbox" id="sl-semua"></th><th>Siswa</th><th>Kelas</th><th>Mapel</th><th>Sesi asal</th><th>Keterangan</th></tr></thead><tbody>
-    ${L.map((x,i)=>`<tr><td><input type="checkbox" data-i="${i}"></td><td>${esc(x.nama)}</td><td>${esc(x.kelas)}</td><td>${esc(x.mapel)} ${esc(x.tingkat)}</td><td>${tglPendek(x.hari)} S${x.ke} · ${esc(x.ruang)}</td><td>${x.hadir==="tidak"?"tidak hadir":"tidak ada hasil"}</td></tr>`).join("")}</tbody></table></div>
+    ${L.map((x,i)=>`<tr><td><input type="checkbox" data-i="${i}"></td><td>${esc(x.nama)}</td><td>${esc(x.kelas)}</td><td>${esc(x.mapel)} ${esc(x.tingkat)}</td><td>${tglPendek(x.hari)} S${x.ke} · ${esc(x.ruang)}</td><td>${x.hadir==="tidak"?"tidak hadir":x.hadir==="ditahan"?"ditahan (tugas menunggak)":"tidak ada hasil"}</td></tr>`).join("")}</tbody></table></div>
     <div class="row" style="align-items:flex-end"><label class="f">Tanggal<input type="text" id="sl-hari" value="${besok}" style="width:120px"></label><label class="f">Jam mulai<input type="text" id="sl-jam" value="07:30" style="width:80px"></label>
       <label class="f">Durasi (menit)<input type="number" id="sl-dur" value="90" style="width:90px"></label><label class="f">Ruang<select id="sl-ruang">${A.ruang.map(r=>`<option>${esc(r.kode)}</option>`).join("")}</select></label>
       <button id="btn-sl-buat">Buat sesi susulan</button></div>
