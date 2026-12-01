@@ -84,12 +84,65 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break
 #konfirm-kumpul .box{max-width:420px;width:100%;background:#fff;color:var(--ink);border-radius:14px;padding:20px;text-align:center}
 #konfirm-kumpul .box button{width:100%;min-height:46px}
 /* Bantu siswa lintas sesi (1 Des 2026): pantauan pusat lewat HP */
-#bantu .bt-siswa{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
-#bantu .bt-siswa .nm{flex:1 1 220px;min-width:0}
-#bantu .bt-siswa .ak{display:flex;gap:8px;flex-wrap:wrap}
-#bantu .bt-siswa .ak button{min-height:40px;padding:8px 14px}
-#bantu .bt-siswa.beres{opacity:.55}
-#bantu #bt-cari{width:100%;margin-top:8px;font-size:16px}
+/* Tampilan diperindah 1 Des 2026: kepala dengan ringkasan, kartu per siswa bergaris warna status, bilah terjawab */
+#bantu{padding:0;overflow:hidden;box-shadow:var(--bayang-2)}
+#bantu .bt-kepala{background:var(--gelap);color:#fff;padding:14px 16px 12px;border-bottom:3px solid var(--kuning)}
+#bantu .bt-kepala h2{color:#fff;margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+#bantu .bt-kepala h2 svg{width:20px;height:20px;flex:0 0 auto;stroke:var(--kuning);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bantu .bt-kepala .sub{font-size:12.5px;color:var(--tinta-terang-2);margin-top:2px}
+#bantu .bt-kepala button.mini{background:transparent;color:var(--kuning);border:1.5px solid rgba(220,192,110,.55);padding:6px 12px;font-size:13px;min-height:34px}
+#bantu .bt-kepala button.mini:hover{background:rgba(255,255,255,.08)}
+#bantu .bt-ringkas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#bantu .bt-ringkas span{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;display:inline-flex;align-items:center;gap:6px}
+#bantu .bt-ringkas span i{width:8px;height:8px;border-radius:50%;display:inline-block}
+#bantu .bt-badan{padding:12px 16px 14px}
+#bantu .bt-cari-w{position:relative}
+#bantu .bt-cari-w svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--tinta-3);fill:none;stroke-width:2;pointer-events:none}
+#bantu #bt-cari{width:100%;font-size:16px;padding:11px 12px 11px 40px;border:1px solid var(--line);border-radius:10px;background:var(--kertas-3);color:var(--ink);font-family:inherit}
+#bantu #bt-cari:focus{background:#fff;border-color:var(--gelap)}
+#bantu .bt-waktu{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:13px;color:var(--muted)}
+#bantu .bt-step{display:inline-flex;align-items:stretch;border:1.5px solid var(--gelap);border-radius:9px;overflow:hidden;background:#fff}
+#bantu .bt-step button{background:#fff;color:var(--gelap);border:0;border-radius:0;padding:4px 12px;font-size:17px;min-height:36px;line-height:1}
+#bantu .bt-step button:hover{background:var(--kertas-3)}
+#bantu .bt-step input{width:52px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;font-size:15px;font-weight:700;color:var(--gelap);font-family:inherit;-moz-appearance:textfield}
+#bantu .bt-step input::-webkit-inner-spin-button,#bantu .bt-step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#bantu #bt-info{margin-top:12px;font-size:13px;color:var(--muted)}
+#bantu #bt-massal{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#bantu #bt-massal:empty{display:none}
+#bantu #bt-massal button{padding:9px 14px;font-size:14px}
+#bantu .bt-kosong{display:flex;align-items:center;gap:12px;margin-top:10px;padding:14px;border-radius:12px;background:var(--hadir-muda);color:var(--hadir-tua);font-size:14px}
+#bantu .bt-kosong svg{width:28px;height:28px;flex:0 0 auto;stroke:var(--hadir);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bt-daftar{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#bantu .bt-siswa{--st:var(--garis-2);--st-muda:var(--kertas-3);position:relative;border:1px solid var(--line);border-left:5px solid var(--st);border-radius:12px;background:#fff;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;box-shadow:var(--bayang-1);transition:opacity .2s}
+#bantu .bt-siswa.st-habis{--st:var(--absen);--st-muda:var(--absen-muda)}
+#bantu .bt-siswa.st-diam{--st:var(--emas);--st-muda:var(--emas-muda)}
+#bantu .bt-siswa.st-dilepas{--st:var(--sakit);--st-muda:var(--sakit-muda)}
+#bantu .bt-siswa.st-kerja{--st:var(--hadir);--st-muda:var(--hadir-muda)}
+#bantu .bt-siswa .nm{flex:1 1 230px;min-width:0}
+#bantu .bt-siswa .nm b{font-size:15px;color:var(--ink)}
+#bantu .bt-siswa .kls{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:6px;background:var(--kertas-3);color:var(--tinta-2);margin-left:4px;vertical-align:1px}
+#bantu .bt-siswa .kls b{font-size:12px;color:var(--gelap)}
+#bantu .bt-siswa .ujn{font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bantu .bt-siswa .baris{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}
+#bantu .bt-siswa .st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--st-muda);color:var(--st)}
+#bantu .bt-siswa .st i{width:7px;height:7px;border-radius:50%;background:var(--st)}
+#bantu .bt-siswa.st-kerja .st i{animation:bt-denyut 1.6s ease-in-out infinite}
+@keyframes bt-denyut{50%{opacity:.25}}
+#bantu .bt-siswa .ket{font-size:12.5px;color:var(--muted)}
+#bantu .bt-siswa .ket b{color:var(--ink)}
+#bantu .bt-siswa .ket .bad{color:var(--absen);font-weight:700}
+#bantu .bt-siswa .prog{flex:0 1 160px;min-width:120px;font-size:12px;color:var(--muted)}
+#bantu .bt-siswa .prog .bar{height:7px;margin:4px 0 0;background:var(--kertas-3)}
+#bantu .bt-siswa .prog .bar>i{background:var(--gelap-2)}
+#bantu .bt-siswa .prog b{color:var(--ink);font-variant-numeric:tabular-nums}
+#bantu .bt-siswa .ak{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+#bantu .bt-siswa .ak button{min-height:40px;padding:8px 14px;font-size:14px}
+#bantu .bt-siswa .saran{flex:1 1 100%;font-size:12.5px;color:var(--tinta-2);background:var(--kertas-3);border-radius:8px;padding:6px 10px}
+#bantu .bt-siswa.beres{opacity:.6}
+#bantu .bt-lama{margin-top:10px;border:1px dashed var(--garis-2);border-radius:12px;padding:8px 12px;background:var(--kertas)}
+#bantu .bt-lama summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--tinta-2);padding:4px 0}
+#bantu .bt-lama[open] summary{margin-bottom:8px}
+@media (max-width:520px){#bantu .bt-siswa .ak{margin-left:0;width:100%}#bantu .bt-siswa .ak button{flex:1}#bantu .bt-siswa .prog{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){#bantu .bt-siswa.st-kerja .st i{animation:none}}
 .pantau-to #bantu{display:none!important}
 /* PAS (20 Okt 2026): layar menunggu, jeda, pesan pengawas */
 #jeda{position:fixed;inset:0;background:rgba(29,42,58,.94);color:#fff;z-index:var(--lapis-tirai);display:flex;align-items:center;justify-content:center;padding:20px}#jeda .box{max-width:420px;background:#fff;color:var(--ink);border-radius:14px;padding:20px;text-align:center}
@@ -487,12 +540,17 @@ button.ns-salin.ok{background:var(--good-soft);color:var(--good);border-color:va
     <div class="row"><button id="btn-se-baru" class="kelola-only">+ Buka latihan / tryout</button><button type="button" class="ds-muat" id="btn-se-muat"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Muat ulang</button><span id="se-info" class="small muted"></span></div>
   </div>
   <div class="card" id="bantu">
-    <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Bantu siswa <span class="muted small" style="font-weight:400">semua sesi yang berjalan</span></h2><button type="button" class="ghost mini" id="bt-muat">Muat ulang</button></div>
-    <input type="search" id="bt-cari" placeholder="Cari nama, NISN, atau kelas Matdas (mis. MD11-1)…" autocomplete="off" spellcheck="false" aria-label="Cari nama, NISN, atau kelas Matdas di semua sesi">
-    <div class="row" style="margin-top:8px;align-items:center;gap:6px"><span class="small">Tambah waktu</span><button type="button" class="ghost mini" id="bt-kurang" aria-label="Kurangi menit">−</button><input type="number" id="bt-menit" min="1" max="60" value="5" inputmode="numeric" style="width:64px;text-align:center" aria-label="Jumlah menit tambahan"><button type="button" class="ghost mini" id="bt-tambah" aria-label="Tambah menit">+</button><span class="small">menit</span><span class="small muted">dihitung dari sekarang bila waktunya sudah habis</span></div>
-    <div class="small muted" id="bt-info" style="margin-top:6px"></div>
-    <div class="row" id="bt-massal" style="margin-top:6px"></div>
-    <div id="bt-daftar"></div>
+    <div class="bt-kepala">
+      <div class="row" style="justify-content:space-between;align-items:center;margin:0;gap:8px"><div><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M9 12h6M12 9v6"/></svg>Bantu siswa</h2><div class="sub">Semua sesi latihan &amp; tryout yang berjalan · diperbarui tiap 20 detik</div></div><button type="button" class="mini" id="bt-muat">Muat ulang</button></div>
+      <div class="bt-ringkas" id="bt-ringkas"></div>
+    </div>
+    <div class="bt-badan">
+      <div class="bt-cari-w"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="bt-cari" placeholder="Cari nama, NISN, atau kelas Matdas (mis. MD11-1)…" autocomplete="off" spellcheck="false" aria-label="Cari nama, NISN, atau kelas Matdas di semua sesi"></div>
+      <div class="bt-waktu"><span>Tambah waktu</span><span class="bt-step"><button type="button" id="bt-kurang" aria-label="Kurangi menit">−</button><input type="number" id="bt-menit" min="1" max="60" value="5" inputmode="numeric" aria-label="Jumlah menit tambahan"><button type="button" id="bt-tambah" aria-label="Tambah menit">+</button></span><span>menit · dihitung dari sekarang bila waktunya sudah habis</span></div>
+      <div id="bt-info"></div>
+      <div id="bt-massal"></div>
+      <div id="bt-daftar"></div>
+    </div>
   </div>
   <div class="card hidden" id="se-form">
     <h2>Buka latihan / tryout</h2>
@@ -1296,31 +1354,53 @@ let BT_ROWS=[],BT_T=null,BT_SIBUK=false,BT_KINI=new Date(),BT_CARI="";
 const btMenit=()=>{const v=parseInt($("bt-menit").value,10);return isNaN(v)?5:Math.min(60,Math.max(1,v))};
 // Tes Matdas: tampilkan kelas Matdas (kelompok MD) — permintaan siswa datang per kelas Matdas; kelas sekolah tetap disertakan
 const kelasTampil=(r,ujian)=>/^MATDAS/i.test(ujian||"")&&r.kelompok_md?`<b>${esc(r.kelompok_md)}</b> <span class="muted">${esc(r.kelas)}</span>`:esc(r.kelas);
-const BT_ST={habis:["pill bad","Waktu habis, belum terkirim"],diam:["pill warn","Tidak aktif > 3 mnt"],dilepas:["pill","Dilepas · menunggu masuk lagi"],kerja:["pill good","Mengerjakan"],selesai:["pill","Selesai"]};
+const BT_ST={habis:"Waktu habis, belum terkirim",diam:"Tidak aktif > 3 mnt",dilepas:"Dilepas · menunggu masuk lagi",kerja:"Mengerjakan",selesai:"Selesai"};
+const BT_WARNA={habis:"var(--absen)",diam:"var(--emas)",dilepas:"var(--sakit)",kerja:"var(--hadir)"};
+// Waktu habis > 2 jam lalu di sesi yang masih terbuka berhari-hari (mis. latihan seminggu): dilipat agar tidak menutupi yang mendesak
+const btLama=(r,kini)=>r.status==="habis"&&r.batas&&kini-new Date(r.batas)>2*3600e3;
+// Saran singkat untuk pengawas: apa yang sebaiknya dilakukan pada siswa ini
+function btSaran(r){const j=+r.n_jawab||0,m=+r.n_masuk||0;
+  if(r.status==="habis")return (j?`${j} jawaban tersimpan dan belum dinilai. `:"Belum ada jawaban tersimpan. ")+
+    (r.boleh_tambah?"Bila siswa masih perlu menyelesaikan, tekan <b>+ menit</b> tepat saat ia siap (waktu dihitung dari sekarang), lalu siswa masuk lagi dengan NISN.":"Tambah waktu hanya oleh guru pembuka sesi, operator, atau kurikulum.");
+  if(r.status==="diam")return "HP tidak mengirim tanda aktif > 3 menit (layar mati, keluar aplikasi, atau sinyal putus). Tanyakan siswa; bila HP bermasalah, tekan <b>Lepas</b> lalu siswa masuk di HP lain — jawaban ikut.";
+  if(r.status==="dilepas")return "Sudah dilepas. Minta siswa membuka tautan dan masuk lagi dengan NISN.";
+  if(m>=4&&!j)return `Sudah masuk ${m}× tetapi belum ada jawaban tersimpan — kemungkinan soal tidak terbuka di HP ini. Sarankan pindah HP/peramban lain.`;
+  return ""}
 async function muatBantu(diam){const cari=$("bt-cari").value.trim();if(cari.length===1||BT_SIBUK)return;if(!diam)$("bt-info").textContent="Memuat…";
   try{const j=await rpc("tka_pantau_bantu",{p_pin:PIN,p_cari:cari});if(cari!==$("bt-cari").value.trim()||BT_SIBUK)return;
     BT_ROWS=j.siswa||[];BT_KINI=new Date(j.sekarang);BT_CARI=cari;const gulir=simpanGulir($("bantu"));renderBantu(BT_KINI,cari);gulir()}
   catch(e){$("bt-info").innerHTML=`<span class="pill bad">${esc(e.message)}</span>`}}
+function kartuBantu(r,kini){const sisa=["kerja","diam","dilepas"].includes(r.status)&&r.batas?Math.max(0,Math.ceil((new Date(r.batas)-kini)/60000)):null;
+  const ak=[];if(r.status==="kerja"||r.status==="diam")ak.push(`<button type="button" class="ghost" data-bl="1" title="Siswa bisa masuk lagi di HP lain; jawaban tersimpan ikut">Lepas</button>`);
+  if(r.boleh_tambah&&r.status!=="selesai")ak.push(`<button type="button" class="${r.status==="habis"?"soft":"ghost"}" data-bt="1" title="Tambah waktu siswa ini; bila waktunya sudah habis, dihitung dari sekarang">+${btMenit()} menit</button>`);
+  const ket=[];if(sisa!==null)ket.push(`sisa <b${sisa<=5?' class="bad"':""}>${sisa} mnt</b>`);
+  if(r.status==="habis"&&r.batas)ket.push(`habis ${tglJam(r.batas)}`);
+  if(r.status==="selesai"&&r.nilai!=null)ket.push(`nilai <b>${esc(r.nilai)}</b>`);
+  if(+r.n_masuk>1)ket.push(`<span title="Pindah HP/peramban atau dilepas"${+r.n_masuk>=4?' class="bad"':""}>masuk ${r.n_masuk}×</span>`);
+  const n=+r.n_jawab||0,ns=+r.n_soal||0,pr=ns?Math.min(100,Math.round(n/ns*100)):0,saran=btSaran(r);
+  return `<div class="bt-siswa st-${esc(r.status)}" data-s="${r.sesi_id}" data-n="${esc(r.nisn)}"><div class="nm"><b>${esc(r.nama)}</b><span class="kls">${kelasTampil(r,r.ujian)}</span>`+
+    `<div class="ujn" title="${esc(r.judul)}">${esc(r.judul)}</div><div class="baris"><span class="st"><i></i>${BT_ST[r.status]||esc(r.status)}</span>${ket.length?`<span class="ket">${ket.join(" · ")}</span>`:""}</div></div>`+
+    (r.status!=="selesai"?`<div class="prog"><b>${n}</b>/${ns||"?"} terjawab<div class="bar"><i style="width:${pr}%"></i></div></div>`:"")+
+    `<div class="ak">${ak.join("")}</div>${saran&&r.status!=="selesai"?`<div class="saran">${saran}</div>`:""}</div>`}
 function renderBantu(kini,cari){const R=BT_ROWS,kini2=jam(new Date());
-  const diam=R.filter(r=>r.status==="diam"),habis=R.filter(r=>r.status==="habis"&&r.boleh_tambah);
-  $("bt-info").textContent=cari?(R.length?`${R.length} siswa cocok dengan "${cari}"`:`Tidak ada siswa "${cari}" di sesi yang sedang berjalan atau ditutup < 2 jam lalu.`)
-    :(R.length?`${R.length} siswa perlu dibantu · diperbarui ${kini2}`:`Tidak ada siswa yang perlu dibantu · diperbarui ${kini2}. Ketik nama untuk mencari siswa tertentu.`);
+  const lama=cari?[]:R.filter(r=>btLama(r,kini)),utama=cari?R:R.filter(r=>!btLama(r,kini));
+  const diam=utama.filter(r=>r.status==="diam"),habis=utama.filter(r=>r.status==="habis"&&r.boleh_tambah);
+  const hit={};utama.forEach(r=>hit[r.status]=(hit[r.status]||0)+1);
+  $("bt-ringkas").innerHTML=Object.keys(BT_WARNA).filter(k=>hit[k]).map(k=>`<span><i style="background:${BT_WARNA[k]}"></i>${hit[k]} ${BT_ST[k].split(/[,·>]/)[0].trim().toLowerCase()}</span>`).join("")+
+    (lama.length?`<span><i style="background:var(--tinta-terang-3)"></i>${lama.length} tertunda lama</span>`:"");
+  $("bt-info").textContent=cari?(R.length?`${R.length} siswa cocok dengan "${cari}" · diperbarui ${kini2}`:`Tidak ada siswa "${cari}" di sesi yang sedang berjalan atau ditutup < 2 jam lalu.`)
+    :(utama.length?`${utama.length} siswa perlu dibantu · diperbarui ${kini2}`:`Diperbarui ${kini2}`);
   $("bt-massal").innerHTML=cari?"":(diam.length?`<button type="button" class="soft" data-bm="lepas">Lepas semua yang tidak aktif (${diam.length})</button>`:"")+
     (habis.length?`<button type="button" class="soft" data-bm="tambah">+${btMenit()} menit semua yang waktunya habis (${habis.length})</button>`:"");
-  $("bt-daftar").innerHTML=R.map(r=>{const [c,l]=BT_ST[r.status]||["pill",r.status];
-    const sisa=["kerja","diam","dilepas"].includes(r.status)&&r.batas?Math.max(0,Math.ceil((new Date(r.batas)-kini)/60000)):null;
-    const ak=[];if(r.status==="kerja"||r.status==="diam")ak.push(`<button type="button" class="ghost" data-bl="1" title="Siswa bisa masuk lagi di HP lain; jawaban tersimpan ikut">Lepas</button>`);
-    if(r.boleh_tambah&&r.status!=="selesai")ak.push(`<button type="button" class="ghost" data-bt="1" title="Tambah waktu siswa ini; bila waktunya sudah habis, dihitung dari sekarang">+${btMenit()} menit</button>`);
-    return `<div class="bt-siswa" data-s="${r.sesi_id}" data-n="${esc(r.nisn)}"><div class="nm"><b>${esc(r.nama)}</b> <span class="small">${kelasTampil(r,r.ujian)}</span><div class="small muted">${esc(r.judul)}</div></div>`+
-      `<div class="small"><span class="${c}">${l}${r.status==="selesai"&&r.nilai!=null?" · nilai "+r.nilai:""}</span>${sisa!==null?` · sisa <b>${sisa} mnt</b>`:""}`+
-      `${r.status!=="selesai"?` · ${r.n_jawab}/${r.n_soal||"?"} terjawab`:""}${r.n_masuk>1?` · <span class="pill warn" title="Pindah HP/browser atau dilepas">masuk ${r.n_masuk}×</span>`:""}</div>`+
-      `<div class="ak">${ak.join("")}</div></div>`}).join("")}
+  const kosong=!cari&&!utama.length?`<div class="bt-kosong"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg><div><b>Semua siswa aman.</b><br>Tidak ada yang perlu dibantu saat ini. Ketik nama di atas untuk mencari siswa tertentu.</div></div>`:"";
+  $("bt-daftar").innerHTML=kosong+utama.map(r=>kartuBantu(r,kini)).join("")+
+    (lama.length?`<details class="bt-lama"${$("bt-daftar").querySelector(".bt-lama[open]")?" open":""}><summary>Waktu habis lebih dari 2 jam lalu, sesi masih dibuka (${lama.length}) — tidak mendesak</summary><div style="display:flex;flex-direction:column;gap:8px">${lama.map(r=>kartuBantu(r,kini)).join("")}</div></details>`:"")}
 function tandaiBantu(k,t){k.classList.add("beres");const a=k.querySelector(".ak");if(a)a.innerHTML=`<span class="pill good">✓ ${esc(t)}</span>`}
 async function aksiBantu(el,jenis){const k=el.closest(".bt-siswa"),id=+k.dataset.s,nisn=k.dataset.n;el.disabled=true;
   try{if(jenis==="lepas"){await rpc("tka_sesi_lepas",{p_pin:PIN,p_id:id,p_nisn:nisn});tandaiBantu(k,"Dilepas — siswa bisa masuk lagi")}
     else{const x=await rpc("tka_bantu_tambah",{p_pin:PIN,p_id:id,p_nisn:nisn,p_menit:btMenit()});tandaiBantu(k,"Waktu s.d. "+jam(x.batas||x.sampai))}}
   catch(e){el.disabled=false;toast("Gagal: "+e.message)}}
-async function massalBantu(jenis){const R=BT_ROWS.filter(r=>jenis==="lepas"?r.status==="diam":r.status==="habis"&&r.boleh_tambah);if(!R.length)return;
+async function massalBantu(jenis){const R=BT_ROWS.filter(r=>jenis==="lepas"?r.status==="diam":r.status==="habis"&&r.boleh_tambah&&!btLama(r,BT_KINI));if(!R.length)return;
   if(!confirm(jenis==="lepas"?`Lepas ${R.length} siswa yang tidak aktif lebih dari 3 menit? Mereka bisa masuk lagi; jawaban tersimpan ikut.`:`Beri ${R.length} siswa yang waktunya habis ${btMenit()} menit lagi (dihitung dari sekarang)?`))return;
   const mn=btMenit();BT_SIBUK=true;let ok=0,gagal=0;$("bt-massal").innerHTML=`<span class="pill warn">Memproses ${R.length} siswa…</span>`;
   for(const r of R){const k=document.querySelector(`#bt-daftar .bt-siswa[data-s="${r.sesi_id}"][data-n="${r.nisn}"]`);
