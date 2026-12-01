@@ -68,6 +68,13 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
 .naskah td select{max-width:260px}
 /* Folder Soal: tabel bergulir sendiri agar baris judul tetap terlihat (1 Des 2026) */
 .gulir.naskah{max-height:70vh;overflow:auto}
+/* Penanda hari & batas sesi (1 Des 2026) */
+.naskah tr.hari-kepala td{background:var(--emas-kabut);border-top:2px solid var(--emas);border-bottom:1px solid var(--garis-2);padding:9px 12px;font-weight:700;color:var(--gelap);font-size:13.5px;letter-spacing:.01em}
+.naskah tr.hari-kepala:first-child td{border-top:0}
+.naskah tr.hari-kepala td span{font-weight:400;color:var(--tinta-2);font-size:12px;margin-left:6px}
+.naskah tr.akhir-sesi td{border-bottom:2px solid #A89A7E}
+.naskah td.sel-sesi .lbl-sesi{display:block;color:var(--tinta);margin-bottom:2px}
+.naskah td.sel-sesi .lbl-sesi i{font-style:normal;color:var(--tinta-2);margin-left:4px}
 .kode{font-family:ui-monospace,Consolas,monospace;font-weight:700;letter-spacing:.06em}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120%);background:var(--gelap);color:#fff;padding:10px 16px;border-radius:10px;z-index:300;opacity:0;transition:.25s;max-width:calc(100% - 32px)}
 .toast.show{transform:translateX(-50%);opacity:1}
@@ -232,7 +239,7 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
         <span class="pill" id="s-progres"></span></div>
       <div class="row small" style="justify-content:space-between"><span id="s-saring"></span>
         <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="s-semua-paket"> Tampilkan semua paket di bank soal</label></div>
-      <div class="gulir naskah"><table><thead><tr><th>Mapel</th><th>Kelas</th><th>Dipakai</th><th>Penyusun <span class="small muted" style="font-weight:400">(otomatis: pengunggah paket)</span></th><th>Paket soal</th><th>Status</th></tr></thead><tbody id="t-naskah"></tbody></table></div>
+      <div class="gulir naskah"><table><thead><tr><th>Tanggal · sesi (kelompok)</th><th>Kelas</th><th>Mapel</th><th>Penyusun <span class="small muted" style="font-weight:400">(otomatis: pengunggah paket)</span></th><th>Paket soal</th><th>Status</th></tr></thead><tbody id="t-naskah"></tbody></table></div>
     </div>
   </div>
 
@@ -790,8 +797,19 @@ async function gSoal(){
     return Object.keys(m).sort().map(k=>({d:m[k].d,kel:m[k].kel.sort(urutKelas)}))};
   const NS=ns.map(n=>({n,ss:sesiNaskah(n)})).sort((a,b)=>{const ka=a.ss.length?kunciSesi(a.ss[0].d):"~",kb=b.ss.length?kunciSesi(b.ss[0].d):"~";
     return ka.localeCompare(kb)||urutKelas(a.n.tingkat,b.n.tingkat)||String(a.n.mapel).localeCompare(String(b.n.mapel),"id")});
-  $("t-naskah").innerHTML=NS.map(({n,ss})=>`<tr><td><b>${esc(n.mapel)}</b></td><td>${esc(n.tingkat)}</td>
-    <td class="small">${ss.map(x=>`${tglPendek(x.d.hari)} S${x.d.ke} (${x.kel.map(esc).join(", ")})`).join("<br>")||'<span class="muted">tidak dipakai</span>'}</td>
+  // Urutan kolom (permintaan user 1 Des 2026): Tanggal · sesi, Kelas, Mapel.
+  // Baris penanda tiap hari; garis tebal di akhir tiap sesi; label sesi + jam hanya di baris pertama sesinya.
+  const SESI_J={};A.sesi.forEach(s=>{if(!s.batal&&(!SESI_J[kunciSesi(s)]||s.jenis==="jadwal"))SESI_J[kunciSesi(s)]=s});
+  const kunciNS=x=>x.ss.length?kunciSesi(x.ss[0].d):"~",hariNS=x=>x.ss.length?x.ss[0].d.hari:"";
+  const lblSesi=d=>{const s=SESI_J[kunciSesi(d)];return`<b>Sesi ${d.ke}</b>${s?`<i>${jam(s.mulai)}–${jam(s.akhir)}</i>`:""}`};
+  const barisNaskah=({n,ss},i)=>{const k=kunciNS(NS[i]),h=hariNS(NS[i]);let pre="";
+    if(!i||hariNS(NS[i-1])!==h){const isi=NS.filter(x=>hariNS(x)===h);
+      pre=`<tr class="hari-kepala"><td colspan="6">${h?esc(tglPanjang(h)):"Tidak dipakai di jadwal"}${h?`<span>${new Set(isi.map(kunciNS)).size} sesi · ${isi.length} laci</span>`:""}</td></tr>`}
+    const awal=!i||kunciNS(NS[i-1])!==k,akhir=i===NS.length-1||kunciNS(NS[i+1])!==k;
+    const sel=ss.length?ss.map((x,j)=>`${j===0?(awal?`<span class="lbl-sesi">${lblSesi(x.d)}</span>`:""):`<span class="lbl-sesi">${esc(tglPendek(x.d.hari))} · ${lblSesi(x.d)}</span>`}<span class="muted">${x.kel.map(esc).join(", ")}</span>`).join("<br>"):'<span class="muted">tidak dipakai</span>';
+    return pre+`<tr${akhir?' class="akhir-sesi"':""}><td class="small sel-sesi">${sel}</td>
+    <td>${esc(n.tingkat)}</td><td><b>${esc(n.mapel)}</b></td>`};
+  $("t-naskah").innerHTML=NS.map(({n,ss},i)=>barisNaskah({n,ss},i)+`
     <td><select data-guru="${n.id}">${opsiGuru(n.penyusun)}</select></td>
     <td><select data-paket="${n.id}">${opsiPaket(n)}</select>${n.paket&&n.paket_judul?`<div class="small muted">${n.n_soal} soal</div>`:""}</td>
     <td><select data-st="${n.id}">${Object.entries(ST_NASKAH).map(([k,[l]])=>`<option value="${k}" ${k===n.status?"selected":""}>${l}</option>`).join("")}</select> <span class="pill ${ST_NASKAH[n.status][1]}">${ST_NASKAH[n.status][0]}</span></td></tr>`).join("")||'<tr><td colspan="6" class="muted">Laci naskah muncul setelah jadwal diunggah.</td></tr>';
