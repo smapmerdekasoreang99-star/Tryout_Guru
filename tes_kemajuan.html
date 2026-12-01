@@ -122,13 +122,21 @@ $("btn-bukan").onclick = () => { NISN = ""; $("kotak-konfirm").classList.add("hi
 $("btn-mulai").onclick = async () => {
   galat("galat2", "");
   const lain = ujianTerbuka();
-  if (lain) { galat("galat2", `Masih ada ujian yang belum selesai di perangkat ini (${lain.nama || "siswa lain"}). Selesaikan dulu di halaman ujian, lalu kembali ke sini.`); return; }
+  // Pengerjaan milik siswa yang sama (mis. sudah dilepas pengawas): server yang memutuskan.
+  // Bila server mengizinkan, sisa di HP dihapus; jawaban tersimpan di server ikut pindah (1 Des 2026).
+  const milikSendiri = lain && String(lain.nisn || "") === NISN;
+  if (lain && !milikSendiri) { galat("galat2", `Masih ada ujian yang belum selesai di perangkat ini (${lain.nama || "siswa lain"}). Selesaikan dulu di halaman ujian, lalu kembali ke sini.`); return; }
   const b = $("btn-mulai"); b.disabled = true; b.textContent = "Membuka soal…";
   try {
     const m = await rpc("tka_kemajuan_masuk", { p_nisn: NISN });
+    if (milikSendiri) { try { localStorage.removeItem(KUNCI_SESI); } catch (e) {} }
     localStorage.setItem(KUNCI_TUNGGU, JSON.stringify({ token: m.token }));
     location.href = "index.html";
-  } catch (e) { galat("galat2", e.message); b.disabled = false; b.textContent = "Ya, benar — mulai mengerjakan"; }
+  } catch (e) {
+    // Belum dilepas dan ujiannya masih di HP ini: lanjutkan saja di halaman ujian.
+    if (milikSendiri && /perangkat lain/i.test(e.message)) { location.href = "index.html"; return; }
+    galat("galat2", e.message); b.disabled = false; b.textContent = "Ya, benar — mulai mengerjakan";
+  }
 };
 if (!SB) galat("galat", "Server belum diatur. Hubungi admin.");
 </script>
