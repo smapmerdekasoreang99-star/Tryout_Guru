@@ -978,14 +978,17 @@ async function submit(auto,pesan){if(S.submitted)return;const kurang=S.order.fil
   clearInterval(tick);clearInterval(DENYUT);$("kunci").classList.add("hidden");$("konfirm-kumpul").classList.add("hidden");S.submitted=true;S.payload=buildPayload();save();show("v-result");$("r-kode").value=b64e(S.payload);
   // pengumpulan otomatis serentak (waktu habis / sesi ditutup) disebar dalam 60 detik agar server tidak dibanjiri
   // (uji beban 11 Okt 2026: 226 siswa dalam 30 detik membuat server tersendat; 60 detik + percobaan ulang tetap < kelonggaran 2 menit)
-  if(auto&&S.kemajuan)pesan=`Waktu Tes-${tesKe()} habis — jawabanmu dikunci dan sedang dikirim ke server. Jangan tutup halaman ini…`;
+  if(auto&&S.kemajuan)pesan=`Waktu ${tesNama()} habis — jawabanmu dikunci dan sedang dikirim ke server. Jangan tutup halaman ini…`;
   if(auto){const tunda=Math.floor(Math.random()*60000);$("r-save").innerHTML=`<span class="pill warn">${esc(pesan||"Waktu habis — jawaban dikunci, mengirim dalam beberapa detik…")}</span>`;await new Promise(r=>setTimeout(r,tunda))}
   await kirim()}
 /* Tes kemajuan Matdas (1 Des 2026, permintaan user; HANYA pengerjaan dari tes_kemajuan.html, S.kemajuan):
    klaster = Tes-1, Tes Umum = Tes-2. Saat waktu habis jawaban terkirim otomatis dengan pesan "Tes-N sudah terkirim ke server",
    lalu tombol "Lanjutkan Tes ke-2" membawa siswa ke tes_kemajuan.html untuk memasukkan NISN lagi. */
-const tesKe=()=>/^MATDAS-UMUM/i.test((S&&S.kode)||"")?2:1;
+const tesKe=()=>/-GABUNG$/i.test((S&&S.kode)||"")?0:/^MATDAS-UMUM/i.test((S&&S.kode)||"")?2:1;
+/* Paket gabungan klaster + Tes Umum dalam satu tes (MD10, 2 Des 2026): tidak ada Tes ke-2. */
+const tesNama=()=>tesKe()?`Tes-${tesKe()}`:"Tes kemajuan";
 function kemajuanAksi(){const n=tesKe();
+  if(n===0)return `<div class="km-lanjut km-tamat"><b>Tes kemajuan sudah terkirim ke server.</b><span>Semua tes kemajuan Matematika Dasar sudah selesai. Terima kasih!</span></div>`;
   return n===1?`<div class="km-lanjut"><b>Tes-1 sudah terkirim ke server.</b><span>Lanjutkan ke Tes ke-2: tekan tombol di bawah lalu masukkan lagi NISN-mu. Bila Tes ke-2 belum dibuka, tunggu aba-aba pengawas.</span><a class="km-tombol" href="tes_kemajuan.html">Lanjutkan Tes ke-2 ›</a></div>`
     :`<div class="km-lanjut km-tamat"><b>Tes-2 sudah terkirim ke server.</b><span>Semua tes kemajuan Matematika Dasar sudah selesai. Terima kasih!</span></div>`}
 let KIRIM_ON=false;
@@ -993,7 +996,7 @@ async function kirim(){if(KIRIM_ON)return;KIRIM_ON=true;try{await kirim_()}final
 async function kirim_(){const box=$("r-save");box.innerHTML='<span class="pill warn">Mengirim jawaban ke server…</span>';$("btn-resend").disabled=true;let res=null,err="";
   for(let t=0;t<5&&!res;t++){try{res=await rpc("tka_submit2",{p:S.payload})}catch(e){err=e.message;await new Promise(r=>setTimeout(r,1000*Math.pow(2,t)+Math.random()*2000))}} // 1,2,4,8,16 dtk + acak
   $("btn-resend").disabled=false;
-  if(res){S.result=res;S.saved=true;save();box.innerHTML=res.ujicoba?'<span class="pill warn">UJI COBA GURU — hasil tidak disimpan</span>':S.kemajuan?`<span class="pill good">Tes-${tesKe()} sudah terkirim ke server.</span>`:'<span class="pill good">Hasil tersimpan ke server sekolah</span>';$("r-fallback").classList.add("hidden");renderResult()}
+  if(res){S.result=res;S.saved=true;save();box.innerHTML=res.ujicoba?'<span class="pill warn">UJI COBA GURU — hasil tidak disimpan</span>':S.kemajuan?`<span class="pill good">${tesNama()} sudah terkirim ke server.</span>`:'<span class="pill good">Hasil tersimpan ke server sekolah</span>';$("r-fallback").classList.add("hidden");renderResult()}
   else{box.innerHTML=`<span class="pill bad">Gagal mengirim (${esc(err)})</span> — jawaban tersimpan di HP ini. Tekan "Kirim ulang" saat ada sinyal, atau kirim kode hasil ke guru.`;$("r-nilai").textContent="–";$("r-ket").textContent="Nilai muncul setelah jawaban terkirim.";$("r-analisis").classList.add("hidden");$("r-peta").classList.add("hidden");$("r-fallback").classList.remove("hidden")}}
 const LORD={Knowing:1,Applying:2,Reasoning:3};const lsort=(a,b)=>(LORD[a]||9)-(LORD[b]||9)||String(a).localeCompare(String(b));
 function bar(p){return `<div class="bar"><i class="${p<50?"low":p<75?"mid":""}" style="width:${p}%"></i></div>`}
