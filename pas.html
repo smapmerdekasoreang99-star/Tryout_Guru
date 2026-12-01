@@ -67,7 +67,7 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
 .sel-mapel em{font-style:normal;color:var(--tinta-3)}
 .naskah td select{max-width:260px}
 /* Folder Soal: tabel bergulir sendiri agar baris judul tetap terlihat (1 Des 2026) */
-.gulir.naskah{max-height:70vh;overflow:auto}
+.gulir.naskah,.gulir.tinggi{max-height:70vh;overflow:auto}
 /* Penanda hari & batas sesi (1 Des 2026) */
 .naskah tr.hari-kepala td{background:var(--emas-kabut);border-top:2px solid var(--emas);border-bottom:1px solid var(--garis-2);padding:9px 12px;font-weight:700;color:var(--gelap);font-size:13.5px;letter-spacing:.01em}
 .naskah tr.hari-kepala:first-child td{border-top:0}
@@ -224,11 +224,11 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
     </div>
     <div class="card kolom">
       <div class="kepala"><h3>Mapel per kelompok</h3><div class="chips" id="j-hari"></div></div>
-      <div class="gulir"><table id="t-jadwal"></table></div>
+      <div class="gulir tinggi"><table id="t-jadwal"></table></div>
     </div>
     <div class="card kolom">
       <div class="kepala"><h3>Isi tiap ruang</h3><span class="small muted">mapel dan jumlah siswa yang mengerjakannya di ruang itu</span></div>
-      <div class="gulir"><table id="t-isi-ruang"></table></div>
+      <div class="gulir tinggi"><table id="t-isi-ruang"></table></div>
     </div>
   </div>
 
