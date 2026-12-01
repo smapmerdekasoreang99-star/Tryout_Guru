@@ -256,8 +256,8 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
       <div class="angka" id="rk-angka"></div>
       <p class="small muted" id="rk-ket"></p>
     </div>
-    <div class="card kolom"><h3>Per mapel</h3><div class="gulir"><table id="rk-mapel"></table></div></div>
-    <div class="card kolom"><div class="kepala"><h3>Rata-rata per kelas</h3><span class="small muted">semua kelas, tidak mengikuti pilihan Kelas di atas</span></div><div class="gulir"><table id="rk-perkelas"></table></div></div>
+    <div class="card kolom"><h3>Per mapel</h3><div class="gulir tinggi"><table id="rk-mapel"></table></div></div>
+    <div class="card kolom"><div class="kepala"><h3>Rata-rata per kelas</h3><span class="small muted">semua kelas, tidak mengikuti pilihan Kelas di atas</span></div><div class="gulir tinggi"><table id="rk-perkelas"></table></div></div>
     <div class="card kolom">
       <div class="kepala"><h3>Nilai per siswa <span class="small muted" id="rk-n"></span></h3>
         <div class="row small muted rk-legenda"><span><b class="rk-kurang">68</b> di bawah batas</span><span><i class="rk-st">TH</i> tidak hadir</span><span><i class="rk-st">BL</i> belum mengerjakan</span><span><i class="rk-st">JD</i> terjadwal</span><span>· tidak punya mapel ini</span><span><sup>s</sup> susulan</span></div></div>
@@ -888,7 +888,7 @@ function gambarLaci(){let el=$("laci-ruang");if(!el){el=document.createElement("
     <div class="row"><span>Kode <b class="kode">${esc(r.kode)}</b></span>${r.jeda?'<span class="pill bad">DIJEDA</span>':""}${r.tambah?`<span class="pill info">+${r.tambah} mnt</span>`:""}<span class="small muted">${r.pengawas_kabar?"pengawas terakhir "+laluTeks(r.pengawas_kabar):"layar pengawas belum dibuka"}</span></div>
     <div class="row"><button class="ghost mini" id="lr-jeda">${r.jeda?"Lanjutkan ruang":"Jeda ruang"}</button><button class="ghost mini" id="lr-5">Perpanjang ruang +5</button><button class="ghost mini" id="lr-10">+10</button>
       <input type="text" id="lr-pesan" placeholder="Pesan ke layar ruang ini" style="flex:1;min-width:180px"><button class="ghost mini" id="lr-kirim">Kirim</button><a class="small" href="ruang.html?a=${A.asesmen.id}&ruang=${encodeURIComponent(r.ruang)}" target="_blank">Buka layar ruang ↗</a></div>
-    <div class="gulir"><table><thead><tr><th>No</th><th>Siswa</th><th>Mapel</th><th>Status</th><th>Terjawab</th><th>Sisa</th><th>Keluar</th><th>Kabar</th><th>Aksi</th><th>Pindah ruang</th></tr></thead><tbody>
+    <div class="gulir tinggi"><table><thead><tr><th>No</th><th>Siswa</th><th>Mapel</th><th>Status</th><th>Terjawab</th><th>Sisa</th><th>Keluar</th><th>Kabar</th><th>Aksi</th><th>Pindah ruang</th></tr></thead><tbody>
     ${LS.map(x=>{const ak=[];if(x.status==="terkunci")ak.push(`<button class="mini" data-la="buka_kunci" data-n="${x.nisn}">Buka kunci</button>`);
       if(["kerja","keluar","terkunci","diam","tunggu"].includes(x.status))ak.push(`<button class="ghost mini" data-la="lepas" data-n="${x.nisn}">Lepas</button>`,`<button class="ghost mini" data-la="tambah" data-n="${x.nisn}">+5</button>`,`<button class="ghost mini" data-la="tutup" data-n="${x.nisn}">Tutup</button>`);
       if(x.status==="belum"){ak.push(`<button class="ghost mini" data-la="izin" data-n="${x.nisn}">Izinkan</button>`,`<button class="ghost mini" data-la="tidak_hadir" data-n="${x.nisn}">Tidak hadir</button>`)}
