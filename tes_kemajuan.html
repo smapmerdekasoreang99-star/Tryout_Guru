@@ -68,6 +68,7 @@ button:disabled{opacity:.6;cursor:wait}
       <div class="sub" id="k-sub"></div>
     </div>
     <div class="tes"><b id="k-tes"></b><span id="k-rinci"></span></div>
+    <div class="catatan hidden" id="k-lanjut"></div>
     <div class="catatan hidden" id="k-sisa"></div>
     <button type="button" id="btn-mulai">Ya, benar — mulai mengerjakan</button>
     <button type="button" class="ghost" id="btn-bukan">Bukan saya</button>
@@ -111,6 +112,13 @@ $("btn-cek").onclick = async () => {
     $("k-rinci").textContent = `${c.ujian.n_soal} soal · waktu ${c.ujian.menit} menit`;
     $("k-sisa").textContent = c.sisa > 1 ? `Kamu mengerjakan ${c.sisa} tes kemajuan. Setelah tes ini selesai, buka lagi halaman ini dan masukkan NISN untuk tes berikutnya.` : "";
     $("k-sisa").classList.toggle("hidden", !(c.sisa > 1));
+    // Melanjutkan pengerjaan yang belum selesai (1 Des 2026): tidak perlu minta dilepas pengawas
+    const L = c.lanjut;
+    $("k-lanjut").innerHTML = L ? `<b>Kamu melanjutkan tes ini.</b> ${L.n_jawab} jawaban sudah tersimpan, sisa waktu sekitar <b>${L.menit} menit</b>.` +
+      (L.aktif ? ` Tes ini sedang terbuka di HP/browser lain; bila dilanjutkan di sini, yang lain berhenti.` : "") : "";
+    $("k-lanjut").classList.toggle("hidden", !L);
+    if (L) $("k-rinci").textContent = `${c.ujian.n_soal} soal · sisa ${L.menit} menit`;
+    $("btn-mulai").textContent = L ? "Ya, benar — lanjutkan ujianku" : "Ya, benar — mulai mengerjakan";
     $("kotak-nisn").classList.add("hidden"); $("kotak-konfirm").classList.remove("hidden"); galat("galat2", "");
   } catch (e) { galat("galat", e.message); }
   finally { b.disabled = false; b.textContent = "Lanjut"; }
@@ -122,21 +130,18 @@ $("btn-bukan").onclick = () => { NISN = ""; $("kotak-konfirm").classList.add("hi
 $("btn-mulai").onclick = async () => {
   galat("galat2", "");
   const lain = ujianTerbuka();
-  // Pengerjaan milik siswa yang sama (mis. sudah dilepas pengawas): server yang memutuskan.
-  // Bila server mengizinkan, sisa di HP dihapus; jawaban tersimpan di server ikut pindah (1 Des 2026).
+  // Pengerjaan siswa yang sama masih tersimpan di HP ini: lanjutkan di halaman ujian (jawaban terbaru ada di HP).
+  // Bila ternyata sudah dibuka di HP lain, halaman ujian berhenti sendiri dan menghapus simpanannya (1 Des 2026).
   const milikSendiri = lain && String(lain.nisn || "") === NISN;
-  if (lain && !milikSendiri) { galat("galat2", `Masih ada ujian yang belum selesai di perangkat ini (${lain.nama || "siswa lain"}). Selesaikan dulu di halaman ujian, lalu kembali ke sini.`); return; }
-  const b = $("btn-mulai"); b.disabled = true; b.textContent = "Membuka soal…";
+  if (milikSendiri) { location.href = "index.html#lanjut"; return; }
+  if (lain) { galat("galat2", `Masih ada ujian yang belum selesai di perangkat ini atas nama ${lain.nama || "siswa lain"}. Selesaikan dulu di halaman ujian, atau kerjakan di HP lain.`); return; }
+  const b = $("btn-mulai"), teks = b.textContent; b.disabled = true; b.textContent = "Membuka soal…";
   try {
+    // Server memindahkan pengerjaan yang belum selesai ke HP/browser ini (yang lama berhenti); jawaban tersimpan ikut.
     const m = await rpc("tka_kemajuan_masuk", { p_nisn: NISN });
-    if (milikSendiri) { try { localStorage.removeItem(KUNCI_SESI); } catch (e) {} }
-    localStorage.setItem(KUNCI_TUNGGU, JSON.stringify({ token: m.token }));
+    localStorage.setItem(KUNCI_TUNGGU, JSON.stringify({ token: m.token, kemajuan: true }));
     location.href = "index.html";
-  } catch (e) {
-    // Belum dilepas dan ujiannya masih di HP ini: lanjutkan saja di halaman ujian.
-    if (milikSendiri && /perangkat lain/i.test(e.message)) { location.href = "index.html"; return; }
-    galat("galat2", e.message); b.disabled = false; b.textContent = "Ya, benar — mulai mengerjakan";
-  }
+  } catch (e) { galat("galat2", e.message); b.disabled = false; b.textContent = teks; }
 };
 if (!SB) galat("galat", "Server belum diatur. Hubungi admin.");
 </script>

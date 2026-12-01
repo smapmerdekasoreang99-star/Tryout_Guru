@@ -78,6 +78,19 @@ table.rekap{width:100%;border-collapse:collapse;font-size:13px}table.rekap th,ta
 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
 #kunci{position:fixed;inset:0;background:rgba(21,35,43,.96);color:#fff;z-index:var(--lapis-tirai);display:flex;align-items:center;justify-content:center;padding:20px}
 #kunci .box{max-width:420px;background:#fff;color:var(--ink);border-radius:14px;padding:20px;text-align:center}
+/* Konfirmasi kumpulkan (1 Des 2026): banyak siswa tidak sengaja menekan Kumpulkan; jendela confirm() bawaan kadang tidak muncul di browser dalam aplikasi */
+#konfirm-kumpul{position:fixed;inset:0;background:rgba(21,35,43,.9);z-index:var(--lapis-tirai);display:flex;align-items:center;justify-content:center;padding:20px}
+#konfirm-kumpul.hidden{display:none}
+#konfirm-kumpul .box{max-width:420px;width:100%;background:#fff;color:var(--ink);border-radius:14px;padding:20px;text-align:center}
+#konfirm-kumpul .box button{width:100%;min-height:46px}
+/* Bantu siswa lintas sesi (1 Des 2026): pantauan pusat lewat HP */
+#bantu .bt-siswa{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+#bantu .bt-siswa .nm{flex:1 1 220px;min-width:0}
+#bantu .bt-siswa .ak{display:flex;gap:8px;flex-wrap:wrap}
+#bantu .bt-siswa .ak button{min-height:40px;padding:8px 14px}
+#bantu .bt-siswa.beres{opacity:.55}
+#bantu #bt-cari{width:100%;margin-top:8px;font-size:16px}
+.pantau-to #bantu{display:none!important}
 /* PAS (20 Okt 2026): layar menunggu, jeda, pesan pengawas */
 #jeda{position:fixed;inset:0;background:rgba(29,42,58,.94);color:#fff;z-index:var(--lapis-tirai);display:flex;align-items:center;justify-content:center;padding:20px}#jeda .box{max-width:420px;background:#fff;color:var(--ink);border-radius:14px;padding:20px;text-align:center}
 #pesan-pas{position:fixed;left:8px;right:8px;top:8px;z-index:calc(var(--lapis-tirai) - 1);background:var(--emas-muda);color:var(--tinta);border:2px solid var(--emas);border-radius:12px;padding:10px 40px 10px 14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.18)}#pesan-pas button{position:absolute;right:6px;top:6px;background:transparent;color:var(--tinta);border:0;font-size:20px;padding:2px 10px}
@@ -473,6 +486,14 @@ button.ns-salin.ok{background:var(--good-soft);color:var(--good);border-color:va
     <p class="muted small">Pilih paket dari bank soal dan kelasnya. <b>Dengan kode akses</b>: tuliskan kodenya di papan, siswa masuk dengan NISN + kode. <b>Tanpa kode akses</b>: selama jam sesi, siswa kelas peserta cukup mengetik NISN (cocok untuk latihan yang dibagikan lewat tautan, mis. literasi jam pertama). Sesi bisa dijadwalkan sampai 7 hari ke depan dan tertutup sendiri saat waktunya habis.</p>
     <div class="row"><button id="btn-se-baru" class="kelola-only">+ Buka latihan / tryout</button><button type="button" class="ds-muat" id="btn-se-muat"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Muat ulang</button><span id="se-info" class="small muted"></span></div>
   </div>
+  <div class="card" id="bantu">
+    <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Bantu siswa <span class="muted small" style="font-weight:400">semua sesi yang berjalan</span></h2><button type="button" class="ghost mini" id="bt-muat">Muat ulang</button></div>
+    <input type="search" id="bt-cari" placeholder="Cari nama, NISN, atau kelas Matdas (mis. MD11-1)…" autocomplete="off" spellcheck="false" aria-label="Cari nama, NISN, atau kelas Matdas di semua sesi">
+    <div class="row" style="margin-top:8px;align-items:center;gap:6px"><span class="small">Tambah waktu</span><button type="button" class="ghost mini" id="bt-kurang" aria-label="Kurangi menit">−</button><input type="number" id="bt-menit" min="1" max="60" value="5" inputmode="numeric" style="width:64px;text-align:center" aria-label="Jumlah menit tambahan"><button type="button" class="ghost mini" id="bt-tambah" aria-label="Tambah menit">+</button><span class="small">menit</span><span class="small muted">dihitung dari sekarang bila waktunya sudah habis</span></div>
+    <div class="small muted" id="bt-info" style="margin-top:6px"></div>
+    <div class="row" id="bt-massal" style="margin-top:6px"></div>
+    <div id="bt-daftar"></div>
+  </div>
   <div class="card hidden" id="se-form">
     <h2>Buka latihan / tryout</h2>
     <label class="f" for="se-cari">Paket soal</label>
@@ -532,7 +553,8 @@ button.ns-salin.ok{background:var(--good-soft);color:var(--good);border-color:va
     <div class="muted small" id="simpan-st" style="margin:-2px 0 6px"></div>
     <div class="grid" id="grid"></div>
     <div class="muted small" id="data-umum"></div>
-    <button class="danger" id="btn-submit" style="width:100%;margin-top:8px">Kumpulkan jawaban</button>
+    <p class="small muted" style="margin:18px 0 4px;text-align:center">Sudah selesai semua soal?</p>
+    <button class="danger" id="btn-submit" style="width:100%">Kumpulkan jawaban</button>
   </div>
 </section>
 <div class="nav hidden" id="nav"><div class="in"><button class="ghost" id="btn-prev">‹ Sebelumnya</button><span class="grow" style="text-align:center;font-weight:600" id="nav-pos"></span><button id="btn-next">Berikutnya ›</button></div></div>
@@ -603,6 +625,8 @@ button.ns-salin.ok{background:var(--good-soft);color:var(--good);border-color:va
 </div>
 <div id="jeda" class="hidden" role="alert"><div class="box"><h2>Ujian dijeda pengawas</h2><p class="small">Waktu berhenti dan jawabanmu aman. Tetap di halaman ini — ujian berlanjut sendiri saat pengawas melanjutkan.</p></div></div>
 <div id="pesan-pas" class="hidden" role="status"><b>Pesan pengawas:</b> <span id="pesan-pas-isi"></span><button type="button" id="pesan-pas-tutup" aria-label="Tutup pesan">×</button></div>
+<div id="konfirm-kumpul" class="hidden" role="dialog" aria-modal="true" aria-labelledby="kk-judul"><div class="box"><h2 id="kk-judul" style="margin-top:0">Kumpulkan jawaban?</h2><p id="kk-isi"></p>
+  <button id="kk-kembali">Kembali mengerjakan</button><button id="kk-ya" class="danger" style="margin-top:12px">Ya, kumpulkan</button></div></div>
 <div id="kunci" class="hidden"><div class="box"><h2 id="k-judul">Kamu meninggalkan halaman ujian</h2><p id="k-isi" class="small"></p><div id="k-aksi"></div></div></div>
 <div class="toast" id="toast"></div>
 <script>/* tka_peserta.js — editor peruntukan ujian (semua siswa / kelas tertentu / siswa tertentu). Dipakai admin.html & index.html.
@@ -745,7 +769,9 @@ function newSession(nama,kelas,ident){
   const now=Date.now(),id=ident||{};
   S={kode:PK.kode,pk:PK,nama,kelas,nisn:id.nisn||null,token:id.token||null,tamu:!!id.tamu,sesi:id.sesi_id||null,pas:id.pas||null,seed,varian,order,perm,answers:{},cur:0,startAt:now,
     deadline:id.batas?batasLokal(id.batas,id.sekarang):now+PK.durasi*60000,submitted:false,result:null,payload:null,saved:false,keluar:0,logKeluar:[],terkunci:false,ubahKe:0,tersimpanKe:0,disimpanServer:id.disimpan_pada?new Date(id.disimpan_pada).getTime():0};
-  soal.forEach((s,i)=>{const j=pre[String(s.no)];if(j&&j.v===varian[i]&&j.a!==null&&j.a!==undefined)S.answers[i]=j.a});save();
+  soal.forEach((s,i)=>{const j=pre[String(s.no)];if(j&&j.v===varian[i]&&j.a!==null&&j.a!==undefined)S.answers[i]=j.a});
+  // masuk lagi (1 Des 2026): langsung ke soal pertama yang belum dijawab, bukan nomor 1
+  if(Object.keys(S.answers).length){const k=S.order.findIndex(i=>S.answers[i]===undefined);if(k>0)S.cur=k}save();
 }
 function mulaiUjian(ident){if(ident.pas&&ident.paket&&!ident.paket.publik)return tungguSoal(ident);berhentiTunggu();PK=ident.paket;$("login-info").classList.add("hidden");PENDING=null;
   $("hd-t").textContent=PK.judul;$("hd-s").textContent=[PK.mapel,PK.materi].filter(Boolean).join(" · ")||"SMA Plus Merdeka Soreang";
@@ -758,7 +784,7 @@ let DENYUT=null;
 function mulaiDenyut(){clearInterval(DENYUT);if(!S||!S.sesi||S.ujicoba||S.submitted)return;DENYUT=setInterval(denyut,30000);denyut(true)}
 async function denyut(paksa){if(!S||S.submitted||!S.sesi){clearInterval(DENYUT);return}
   const ke=S.ubahKe||0,kirimJwb=ke!==(S.tersimpanKe||0);if(!kirimJwb&&!paksa&&Date.now()-(S.kabarTerakhir||0)<55000)return;
-  try{const r=kirimJwb?await rpc("tka_simpan_jawaban",{p_token:S.token,p_jawaban:buildPayload().jawaban,p_keluar:S.keluar||0,p_terkunci:!!S.terkunci}):await rpc("tka_status",{p_token:S.token});if(!r||!r.ada||S.submitted)return;
+  try{const r=kirimJwb?await rpc("tka_simpan_jawaban",{p_token:S.token,p_jawaban:buildPayload().jawaban,p_keluar:S.keluar||0,p_terkunci:!!S.terkunci}):await rpc("tka_status",{p_token:S.token});if(!r||!r.ada||S.submitted)return;if(r.dilepas){diambilAlih();return}
     S.kabarTerakhir=Date.now();if(kirimJwb&&r.disimpan){S.tersimpanKe=ke;S.disimpanServer=Date.now();save()}tandaSimpan();
     if(r.batas){const d=batasLokal(r.batas,r.sekarang);if(Math.abs(d-S.deadline)>5000){const lebih=d>S.deadline;S.deadline=d;save();if(lebih)toast("Waktu ujian diperpanjang oleh guru")}}
     // Batas keluar halaman & detik yang diabaikan bisa diubah guru saat sesi berjalan (7 Oktober 2026)
@@ -767,6 +793,15 @@ async function denyut(paksa){if(!S||S.submitted||!S.sesi){clearInterval(DENYUT);
     if(r.buka===false){clearInterval(DENYUT);$("jeda").classList.add("hidden");submit(true,r.ditutup?"Ujianmu ditutup pengawas — jawaban yang tersimpan dikirim…":S.pas?"Waktu habis — jawaban dikunci, mengirim dalam beberapa detik…":"Sesi ujian ditutup guru — jawaban dikunci, mengirim dalam beberapa detik…")}}
   catch(e){}}
 const save=()=>lsSet(CFG.lsKey,S);
+/* Pengerjaan ini sudah dibuka di HP/browser lain atau dilepas pengawas (1 Des 2026): HP ini berhenti dengan jelas,
+   sebab jawabannya tidak lagi diterima server. Simpanan di HP dihapus supaya tes kemajuan tidak terhalang. */
+function diambilAlih(){const km=!!(S&&S.kemajuan),pas=!!(S&&S.pas),nm=S&&S.nama;clearInterval(DENYUT);clearInterval(tick);try{localStorage.removeItem(CFG.lsKey)}catch(e){}S=null;
+  $("kunci").classList.add("hidden");$("konfirm-kumpul").classList.add("hidden");try{hentiAlarm()}catch(e){}$("resume-box").classList.add("hidden");show("v-start");
+  galatMasuk(`Ujian${nm?" "+nm:""} sudah dibuka di HP/browser lain, atau dilepas pengawas. Jawaban yang sudah tersimpan tidak hilang. `+
+    (km?"Untuk melanjutkan di HP ini, buka lagi halaman tes kemajuan dan masukkan NISN.":pas?"Untuk melanjutkan di HP ini, masuk lagi dengan nomor peserta dan kode akses.":"Untuk melanjutkan di HP ini, masuk lagi dengan NISN dan kode akses."));
+  if(km)$("login-info").insertAdjacentHTML("beforeend",' <a href="tes_kemajuan.html" style="font-weight:700;color:inherit">Buka tes kemajuan ›</a>')}
+// Catatan galat dari HP siswa (1 Des 2026), untuk mencari sebab halaman ujian tidak terbuka setelah masuk
+function catatKlien(token,langkah,pesan){if(!token||!SB)return;rpc("tka_catat_klien",{p_token:token,p_langkah:langkah,p_pesan:String(pesan||""),p_ua:navigator.userAgent}).catch(()=>{})}
 /* ---------- PAS (20 Okt 2026): jeda, pesan pengawas, buka kunci dari jauh; layar menunggu soal ---------- */
 const jamWIB=iso=>new Date(iso).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}).replace(":",".");
 function terapkanPas(r){const off=r.sekarang?Date.parse(r.sekarang)-Date.now():0;
@@ -858,18 +893,26 @@ function tampilPeringatan(d,sekejap){const b=batasKeluar(),n=S.keluar,sejak=n-(S
     $("k-isi").innerHTML=`<b>${PESAN_KELUAR}</b><br>Kamu meninggalkan halaman ujian <b>${n} kali</b> (batas ${b}). Panggil pengawas untuk membuka kunci, atau kumpulkan jawaban sekarang.`;
     $("k-aksi").innerHTML=`<input type="text" id="k-kode" placeholder="Kode buka dari pengawas" autocomplete="off" style="text-transform:uppercase;margin:8px 0"><div class="row"><button id="k-buka" class="grow">Buka kunci</button><button id="k-kumpul" class="danger">Kumpulkan jawaban</button></div>`;
     $("k-buka").onclick=async()=>{try{await rpc("tka_buka_kunci",{p_kode:S.kode,p_token:S.token,p_kode_buka:$("k-kode").value.trim()});S.terkunci=false;S.bukaPada=S.keluar;S.ubahKe=(S.ubahKe||0)+1;save();k.classList.add("hidden");toast("Kunci dibuka oleh pengawas — lanjutkan")}catch(e){toast(e.message)}};
-    $("k-kumpul").onclick=()=>{k.classList.add("hidden");submit(true)};
+    $("k-kumpul").onclick=async()=>{k.classList.add("hidden");if(await konfirmKumpul(S.order.filter(i=>!complete(i)).length))submit(true);else if(S.terkunci)k.classList.remove("hidden")};
   }else{$("k-judul").textContent=PESAN_KELUAR;
     $("k-isi").innerHTML=`Tercatat <b>${n} kali</b>${d?` (terakhir ${d} detik)`:""}${b>0?` — batas <b>${b}</b>${S.bukaPada?" sejak dibuka pengawas":""}. Pada batas itu ujian akan dikunci dan pengawas diberi tahu.`:"."} Tetap di halaman ini sampai selesai.`;
     $("k-aksi").innerHTML=`<button id="k-lanjut" class="grow">Saya mengerti, lanjutkan</button>`;$("k-lanjut").onclick=()=>k.classList.add("hidden")}}
 function mintaLayarPenuh(){try{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})}catch(e){}}
 
 /* ================= KUMPUL & HASIL ================= */
+/* Konfirmasi kumpulkan (1 Des 2026): "Kembali mengerjakan" sebagai tombol utama; "Ya, kumpulkan" baru aktif
+   setelah 3 detik bila masih ada soal kosong. Mengganti confirm() bawaan yang mudah tertekan atau tidak muncul di WebView. */
+function konfirmKumpul(kurang){return new Promise(ok=>{const m=$("konfirm-kumpul"),ya=$("kk-ya"),kb=$("kk-kembali"),n=S.order.length;
+  $("kk-isi").innerHTML=`Terjawab <b>${n-kurang} dari ${n}</b> soal.`+(kurang?`<br><b style="color:var(--bad)">Masih ada ${kurang} soal yang belum dijawab lengkap.</b>`:"")+`<br>Setelah dikumpulkan, jawaban tidak bisa diubah lagi.`;
+  let det=kurang?3:0,t=null;const label=()=>{ya.disabled=det>0;ya.textContent=det>0?`Ya, kumpulkan (${det})`:"Ya, kumpulkan"};label();
+  if(det)t=setInterval(()=>{det--;label();if(det<=0)clearInterval(t)},1000);
+  const tutup=v=>{clearInterval(t);m.classList.add("hidden");ya.onclick=kb.onclick=null;ok(v)};
+  ya.onclick=()=>tutup(true);kb.onclick=()=>tutup(false);m.classList.remove("hidden");kb.focus()})}
 function buildPayload(){const jaw={};S.pk.publik.soal.forEach((s,i)=>{jaw[String(s.no)]={v:S.varian[i],a:S.answers[i]===undefined?null:S.answers[i]}});
   return {kode:S.kode,id:String(S.seed),nama:S.nama,kelas:S.kelas,nisn:S.nisn||null,token:S.token||null,keluar:S.keluar||0,log_keluar:(S.logKeluar||[]).slice(0,50),mulai:new Date(S.startAt).toISOString(),selesai:new Date().toISOString(),durasi:Math.round((Date.now()-S.startAt)/1000),jawaban:jaw}}
 async function submit(auto,pesan){if(S.submitted)return;const kurang=S.order.filter(i=>!complete(i)).length;
-  if(!auto&&!confirm(kurang?`Masih ada ${kurang} soal yang belum lengkap. Tetap kumpulkan?`:"Kumpulkan jawaban sekarang?"))return;
-  clearInterval(tick);clearInterval(DENYUT);$("kunci").classList.add("hidden");S.submitted=true;S.payload=buildPayload();save();show("v-result");$("r-kode").value=b64e(S.payload);
+  if(!auto&&!await konfirmKumpul(kurang))return;if(S.submitted)return;
+  clearInterval(tick);clearInterval(DENYUT);$("kunci").classList.add("hidden");$("konfirm-kumpul").classList.add("hidden");S.submitted=true;S.payload=buildPayload();save();show("v-result");$("r-kode").value=b64e(S.payload);
   // pengumpulan otomatis serentak (waktu habis / sesi ditutup) disebar dalam 60 detik agar server tidak dibanjiri
   // (uji beban 11 Okt 2026: 226 siswa dalam 30 detik membuat server tersendat; 60 detik + percobaan ulang tetap < kelonggaran 2 menit)
   if(auto){const tunda=Math.floor(Math.random()*60000);$("r-save").innerHTML=`<span class="pill warn">${esc(pesan||"Waktu habis — jawaban dikunci, mengirim dalam beberapa detik…")}</span>`;await new Promise(r=>setTimeout(r,tunda))}
@@ -1209,7 +1252,7 @@ async function bukaSesi(o){o=o||{};show("v-sesi");$("btn-se-baru").classList.tog
   if(o.paket&&!lihatSaja())bukaFormSesi(o.paket)}
 async function muatSesi(diam){if(!diam)$("se-info").textContent="Memuat…";
   try{const j=await rpc("tka_sesi_daftar",{p_pin:PIN});SESI=(j.sesi||[]).filter(s=>!PANTAU_TO||s.tryout_umum);
-    if(!(diam&&document.activeElement&&document.activeElement.matches("#se-daftar [data-menit], #se-daftar [data-aw]")))renderSesi();if(SE_PANTAU)muatPantau(SE_PANTAU,true);$("se-info").textContent="Diperbarui "+jam(new Date())}
+    if(!(diam&&document.activeElement&&document.activeElement.matches("#se-daftar [data-menit], #se-daftar [data-aw]")))renderSesi();if(SE_PANTAU)muatPantau(SE_PANTAU,true);if(!PANTAU_TO)muatBantu(true);$("se-info").textContent="Diperbarui "+jam(new Date())}
   catch(e){$("se-info").innerHTML=`<span class="pill bad">${esc(e.message)}</span>`}}
 // Keadaan sesi (21 Okt 2026): satu keadaan per kartu. Terjadwal yang ditutup sebelum jam mulai = dibatalkan.
 const seBatal=s=>!s.buka&&new Date(s.sampai)<=new Date(s.mulai);
@@ -1246,7 +1289,49 @@ function panelAwas(s){const w={...awasAtur(s.atur),...SE_AWAS_DRAFT};
     `<label class="ds-isian"><span>Kode buka kunci</span><input type="text" data-aw="kode_buka" autocomplete="off" spellcheck="false" placeholder="PIN guru/pengawas" value="${esc(w.kode_buka)}"><small>kosong = PIN guru, pengawas, atau operator</small></label></div>`+
     `<div class="row"><button data-a="awas-simpan">Simpan pengawasan</button><button class="ghost" data-a="awas">Batal</button></div>`+
     `<p class="se-cat">Siswa yang sedang mengerjakan memakai angka baru paling lambat 1 menit setelah disimpan; kode buka langsung berlaku. Hitungan keluar yang sudah terjadi tidak dihapus.</p></div>`}
-function renderSesi(){const el=$("se-daftar");
+/* Bantu siswa lintas sesi (1 Des 2026): operator memantau dari pusat lewat HP. Tanpa kata cari = hanya yang perlu
+   dibantu (waktu habis belum terkirim, tidak aktif > 3 mnt, dilepas belum masuk lagi); dengan kata cari = semua yang cocok.
+   Lepas / +5 menit langsung tanpa jendela konfirmasi dan hanya baris itu yang berubah (daftar tidak melompat). */
+let BT_ROWS=[],BT_T=null,BT_SIBUK=false,BT_KINI=new Date(),BT_CARI="";
+const btMenit=()=>{const v=parseInt($("bt-menit").value,10);return isNaN(v)?5:Math.min(60,Math.max(1,v))};
+// Tes Matdas: tampilkan kelas Matdas (kelompok MD) — permintaan siswa datang per kelas Matdas; kelas sekolah tetap disertakan
+const kelasTampil=(r,ujian)=>/^MATDAS/i.test(ujian||"")&&r.kelompok_md?`<b>${esc(r.kelompok_md)}</b> <span class="muted">${esc(r.kelas)}</span>`:esc(r.kelas);
+const BT_ST={habis:["pill bad","Waktu habis, belum terkirim"],diam:["pill warn","Tidak aktif > 3 mnt"],dilepas:["pill","Dilepas · menunggu masuk lagi"],kerja:["pill good","Mengerjakan"],selesai:["pill","Selesai"]};
+async function muatBantu(diam){const cari=$("bt-cari").value.trim();if(cari.length===1||BT_SIBUK)return;if(!diam)$("bt-info").textContent="Memuat…";
+  try{const j=await rpc("tka_pantau_bantu",{p_pin:PIN,p_cari:cari});if(cari!==$("bt-cari").value.trim()||BT_SIBUK)return;
+    BT_ROWS=j.siswa||[];BT_KINI=new Date(j.sekarang);BT_CARI=cari;const gulir=simpanGulir($("bantu"));renderBantu(BT_KINI,cari);gulir()}
+  catch(e){$("bt-info").innerHTML=`<span class="pill bad">${esc(e.message)}</span>`}}
+function renderBantu(kini,cari){const R=BT_ROWS,kini2=jam(new Date());
+  const diam=R.filter(r=>r.status==="diam"),habis=R.filter(r=>r.status==="habis"&&r.boleh_tambah);
+  $("bt-info").textContent=cari?(R.length?`${R.length} siswa cocok dengan "${cari}"`:`Tidak ada siswa "${cari}" di sesi yang sedang berjalan atau ditutup < 2 jam lalu.`)
+    :(R.length?`${R.length} siswa perlu dibantu · diperbarui ${kini2}`:`Tidak ada siswa yang perlu dibantu · diperbarui ${kini2}. Ketik nama untuk mencari siswa tertentu.`);
+  $("bt-massal").innerHTML=cari?"":(diam.length?`<button type="button" class="soft" data-bm="lepas">Lepas semua yang tidak aktif (${diam.length})</button>`:"")+
+    (habis.length?`<button type="button" class="soft" data-bm="tambah">+${btMenit()} menit semua yang waktunya habis (${habis.length})</button>`:"");
+  $("bt-daftar").innerHTML=R.map(r=>{const [c,l]=BT_ST[r.status]||["pill",r.status];
+    const sisa=["kerja","diam","dilepas"].includes(r.status)&&r.batas?Math.max(0,Math.ceil((new Date(r.batas)-kini)/60000)):null;
+    const ak=[];if(r.status==="kerja"||r.status==="diam")ak.push(`<button type="button" class="ghost" data-bl="1" title="Siswa bisa masuk lagi di HP lain; jawaban tersimpan ikut">Lepas</button>`);
+    if(r.boleh_tambah&&r.status!=="selesai")ak.push(`<button type="button" class="ghost" data-bt="1" title="Tambah waktu siswa ini; bila waktunya sudah habis, dihitung dari sekarang">+${btMenit()} menit</button>`);
+    return `<div class="bt-siswa" data-s="${r.sesi_id}" data-n="${esc(r.nisn)}"><div class="nm"><b>${esc(r.nama)}</b> <span class="small">${kelasTampil(r,r.ujian)}</span><div class="small muted">${esc(r.judul)}</div></div>`+
+      `<div class="small"><span class="${c}">${l}${r.status==="selesai"&&r.nilai!=null?" · nilai "+r.nilai:""}</span>${sisa!==null?` · sisa <b>${sisa} mnt</b>`:""}`+
+      `${r.status!=="selesai"?` · ${r.n_jawab}/${r.n_soal||"?"} terjawab`:""}${r.n_masuk>1?` · <span class="pill warn" title="Pindah HP/browser atau dilepas">masuk ${r.n_masuk}×</span>`:""}</div>`+
+      `<div class="ak">${ak.join("")}</div></div>`}).join("")}
+function tandaiBantu(k,t){k.classList.add("beres");const a=k.querySelector(".ak");if(a)a.innerHTML=`<span class="pill good">✓ ${esc(t)}</span>`}
+async function aksiBantu(el,jenis){const k=el.closest(".bt-siswa"),id=+k.dataset.s,nisn=k.dataset.n;el.disabled=true;
+  try{if(jenis==="lepas"){await rpc("tka_sesi_lepas",{p_pin:PIN,p_id:id,p_nisn:nisn});tandaiBantu(k,"Dilepas — siswa bisa masuk lagi")}
+    else{const x=await rpc("tka_bantu_tambah",{p_pin:PIN,p_id:id,p_nisn:nisn,p_menit:btMenit()});tandaiBantu(k,"Waktu s.d. "+jam(x.batas||x.sampai))}}
+  catch(e){el.disabled=false;toast("Gagal: "+e.message)}}
+async function massalBantu(jenis){const R=BT_ROWS.filter(r=>jenis==="lepas"?r.status==="diam":r.status==="habis"&&r.boleh_tambah);if(!R.length)return;
+  if(!confirm(jenis==="lepas"?`Lepas ${R.length} siswa yang tidak aktif lebih dari 3 menit? Mereka bisa masuk lagi; jawaban tersimpan ikut.`:`Beri ${R.length} siswa yang waktunya habis ${btMenit()} menit lagi (dihitung dari sekarang)?`))return;
+  const mn=btMenit();BT_SIBUK=true;let ok=0,gagal=0;$("bt-massal").innerHTML=`<span class="pill warn">Memproses ${R.length} siswa…</span>`;
+  for(const r of R){const k=document.querySelector(`#bt-daftar .bt-siswa[data-s="${r.sesi_id}"][data-n="${r.nisn}"]`);
+    try{if(jenis==="lepas")await rpc("tka_sesi_lepas",{p_pin:PIN,p_id:r.sesi_id,p_nisn:r.nisn});else await rpc("tka_bantu_tambah",{p_pin:PIN,p_id:r.sesi_id,p_nisn:r.nisn,p_menit:mn});
+      ok++;if(k)tandaiBantu(k,jenis==="lepas"?"Dilepas":`+${mn} menit`)}catch(e){gagal++}}
+  BT_SIBUK=false;toast(`${ok} siswa ${jenis==="lepas"?"dilepas":`diberi ${mn} menit`}${gagal?`, ${gagal} gagal`:""}`);muatBantu(true)}
+/* Posisi gulir (1 Des 2026): setelah Lepas / pembaruan 20 detik, tabel Pantau dan halaman tidak melompat ke atas. */
+function simpanGulir(el){const wy=window.scrollY,ws=[...el.querySelectorAll(".tbl-wrap")].map(w=>[w.scrollTop,w.scrollLeft]);
+  return()=>{[...el.querySelectorAll(".tbl-wrap")].forEach((w,i)=>{if(ws[i]){w.scrollTop=ws[i][0];w.scrollLeft=ws[i][1]}});if(Math.abs(window.scrollY-wy)>2)window.scrollTo(0,wy)}}
+function renderSesi(){const el=$("se-daftar"),gulir=simpanGulir(el);try{renderSesi_(el)}finally{gulir()}}
+function renderSesi_(el){
   if(SE_PANTAU&&!SESI.some(s=>s.id===SE_PANTAU))SE_PANTAU=null;
   if(!SESI.length&&PANTAU_TO){el.innerHTML='<div class="card"><p class="muted" style="margin:0">Belum ada sesi Tryout Umum yang terbuka, terjadwal, atau ditutup dalam 12 jam terakhir.</p></div>';return}
   if(!SESI.length){el.innerHTML=`<div class="card"><p class="muted" style="margin:0">${PERAN==="guru"?"Belum ada sesi Anda (yang Anda buka, atau untuk paket yang Anda susun)":"Belum ada sesi"} yang terbuka atau ditutup dalam 12 jam terakhir.${!lihatSaja()?" Tekan <b>Buka latihan / tryout</b> untuk memulai.":""}</p></div>`;return}
@@ -1269,13 +1354,14 @@ async function muatPantau(id,diam){const box=document.querySelector(`[data-sesi=
     const n=s=>rows.filter(r=>r.st===s).length,F=SE_FILTER;
     const chips=[["","Semua",rows.length],["Belum masuk","Belum masuk",n("Belum masuk")],["Mengerjakan","Mengerjakan",n("Mengerjakan")],["Tidak aktif","Tidak aktif",n("Tidak aktif")],["Selesai","Selesai",n("Selesai")],["Sudah (sesi lain)","Sudah di sesi lain",n("Sudah (sesi lain)")]].filter(([k,,v])=>k===""||v||F===k);
     const tampil=rows.filter(r=>!F||r.st===F);
+    const gulir=simpanGulir(box);
     box.innerHTML=(nKumpul?`<p class="ds-catatan"><button type="button" class="mini" data-kumpul="1">Kumpulkan jawaban tersimpan (${nKumpul})</button> Untuk siswa yang belum mengirim (HP mati/sinyal hilang): dinilai dari jawaban terakhir yang tersimpan otomatis, setelah waktunya habis.</p>`:"")+`<div class="chips">${chips.map(([k,l,v])=>`<button type="button" class="chip${F===k?" on":""}" data-f="${esc(k)}">${l} (${v})</button>`).join("")}</div>`+
       `<div class="tbl-wrap"><table class="rekap" data-beku="2"><tr><th>#</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Sisa waktu</th><th>Nilai</th><th>Masuk</th><th>Keluar hal.</th><th></th></tr>`+
-      (tampil.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nama)}${r.tamu?' <span class="pill warn">tamu</span>':""}</td><td>${esc(r.kelas)}</td><td><span class="pk-pill ${r.c}">${r.st}</span>${r.tambah?` <span class="pill warn" title="Tambahan waktu khusus siswa ini">+${r.tambah} mnt</span>`:""}${!r.hasil&&r.disimpan_pada?`<div class="muted small">tersimpan ${jam(r.disimpan_pada)}</div>`:""}</td><td>${sisaWaktu(r,kini)}</td>`+
+      (tampil.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nama)}${r.tamu?' <span class="pill warn">tamu</span>':""}</td><td>${kelasTampil(r,j.sesi&&j.sesi.ujian)}</td><td><span class="pk-pill ${r.c}">${r.st}</span>${r.tambah?` <span class="pill warn" title="Tambahan waktu khusus siswa ini">+${r.tambah} mnt</span>`:""}${r.n_masuk>1?` <span class="pill warn" title="Berapa kali siswa ini masuk (pindah HP/browser atau dilepas). Terlalu sering bisa berarti dibukakan orang lain.">masuk ${r.n_masuk}×</span>`:""}${!r.hasil&&r.disimpan_pada?`<div class="muted small">tersimpan ${jam(r.disimpan_pada)}</div>`:""}</td><td>${sisaWaktu(r,kini)}</td>`+
         `<td class="n">${r.hasil?`<span class="nilai ${r.hasil.nilai>=75?"t":r.hasil.nilai>=60?"s":"r"}">${r.hasil.nilai}</span>${tandaHasil(r.hasil)}`:"–"}</td><td>${r.masuk?jam(r.masuk.mulai):"–"}</td><td class="n">${r.hasil?(r.hasil.keluar||0)+"×":"–"}</td>`+
         `<td>${r.nisn&&r.masuk&&!r.masuk.selesai&&!r.hasil?`<button class="ghost mini" data-lepas="${esc(r.nisn)}" title="Siswa ini boleh masuk lagi dari perangkat lain">Lepas</button>`:""}${bolehTambah&&r.nisn&&!r.tamu&&!r.hasil?` <button class="ghost mini" data-tambah="${esc(r.nisn)}" data-nama="${esc(r.nama)}" title="Tambah waktu khusus siswa ini, misalnya karena terlambat masuk atau HP bermasalah">+ Waktu</button>`:""}</td></tr>`).join("")||'<tr><td colspan="9" class="muted">Tidak ada.</td></tr>')+`</table></div>`+
       `<p class="ds-catatan"><b>Tidak aktif</b> = HP tidak memberi kabar lebih dari 3 menit (layar mati, sinyal hilang, atau pindah perangkat). <b>Lepas</b> membuat siswa itu bisa masuk lagi dari perangkat lain; jawaban yang sudah tersimpan otomatis ikut pindah, dan waktunya tetap dihitung sejak pertama masuk (tambahan waktu lewat <b>Perpanjang</b>). <b>Sisa waktu</b> dihitung dari jam server dan diperbarui tiap 20 detik; tekan <b>+ Waktu</b> sebelum habis, karena HP otomatis mengumpulkan saat waktunya habis. <b>+ Waktu</b> menambah waktu hanya untuk satu siswa, misalnya karena terlambat masuk: waktunya bertambah dan boleh melewati batas akhir sesi, sedangkan siswa lain tidak berubah. Isi angka negatif untuk mengurangi. <b>Tutup sekarang</b> mengakhiri semua, termasuk tambahan ini.</p>`;
-    SE_PANTAU_HTML=box.innerHTML}
+    SE_PANTAU_HTML=box.innerHTML;gulir()}
   catch(e){box.innerHTML=`<span class="pill bad">${esc(e.message)}</span>`}}
 /* Layar kode akses: layar penuh + QR (alamat siswa#kode=…) sehingga kode langsung terisi setelah dipindai.
    Pustaka QR dimuat saat pertama dipakai; bila gagal, layar tetap menampilkan kode saja. Ketuk QR = QR saja (lebih besar). */
@@ -1385,6 +1471,11 @@ async function kirimSesi(){const p=PAKETS.find(x=>x.kode===SE_PAKET),msg=$("se-f
     GURU.atur={...atur,menit_tambah:mulai?(GURU.atur||{}).menit_tambah??t:t};p.aktif=true;$("se-form").classList.add("hidden");msg.textContent="";toast(s.terjadwal?"Dijadwalkan mulai "+tglJam(s.mulai):s.tanpa_kode?"Dibuka — siswa cukup mengetik NISN":"Dibuka — kode "+kodeTampil(s.kode));await muatSesi(true);tampilLayar(s)}
   catch(e){msg.innerHTML=`<span class="pill bad">${esc(e.message)}</span>`}finally{$("btn-se-buka").disabled=false}}
 function pasangSesi(){
+  $("bt-muat").onclick=()=>muatBantu();
+  const btSet=v=>{$("bt-menit").value=Math.min(60,Math.max(1,v));renderBantu(BT_KINI,BT_CARI)};
+  $("bt-kurang").onclick=()=>btSet(btMenit()-1);$("bt-tambah").onclick=()=>btSet(btMenit()+1);$("bt-menit").onchange=()=>btSet(btMenit());$("bt-cari").oninput=()=>{clearTimeout(BT_T);BT_T=setTimeout(()=>muatBantu(),400)};
+  $("bt-daftar").onclick=e=>{const l=e.target.closest("[data-bl]");if(l){aksiBantu(l,"lepas");return}const t=e.target.closest("[data-bt]");if(t)aksiBantu(t,"tambah")};
+  $("bt-massal").onclick=e=>{const b=e.target.closest("[data-bm]");if(b)massalBantu(b.dataset.bm)};
   $("btn-se-back").onclick=bukaMenu;tombolMuat("btn-se-muat",()=>muatSesi(),"se-info");$("btn-se-baru").onclick=()=>bukaFormSesi("");$("btn-se-batal").onclick=()=>$("se-form").classList.add("hidden");
   $("btn-se-buka").onclick=kirimSesi;$("se-cari").oninput=renderPaketSesi;["se-durasi","se-tambah","se-akhir"].forEach(id=>$(id).oninput=hitungSampai);$("se-mulai").oninput=()=>{const m=seMulai(),z=seAkhir();if(m&&(!z||z<=m))isiAkhirBawaan();hitungSampai()};document.querySelectorAll("[name=se-kapan]").forEach(x=>x.onchange=aturMulai);
   $("se-paket").onclick=e=>{const b=e.target.closest("[data-kode]");if(b)pilihPaketSesi(b.dataset.kode)};
@@ -1581,7 +1672,14 @@ window.addEventListener("DOMContentLoaded",()=>{
     else if(prev.submitted){$("resume-box").classList.remove("hidden");$("resume-nama").textContent=prev.nama+(prev.saved?" (sudah selesai – lihat hasil)":" (belum terkirim – kirim ulang)")}
     else S=null}
   $("btn-resume").onclick=()=>{PK=S.pk;$("hd-t").textContent=PK.judul;if(S.submitted){show("v-result");$("r-kode").value=b64e(S.payload);if(S.saved&&S.result)renderResult();else kirim()}else{show("v-exam");renderQ();startTimer();mulaiDenyut();if(S.terkunci)tampilPeringatan(0)}};
-  {const tg=lsGet(KUNCI_TUNGGU,null);if(tg&&tg.token&&!(S&&!S.submitted&&S.deadline>Date.now()))rpc("tka_lanjut_siswa",{p_token:tg.token}).then(mulaiUjian).catch(()=>berhentiTunggu())}
+  {const tg=lsGet(KUNCI_TUNGGU,null);if(tg&&tg.token){
+    if(!(S&&!S.submitted&&S.deadline>Date.now()))rpc("tka_lanjut_siswa",{p_token:tg.token}).then(j=>{mulaiUjian(j);if(tg.kemajuan&&S&&!S.submitted){S.kemajuan=true;save()}})
+      .catch(e=>{berhentiTunggu();catatKlien(tg.token,"lanjut_gagal",e&&e.message);galatMasuk("Soal gagal dibuka: "+(e&&e.message||"")+(tg.kemajuan?" Buka lagi halaman tes kemajuan dan masukkan NISN.":""));
+        if(tg.kemajuan)$("login-info").insertAdjacentHTML("beforeend",' <a href="tes_kemajuan.html" style="font-weight:700;color:inherit">Buka tes kemajuan ›</a>')});
+    else catatKlien(tg.token,"tunggu_dilewati","ada pengerjaan lain di HP ini: "+(S&&S.nama))}}
+  // dari tes kemajuan (pengerjaan sendiri masih di HP ini): langsung lanjutkan tanpa menekan tombol
+  if(location.hash==="#lanjut"){history.replaceState(null,"",location.pathname+location.search);if(S&&!S.submitted&&S.deadline>Date.now())$("btn-resume").click()}
+  window.addEventListener("error",e=>{if(S&&S.token&&!S.submitted)catatKlien(S.token,"js_error",(e.message||"")+" @"+(e.lineno||""))});
   $("pesan-pas-tutup").onclick=()=>$("pesan-pas").classList.add("hidden");
   $("btn-discard").onclick=()=>{if(confirm("Hapus pengerjaan sebelumnya di perangkat ini?")){localStorage.removeItem(CFG.lsKey);S=null;$("resume-box").classList.add("hidden")}};
   // Masuk dua langkah: (1) server memeriksa NISN + kode dan menampilkan nama, kelas, ujian tanpa mencatat apa pun;
