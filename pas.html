@@ -66,6 +66,8 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
 .sel-mapel{display:flex;flex-direction:column;gap:2px}.sel-mapel span{font-size:12px;display:flex;justify-content:space-between;gap:8px;background:var(--kertas-3);border-radius:6px;padding:1px 7px}
 .sel-mapel em{font-style:normal;color:var(--tinta-3)}
 .naskah td select{max-width:260px}
+/* Folder Soal: tabel bergulir sendiri agar baris judul tetap terlihat (1 Des 2026) */
+.gulir.naskah{max-height:70vh;overflow:auto}
 .kode{font-family:ui-monospace,Consolas,monospace;font-weight:700;letter-spacing:.06em}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120%);background:var(--gelap);color:#fff;padding:10px 16px;border-radius:10px;z-index:300;opacity:0;transition:.25s;max-width:calc(100% - 32px)}
 .toast.show{transform:translateX(-50%);opacity:1}
@@ -781,8 +783,15 @@ async function gSoal(){
   const opsiPaket=(n)=>{const cocok=p=>(p.mapel||"").toLowerCase().includes(n.mapel.toLowerCase().split(" ")[0])||(p.judul||"").toLowerCase().includes(n.mapel.toLowerCase());
     const L=(PAKET||[]).filter(p=>!p.arsip&&(semua||jenisCocok(p)||p.kode===n.paket)).sort((a,b)=>(cocok(b)-cocok(a))||String(b.diubah).localeCompare(String(a.diubah)));
     return`<option value="">— belum —</option>`+L.map(p=>`<option value="${esc(p.kode)}" ${p.kode===n.paket?"selected":""}>${esc(p.kode)} · ${esc(p.judul)} (${p.n_soal} soal${p.pemilik_nama?", oleh "+esc(p.pemilik_nama):""})</option>`).join("")};
-  $("t-naskah").innerHTML=ns.map(n=>`<tr><td><b>${esc(n.mapel)}</b></td><td>${esc(n.tingkat)}</td>
-    <td class="small">${n.dipakai.map(d=>`${tglPendek(d.hari)} S${d.ke} (${esc(d.kelompok)})`).join("<br>")||'<span class="muted">tidak dipakai</span>'}</td>
+  // Urut menurut pemakaian pertama (tanggal, sesi), lalu tingkat & mapel; laci tak terpakai di akhir (1 Des 2026).
+  // Kelompok di sesi yang sama digabung dalam satu baris.
+  const kunciSesi=d=>`${d.hari}|${String(d.ke).padStart(3,"0")}`;
+  const sesiNaskah=n=>{const m={};(n.dipakai||[]).forEach(d=>(m[kunciSesi(d)]=m[kunciSesi(d)]||{d,kel:[]}).kel.push(d.kelompok));
+    return Object.keys(m).sort().map(k=>({d:m[k].d,kel:m[k].kel.sort(urutKelas)}))};
+  const NS=ns.map(n=>({n,ss:sesiNaskah(n)})).sort((a,b)=>{const ka=a.ss.length?kunciSesi(a.ss[0].d):"~",kb=b.ss.length?kunciSesi(b.ss[0].d):"~";
+    return ka.localeCompare(kb)||urutKelas(a.n.tingkat,b.n.tingkat)||String(a.n.mapel).localeCompare(String(b.n.mapel),"id")});
+  $("t-naskah").innerHTML=NS.map(({n,ss})=>`<tr><td><b>${esc(n.mapel)}</b></td><td>${esc(n.tingkat)}</td>
+    <td class="small">${ss.map(x=>`${tglPendek(x.d.hari)} S${x.d.ke} (${x.kel.map(esc).join(", ")})`).join("<br>")||'<span class="muted">tidak dipakai</span>'}</td>
     <td><select data-guru="${n.id}">${opsiGuru(n.penyusun)}</select></td>
     <td><select data-paket="${n.id}">${opsiPaket(n)}</select>${n.paket&&n.paket_judul?`<div class="small muted">${n.n_soal} soal</div>`:""}</td>
     <td><select data-st="${n.id}">${Object.entries(ST_NASKAH).map(([k,[l]])=>`<option value="${k}" ${k===n.status?"selected":""}>${l}</option>`).join("")}</select> <span class="pill ${ST_NASKAH[n.status][1]}">${ST_NASKAH[n.status][0]}</span></td></tr>`).join("")||'<tr><td colspan="6" class="muted">Laci naskah muncul setelah jadwal diunggah.</td></tr>';
