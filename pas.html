@@ -283,6 +283,10 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
     </div>
     <div class="ubin" id="pt-ubin"></div>
     <div class="card kolom"><div class="batang" id="pt-batang"></div><div class="row small muted" id="pt-legenda"></div></div>
+    <div class="card kolom">
+      <label class="f">Cari siswa di sesi ini (semua ruang)<input type="search" id="pt-cari" placeholder="Nama, NISN, nomor peserta, atau kelas" autocomplete="off"></label>
+      <div id="pt-cari-hasil"></div>
+    </div>
     <div class="dua">
       <div class="kisi-ruang" id="pt-ruang"></div>
       <div class="umpan-wadah"><div class="card umpan"><div class="bt kepala-umpan"><b>Perlu tindakan</b><span class="pill bad" id="pt-n-umpan">0</span></div><div id="pt-umpan"></div></div></div>
@@ -821,6 +825,7 @@ async function gSoal(){
 
 /* ---------------- Dasbor Pantau (Tahap 3d) ---------------- */
 let PT=null,PT_T=null,PT_SESI=null,PT_RUANG=null,PT_OFF=0;
+const ketSts=x=>x.status==="belum"&&x.dilepas?`Dilepas ${jam(x.dilepas)}, belum masuk lagi`:STS[x.status]||x.status;
 const STS={belum:"Belum masuk",tunggu:"Menunggu mulai",kerja:"Mengerjakan",keluar:"Keluar halaman",terkunci:"Terkunci",diam:"Tidak aktif",kirim:"Waktu habis",selesai:"Selesai",ditutup:"Ditutup",tidak_hadir:"Tidak hadir",ditahan:"Ditahan (tugas)"};
 const WARNA_ST={kerja:"var(--hadir)",keluar:"var(--emas)",terkunci:"var(--absen)",diam:"#8B8173",tunggu:"var(--sakit-muda)",kirim:"var(--sakit)",selesai:"var(--sakit)",ditutup:"var(--absen-tua)",belum:"var(--garis-2)",tidak_hadir:"var(--netral-muda)",ditahan:"var(--emas)"};
 const URUT_ST=["kerja","keluar","terkunci","diam","tunggu","kirim","selesai","ditutup","belum","ditahan","tidak_hadir"];
@@ -863,15 +868,22 @@ function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;$("pt-segar")
   const u=[];L.forEach(x=>{if(x.status==="terkunci")u.push([0,`<b>${esc(x.nama)} terkunci</b><br>${esc(x.ruang)} · ${esc(x.kelas)} · ${esc(x.mapel)} — keluar halaman ${x.keluar}×`,x]);
     if(x.status==="diam")u.push([1,`<b>${esc(x.nama)} tidak aktif ${laluTeks(x.kabar)}</b><br>${esc(x.ruang)} · terjawab ${x.terjawab}/${x.n_soal??"?"}; jawaban aman di server`,x])});
   P.ruang.forEach(r=>{const pgOk=r.pengawas_kabar&&kini-Date.parse(r.pengawas_kabar)<180000;if(!pgOk&&kini>=Date.parse(s.pintu)&&kini<akhir)u.push([1,`<b>Layar pengawas ${esc(r.ruang)} ${r.pengawas_kabar?"terputus "+laluTeks(r.pengawas_kabar):"belum dibuka"}</b><br>Siswa tetap bisa mengerjakan; hubungi pengawasnya.`,null]);
-    const blm=(per[r.ruang]||[]).filter(x=>x.status==="belum").length;if(blm&&kini>Date.parse(s.tutup_pintu)&&kini<akhir)u.push([2,`<b>${esc(r.ruang)}: ${blm} siswa belum masuk</b><br>Pintu sudah ditutup. Pengawas: tandai tidak hadir atau Izinkan masuk.`,null])});
+    const blm=(per[r.ruang]||[]).filter(x=>x.status==="belum"&&!x.dilepas).length;if(blm&&kini>Date.parse(s.tutup_pintu)&&kini<akhir)u.push([2,`<b>${esc(r.ruang)}: ${blm} siswa belum masuk</b><br>Pintu sudah ditutup. Pengawas: tandai tidak hadir atau Izinkan masuk.`,null])});
+  L.forEach(x=>{if(x.status==="belum"&&x.dilepas&&kini<akhir)u.push([0.7,`<b>${esc(x.nama)} dilepas ${jam(x.dilepas)}, belum masuk lagi</b><br>${esc(x.ruang)} · ${esc(x.mapel)} — minta masuk lagi dengan nomor peserta dan kode ruang; jawaban tersimpan dilanjutkan.`,x])});
+  // waktu habis, belum terkirim (2 Des 2026): jeda 2 menit = sama dengan syarat tka_kumpulkan_simpanan
+  const hb=L.filter(x=>x.status==="kirim"&&x.batas&&kini-Date.parse(x.batas)>125000);
+  if(hb.length)u.push([0.5,`<b>${hb.length} siswa: waktu habis, belum terkirim</b><br>${hb.map(x=>`${esc(x.nama)} (${esc(x.ruang)}, ${x.terjawab}/${x.n_soal??"?"})`).join("; ")}<br>Kumpulkan = jawaban yang tersimpan di server dinilai. Yang tetap tertinggal (0 jawaban tersimpan) perlu susulan.<div class="row" style="margin-top:4px"><button class="mini" data-kumpul="1">Kumpulkan simpanan HP</button></div>`,null]);
   u.sort((a,b)=>a[0]-b[0]);$("pt-n-umpan").textContent=u.length;
-  $("pt-umpan").innerHTML=u.map(([,t,x])=>`<div class="bt">${t}${x?`<div class="row" style="margin-top:4px">${x.status==="terkunci"?`<button class="mini" data-pa="buka_kunci" data-n="${x.nisn}" data-r="${esc(x.ruang)}">Buka kunci</button>`:`<button class="ghost mini" data-pa="lepas" data-n="${x.nisn}" data-r="${esc(x.ruang)}">Lepas</button>`}<button class="ghost mini" data-lr="${esc(x.ruang)}">Lihat ruang</button></div>`:""}</div>`).join("")||'<div class="bt muted">Tidak ada yang perlu ditangani.</div>';
+  $("pt-umpan").innerHTML=u.map(([,t,x])=>`<div class="bt">${t}${x?`<div class="row" style="margin-top:4px">${x.status==="terkunci"?`<button class="mini" data-pa="buka_kunci" data-n="${x.nisn}" data-r="${esc(x.ruang)}">Buka kunci</button>`:x.status==="belum"?"":`<button class="ghost mini" data-pa="lepas" data-n="${x.nisn}" data-r="${esc(x.ruang)}">Lepas</button>`}<button class="ghost mini" data-lr="${esc(x.ruang)}">Lihat ruang</button></div>`:""}</div>`).join("")||'<div class="bt muted">Tidak ada yang perlu ditangani.</div>';
   document.querySelectorAll("#pt-umpan [data-pa]").forEach(b=>b.onclick=()=>aksiSiswa(b.dataset.pa,b.dataset.n,b.dataset.r));
+  document.querySelectorAll("#pt-umpan [data-kumpul]").forEach(b=>b.onclick=()=>aksiSesi("kumpulkan"));
   document.querySelectorAll("#pt-umpan [data-lr]").forEach(b=>b.onclick=()=>{PT_RUANG=b.dataset.lr;gambarLaci()});
+  gambarCari();
   $("pt-jejak").innerHTML=P.jejak.map(j=>`<tr><td style="white-space:nowrap">${waktuPendek(j.waktu)}</td><td>${esc(j.oleh)}</td><td>${esc(j.aksi)}</td><td class="small muted">${esc(ringkasRinci(j.rinci))}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">Belum ada.</td></tr>';
 }
 const JUDUL_AKSI={buka_kunci:"Buka kunci",lepas:"Lepas",tambah:"Tambah waktu",izin:"Izinkan masuk",tidak_hadir:"Tidak hadir",hadir:"Batalkan",tutup:"Tutup ujian siswa",tahan:"Tahan (tugas menunggak)"};
 async function aksiSiswa(a,nisn,ruang,menit){const x=PT.siswa.find(s=>s.nisn===nisn);
+  if(a==="menit"){const v=prompt("Tambah waktu "+(x?x.nama:nisn)+" berapa menit? (1–120)","10");if(v===null)return;if(!/^[0-9]+$/.test(v.trim())||+v<1||+v>120)return toast("Isi angka 1 sampai 120");a="tambah";menit=+v}
   if(["lepas","tutup","tidak_hadir","tahan"].includes(a)&&!await tanya(JUDUL_AKSI[a]+" — "+(x?x.nama:nisn)+(x&&x.mapel?" ("+x.mapel+")":"")+"?",a==="tahan"?"Siswa tidak bisa mengerjakan ujian pelajaran ini sampai tugasnya diselesaikan; bila sedang mengerjakan, langsung dilepas (jawaban tersimpan tetap ada). Mapel lain tidak terpengaruh. Tekan Batalkan untuk membuka kembali; bila sesi sudah lewat, siswa masuk daftar Susulan.":a==="tutup"?"Ujian siswa ini diakhiri; jawaban tersimpan dinilai.":a==="lepas"?"Siswa bisa masuk lagi dari HP lain; jawaban tersimpan ikut pindah.":"Siswa masuk daftar susulan.",JUDUL_AKSI[a]))return;
   try{await rpc("asm_aksi",{p_pin:PIN,p_sesi:PT.sesi.id,p_ruang:ruang,p_aksi:a,p_nisn:nisn,p_menit:menit||null,p_teks:null});toast(JUDUL_AKSI[a]+": "+(x?x.nama:nisn));muatPantau()}catch(e){toast(e.message,6000)}}
 async function aksiRuang(a,ruang,menit,teks){try{await rpc("asm_aksi",{p_pin:PIN,p_sesi:PT.sesi.id,p_ruang:ruang,p_aksi:a,p_nisn:null,p_menit:menit||null,p_teks:teks||null});toast("Tersimpan");muatPantau()}catch(e){toast(e.message,6000)}}
@@ -881,6 +893,22 @@ async function aksiSesi(a){const s=PT.sesi;let menit=null;
   const TJ={tutup:["Tutup sesi sekarang?","Waktu semua siswa di semua ruang berakhir sekarang; jawaban tersimpan dikirim otomatis."],batal:["Batalkan sesi?","Hanya bisa bila belum ada siswa yang masuk. Siswanya bisa dijadwalkan di sesi susulan."],kumpulkan:["Kumpulkan simpanan HP?","Jawaban tersimpan milik siswa yang waktunya sudah habis tetapi belum terkirim dinilai dari server."]};
   if(TJ[a]&&!await tanya(TJ[a][0],TJ[a][1],"Lanjut"))return;
   try{const r=await rpc("asm_sesi_ubah",{p_pin:PIN,p_sesi:s.id,p_aksi:a,p_menit:menit});toast(a==="kumpulkan"?`${r.n} simpanan dikumpulkan`:"Tersimpan");muatPantau()}catch(e){toast(e.message,6000)}}
+const tombolSiswa=x=>{const ak=[];if(x.status==="terkunci")ak.push(`<button class="mini" data-la="buka_kunci" data-n="${x.nisn}">Buka kunci</button>`);
+      if(["kerja","keluar","terkunci","diam","tunggu"].includes(x.status))ak.push(`<button class="ghost mini" data-la="lepas" data-n="${x.nisn}">Lepas</button>`,`<button class="ghost mini" data-la="tambah" data-n="${x.nisn}">+5</button>`,`<button class="ghost mini" data-la="menit" data-n="${x.nisn}" title="Tambah waktu dengan jumlah menit pilihan">+…</button>`,`<button class="ghost mini" data-la="tutup" data-n="${x.nisn}">Tutup</button>`,`<button class="ghost mini" data-la="tahan" data-n="${x.nisn}">Tahan</button>`);
+      if(x.status==="belum"){ak.push(`<button class="ghost mini" data-la="izin" data-n="${x.nisn}">Izinkan</button>`,...(x.dilepas?[]:[`<button class="ghost mini" data-la="tidak_hadir" data-n="${x.nisn}">Tidak hadir</button>`]),`<button class="ghost mini" data-la="tahan" data-n="${x.nisn}">Tahan</button>`)}
+      if(x.status==="tidak_hadir"||x.status==="ditahan")ak.push(`<button class="ghost mini" data-la="hadir" data-n="${x.nisn}">Batalkan</button>`);
+  return ak.join("")};
+// Cari siswa lintas ruang di sesi yang sedang dilihat (2 Des 2026); memakai data Pantau, tanpa panggilan server tambahan
+function gambarCari(){const el=$("pt-cari-hasil"),q=$("pt-cari").value.trim().toLowerCase();
+  if(q.length<2||!PT||!PT.sesi){el.innerHTML="";return}
+  const kata=q.split(/\s+/),L=PT.siswa.filter(x=>{const t=[x.nama,x.nisn,x.no,x.kelas].join(" ").toLowerCase();return kata.every(k=>t.includes(k))}).sort((a,b)=>String(a.nama).localeCompare(String(b.nama),"id"));
+  if(!L.length){el.innerHTML='<p class="small muted">Tidak ada di sesi ini. Periksa ejaan, atau pilih sesi lain di atas.</p>';return}
+  el.innerHTML=`<div class="gulir" style="max-height:360px;overflow:auto"><table><thead><tr><th>Siswa</th><th>Ruang</th><th>Mapel</th><th>Status</th><th>Terjawab</th><th>Aksi</th></tr></thead><tbody>
+    ${L.slice(0,20).map(x=>`<tr><td><b>${esc(x.nama)}</b><div class="small muted">${esc(x.kelas||"")} · no. ${esc(x.no||"—")}</div></td><td><button class="ghost mini" data-cr="${esc(x.ruang)}">${esc(x.ruang)}</button></td><td>${esc(x.mapel)}</td><td><span class="st st-${x.status}">${ketSts(x)}</span></td><td>${["belum","tidak_hadir","ditahan"].includes(x.status)?"—":x.terjawab+"/"+(x.n_soal??"?")}</td><td><div class="row" style="gap:4px">${tombolSiswa(x)}</div></td></tr>`).join("")}
+    </tbody></table></div>${L.length>20?`<p class="small muted">Menampilkan 20 dari ${L.length}. Ketik lebih lengkap.</p>`:""}`;
+  el.querySelectorAll("[data-la]").forEach(b=>b.onclick=()=>{const x=PT.siswa.find(y=>y.nisn===b.dataset.n);if(x)aksiSiswa(b.dataset.la,x.nisn,x.ruang,b.dataset.la==="tambah"?5:null)});
+  el.querySelectorAll("[data-cr]").forEach(b=>b.onclick=()=>{PT_RUANG=b.dataset.cr;gambarLaci()})}
+$("pt-cari").oninput=gambarCari;
 function gambarLaci(){let el=$("laci-ruang");if(!el){el=document.createElement("div");el.id="laci-ruang";el.className="laci";document.body.appendChild(el);el.onclick=e=>{if(e.target===el){PT_RUANG=null;el.remove()}}}
   const r=PT.ruang.find(x=>x.ruang===PT_RUANG);if(!r){el.remove();return}const kini=Date.now()+PT_OFF;
   const LS=PT.siswa.filter(x=>x.ruang===PT_RUANG).sort((a,b)=>String(a.no).localeCompare(String(b.no),"id",{numeric:true}));const lain=A.ruang.map(x=>x.kode).filter(k=>k!==PT_RUANG);
@@ -889,15 +917,12 @@ function gambarLaci(){let el=$("laci-ruang");if(!el){el=document.createElement("
     <div class="row"><button class="ghost mini" id="lr-jeda">${r.jeda?"Lanjutkan ruang":"Jeda ruang"}</button><button class="ghost mini" id="lr-5">Perpanjang ruang +5</button><button class="ghost mini" id="lr-10">+10</button>
       <input type="text" id="lr-pesan" placeholder="Pesan ke layar ruang ini" style="flex:1;min-width:180px"><button class="ghost mini" id="lr-kirim">Kirim</button><a class="small" href="ruang.html?a=${A.asesmen.id}&ruang=${encodeURIComponent(r.ruang)}" target="_blank">Buka layar ruang ↗</a></div>
     <div class="gulir tinggi"><table><thead><tr><th>No</th><th>Siswa</th><th>Mapel</th><th>Status</th><th>Terjawab</th><th>Sisa</th><th>Keluar</th><th>Kabar</th><th>Aksi</th><th>Pindah ruang</th></tr></thead><tbody>
-    ${LS.map(x=>{const ak=[];if(x.status==="terkunci")ak.push(`<button class="mini" data-la="buka_kunci" data-n="${x.nisn}">Buka kunci</button>`);
-      if(["kerja","keluar","terkunci","diam","tunggu"].includes(x.status))ak.push(`<button class="ghost mini" data-la="lepas" data-n="${x.nisn}">Lepas</button>`,`<button class="ghost mini" data-la="tambah" data-n="${x.nisn}">+5</button>`,`<button class="ghost mini" data-la="tutup" data-n="${x.nisn}">Tutup</button>`,`<button class="ghost mini" data-la="tahan" data-n="${x.nisn}">Tahan</button>`);
-      if(x.status==="belum"){ak.push(`<button class="ghost mini" data-la="izin" data-n="${x.nisn}">Izinkan</button>`,`<button class="ghost mini" data-la="tidak_hadir" data-n="${x.nisn}">Tidak hadir</button>`,`<button class="ghost mini" data-la="tahan" data-n="${x.nisn}">Tahan</button>`)}
-      if(x.status==="tidak_hadir"||x.status==="ditahan")ak.push(`<button class="ghost mini" data-la="hadir" data-n="${x.nisn}">Batalkan</button>`);
+    ${LS.map(x=>{const ak=tombolSiswa(x);
       const sisa=x.batas&&!["selesai","ditutup","belum","tidak_hadir","ditahan"].includes(x.status)?durasiTeks(Date.parse(x.batas)-kini):"—";
-      return`<tr><td>${esc(x.no||"")}</td><td><b>${esc(x.nama)}</b><div class="small muted">${esc(x.kelas||"")}${x.tambah?" · +"+x.tambah+" mnt":""}</div></td><td>${esc(x.mapel)}</td><td><span class="st st-${x.status}">${STS[x.status]||x.status}</span></td>
+      return`<tr><td>${esc(x.no||"")}</td><td><b>${esc(x.nama)}</b><div class="small muted">${esc(x.kelas||"")}${x.tambah?" · +"+x.tambah+" mnt":""}</div></td><td>${esc(x.mapel)}</td><td><span class="st st-${x.status}">${ketSts(x)}</span></td>
         <td>${["belum","tidak_hadir","ditahan"].includes(x.status)?"—":x.terjawab+"/"+(x.n_soal??"?")}</td><td>${sisa}</td><td>${x.keluar||0}</td><td class="small">${["belum","tidak_hadir","ditahan"].includes(x.status)?"—":x.status==="selesai"?jam(x.selesai_pada):laluTeks(x.kabar)}</td>
-        <td><div class="row" style="gap:4px">${ak.join("")}</div></td>
-        <td>${x.status==="belum"||x.status==="tidak_hadir"?`<select data-pr="${x.nisn}"><option value="">—</option>${lain.map(k=>`<option>${esc(k)}</option>`).join("")}</select>`:'<span class="small muted">sudah masuk</span>'}</td></tr>`}).join("")}
+        <td><div class="row" style="gap:4px">${ak}</div></td>
+        <td>${(x.status==="belum"&&!x.dilepas)||x.status==="tidak_hadir"?`<select data-pr="${x.nisn}"><option value="">—</option>${lain.map(k=>`<option>${esc(k)}</option>`).join("")}</select>`:'<span class="small muted">sudah masuk</span>'}</td></tr>`}).join("")}
     </tbody></table></div></div>`;
   $("laci-tutup").onclick=()=>{PT_RUANG=null;el.remove()};
   $("lr-jeda").onclick=()=>aksiRuang(r.jeda?"lanjut":"jeda",r.ruang);$("lr-5").onclick=()=>aksiRuang("perpanjang_ruang",r.ruang,5);$("lr-10").onclick=()=>aksiRuang("perpanjang_ruang",r.ruang,10);

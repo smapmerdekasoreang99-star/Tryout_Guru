@@ -230,15 +230,15 @@ function gambar(){const r=DATA;$("l-asesmen").textContent=r.asesmen?r.asesmen.na
   $("l-angka").innerHTML=URUT_ST.filter(k=>n[k]).map(k=>`<span class="pill ${ST[k][1]}">${ST[k][0]} ${n[k]}</span>`).join("");
   const urut=[...r.siswa].sort((a,b)=>URUT_ST.indexOf(a.status)-URUT_ST.indexOf(b.status)||String(a.no).localeCompare(String(b.no),"id",{numeric:true}));
   const kini=Date.now()+OFF;
-  $("l-siswa").innerHTML=urut.map(x=>{const st=ST[x.status]||[x.status,""];const perlu=["terkunci","diam"].includes(x.status);
+  $("l-siswa").innerHTML=urut.map(x=>{const st=ST[x.status]||[x.status,""];const perlu=["terkunci","diam"].includes(x.status)||!!x.dilepas;
     const ak=[];
     if(x.status==="terkunci")ak.push(`<button class="mini" data-a="buka_kunci" data-n="${x.nisn}">Buka kunci</button>`);
     if(["kerja","keluar","terkunci","diam","tunggu"].includes(x.status))ak.push(`<button class="ghost mini" data-a="lepas" data-n="${x.nisn}">Lepas</button>`,`<button class="ghost mini" data-a="tambah" data-n="${x.nisn}">+5 mnt</button>`,`<button class="bahaya mini" data-a="tutup" data-n="${x.nisn}">Tutup</button>`,`<button class="ghost mini" data-a="tahan" data-n="${x.nisn}">Tahan</button>`);
-    if(x.status==="belum"){if(kini>Date.parse(r.sesi.tutup_pintu)&&!x.izin)ak.push(`<button class="mini" data-a="izin" data-n="${x.nisn}">Izinkan masuk</button>`);ak.push(`<button class="ghost mini" data-a="tidak_hadir" data-n="${x.nisn}">Tidak hadir</button>`,`<button class="ghost mini" data-a="tahan" data-n="${x.nisn}">Tahan</button>`)}
+    if(x.status==="belum"){if(kini>Date.parse(r.sesi.tutup_pintu)&&!x.izin&&!x.dilepas)ak.push(`<button class="mini" data-a="izin" data-n="${x.nisn}">Izinkan masuk</button>`);if(!x.dilepas)ak.push(`<button class="ghost mini" data-a="tidak_hadir" data-n="${x.nisn}">Tidak hadir</button>`);ak.push(`<button class="ghost mini" data-a="tahan" data-n="${x.nisn}">Tahan</button>`)}
     if(x.status==="tidak_hadir"||x.status==="ditahan")ak.push(`<button class="ghost mini" data-a="hadir" data-n="${x.nisn}">Batalkan</button>`);
     const sisa=x.batas&&!["selesai","ditutup","belum","tidak_hadir","ditahan"].includes(x.status)?durasi(Date.parse(x.batas)-kini):"—";
     return`<tr class="${perlu?"perlu":""}"><td>${esc(x.no||"")}</td><td><b>${esc(x.nama)}</b><div class="small muted">${esc(x.kelas||"")}${x.izin?" · diizinkan terlambat":""}${x.tambah?` · +${x.tambah} mnt`:""}</div></td>
-      <td>${esc(x.mapel)}</td><td><span class="pill ${st[1]}">${st[0]}</span></td>
+      <td>${esc(x.mapel)}</td><td><span class="pill ${x.dilepas?"p-keluar":st[1]}">${x.dilepas?`Dilepas ${jam(x.dilepas)}, belum masuk lagi`:st[0]}</span></td>
       <td>${["belum","tidak_hadir","ditahan"].includes(x.status)?"—":`${x.terjawab}/${x.n_soal??"?"}`}</td><td>${sisa}</td>
       <td>${x.keluar?`<span class="pill ${x.keluar>=3?"p-terkunci":"p-keluar"}">${x.keluar}×</span>`:"0"}</td>
       <td class="small">${["belum","tidak_hadir","ditahan"].includes(x.status)?"—":x.status==="selesai"?jam(x.selesai_pada):lalu(x.kabar)}</td>

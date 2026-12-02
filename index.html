@@ -589,7 +589,7 @@ button.ns-salin.ok{background:var(--good-soft);color:var(--good);border-color:va
     <div class="se-pilih" style="margin-top:8px"><span class="f" style="display:block;font-weight:600">Sesudah siswa mengumpulkan</span>
       <label class="ds-baris"><span class="ds-l"><b><input type="radio" name="se-pemb" value="tidak" checked> Hanya nilai</b><span>Siswa melihat nilai dan nomor yang benar/salah, tanpa kunci dan pembahasan. Cocok untuk asesmen di kelas.</span></span></label>
       <label class="ds-baris"><span class="ds-l"><b><input type="radio" name="se-pemb" value="ya"> Nilai + kunci &amp; pembahasan</b><span>Siswa bisa membaca kunci dan pembahasan setiap soal. Cocok untuk latihan atau belajar di rumah.</span></span></label>
-      <small class="muted">Bisa diubah kapan saja lewat saklar <b>Pembahasan</b> di kartu sesi.</small></div>
+      <small class="muted">Pilihan ini bisa diubah kapan saja: setelah sesi dibuka, geser saklar <b>Pembahasan</b> di kartu sesi (di sebelah tombol Pengawasan).</small></div>
     <div class="ds-tiga" style="margin-top:12px">
       <label class="ds-isian"><span>Lama pengerjaan</span><span class="ds-satuan"><input type="number" id="se-durasi" min="5" max="300" inputmode="numeric"><em>menit</em></span><small>tiap siswa, sejak ia masuk</small></label>
       <label class="ds-isian" id="se-tambah-wrap"><span>Kelonggaran masuk</span><span class="ds-satuan"><input type="number" id="se-tambah" min="0" max="420" inputmode="numeric"><em>menit</em></span><small>untuk siswa yang terlambat masuk</small></label>
@@ -834,8 +834,13 @@ const kodeAkses=()=>$("akses").value.replace(/\D/g,"");
 // Batas waktu dihitung dari selisih jam server, jadi jam HP yang salah tidak berpengaruh
 const batasLokal=(batas,sekarang)=>Date.now()+Math.max(0,new Date(batas)-new Date(sekarang));
 function galatMasuk(m){const b=$("login-info");b.classList.remove("hidden","jenis-tes");b.style.background="var(--bad-soft)";b.style.color="var(--bad)";b.textContent=m;b.scrollIntoView({behavior:"smooth",block:"nearest"})}
+/* Asesmen Bersama: jawaban di HP ini yang belum sempat sampai ke server saat siswa dilepas; hanya mengisi soal yang kosong */
+const KUNCI_LEPAS=CFG.lsKey+"_lepas";
+function simpananLama(nisn,kode){const c=x=>x&&!x.submitted&&x.nisn===nisn&&x.kode===kode&&x.answers&&x.varian?x:null;return c(S)||c(lsGet(KUNCI_LEPAS,null))}
 function newSession(nama,kelas,ident){
-  const seed=(Date.now()^Math.floor(Math.random()*1e9))>>>0,rnd=mulberry32(seed);const soal=PK.publik.soal,n=soal.length;
+  // Asesmen Bersama (2 Des 2026): benih tetap per siswa & paket, jadi urutan soal/opsi/varian sama saat masuk lagi setelah dilepas
+  const tetap=!!(ident&&ident.pas&&ident.nisn&&!ident.tamu);
+  const seed=tetap?[...(ident.nisn+"|"+PK.kode)].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261)>>>0:(Date.now()^Math.floor(Math.random()*1e9))>>>0,rnd=mulberry32(seed);const soal=PK.publik.soal,n=soal.length;
   const pre=(ident&&ident.jawaban)||{};   // jawaban sementara dari server (masuk lagi setelah dilepas)
   const varian=soal.map(s=>{const vs=Object.keys(s.varian).sort(),acak=vs[Math.floor(rnd()*vs.length)],j=pre[String(s.no)];return j&&s.varian[j.v]?j.v:acak});
   // urutan: soal yang memakai teks bacaan yang sama tetap berkelompok
@@ -844,12 +849,15 @@ function newSession(nama,kelas,ident){
   const perm={};soal.forEach((s,i)=>{const q=s.varian[varian[i]];
     if(q.bentuk==="PG"||q.bentuk==="PGK")perm[i]=shuffle([...q.opsi.keys()],rnd);else if(q.bentuk==="KATEGORI")perm[i]=shuffle([...q.baris.keys()],rnd);
     else if(q.bentuk==="JODOH")perm[i]={kiri:shuffle([...q.kiri.keys()],rnd),kanan:shuffle([...q.kanan.keys()],rnd)};else perm[i]=null});
-  const now=Date.now(),id=ident||{};
+  const now=Date.now(),id=ident||{},lama=tetap?simpananLama(id.nisn,PK.kode):null;
   S={kode:PK.kode,pk:PK,nama,kelas,nisn:id.nisn||null,token:id.token||null,tamu:!!id.tamu,sesi:id.sesi_id||null,pas:id.pas||null,seed,varian,order,perm,answers:{},cur:0,startAt:now,
     deadline:id.batas?batasLokal(id.batas,id.sekarang):now+PK.durasi*60000,submitted:false,result:null,payload:null,saved:false,keluar:0,logKeluar:[],terkunci:false,ubahKe:0,tersimpanKe:0,disimpanServer:id.disimpan_pada?new Date(id.disimpan_pada).getTime():0};
   soal.forEach((s,i)=>{const j=pre[String(s.no)];if(j&&j.v===varian[i]&&j.a!==null&&j.a!==undefined)S.answers[i]=j.a});
+  if(lama){let t=0;soal.forEach((s,i)=>{if(S.answers[i]===undefined&&lama.varian[i]===varian[i]&&lama.answers[i]!==undefined){S.answers[i]=lama.answers[i];t++}});if(t)S.ubahKe=1}
   // masuk lagi (1 Des 2026): langsung ke soal pertama yang belum dijawab, bukan nomor 1
-  if(Object.keys(S.answers).length){const k=S.order.findIndex(i=>S.answers[i]===undefined);if(k>0)S.cur=k}save();
+  if(Object.keys(S.answers).length){const k=S.order.findIndex(i=>S.answers[i]===undefined);if(k>0)S.cur=k;
+    // Asesmen Bersama: lanjut sesudah soal terakhir yang dijawab (soal yang dilewati tetap terlihat kosong di daftar)
+    if(tetap){let z=-1;S.order.forEach((i,p)=>{if(S.answers[i]!==undefined)z=p});S.cur=Math.min(z+1,S.order.length-1)}}save();
 }
 function mulaiUjian(ident){if(ident.pas&&ident.paket&&!ident.paket.publik)return tungguSoal(ident);berhentiTunggu();PK=ident.paket;$("login-info").classList.add("hidden");PENDING=null;
   $("hd-t").textContent=PK.judul;$("hd-s").textContent=[PK.mapel,PK.materi].filter(Boolean).join(" · ")||"SMA Plus Merdeka Soreang";
@@ -860,6 +868,9 @@ function mulaiUjian(ident){if(ident.pas&&ident.paket&&!ident.paket.publik)return
    sekaligus denyut); tanpa perubahan cukup denyut tiap ±1 menit. Sinyal hilang tidak mengganggu; dicoba lagi. */
 let DENYUT=null;
 function mulaiDenyut(){clearInterval(DENYUT);if(!S||!S.sesi||S.ujicoba||S.submitted)return;DENYUT=setInterval(denyut,30000);denyut(true)}
+// Asesmen Bersama: kirim 3 detik sesudah menjawab (paling sering tiap 15 detik), supaya hampir tidak ada yang tertinggal bila dilepas
+let CEPAT_T=null,CEPAT_AKHIR=0;
+function simpanCepat(){if(CEPAT_T)return;CEPAT_T=setTimeout(()=>{CEPAT_T=null;CEPAT_AKHIR=Date.now();denyut()},Math.max(3000,15000-(Date.now()-CEPAT_AKHIR)))}
 async function denyut(paksa){if(!S||S.submitted||!S.sesi){clearInterval(DENYUT);return}
   const ke=S.ubahKe||0,kirimJwb=ke!==(S.tersimpanKe||0);if(!kirimJwb&&!paksa&&Date.now()-(S.kabarTerakhir||0)<55000)return;
   try{const r=kirimJwb?await rpc("tka_simpan_jawaban",{p_token:S.token,p_jawaban:buildPayload().jawaban,p_keluar:S.keluar||0,p_terkunci:!!S.terkunci}):await rpc("tka_status",{p_token:S.token});if(!r||!r.ada||S.submitted)return;if(r.dilepas){diambilAlih();return}
@@ -873,7 +884,7 @@ async function denyut(paksa){if(!S||S.submitted||!S.sesi){clearInterval(DENYUT);
 const save=()=>lsSet(CFG.lsKey,S);
 /* Pengerjaan ini sudah dibuka di HP/browser lain atau dilepas pengawas (1 Des 2026): HP ini berhenti dengan jelas,
    sebab jawabannya tidak lagi diterima server. Simpanan di HP dihapus supaya tes kemajuan tidak terhalang. */
-function diambilAlih(){const km=!!(S&&S.kemajuan),pas=!!(S&&S.pas),nm=S&&S.nama;clearInterval(DENYUT);clearInterval(tick);try{localStorage.removeItem(CFG.lsKey)}catch(e){}S=null;
+function diambilAlih(){const km=!!(S&&S.kemajuan),pas=!!(S&&S.pas),nm=S&&S.nama;if(pas)lsSet(KUNCI_LEPAS,{nisn:S.nisn,kode:S.kode,varian:S.varian,answers:S.answers});clearInterval(DENYUT);clearInterval(tick);try{localStorage.removeItem(CFG.lsKey)}catch(e){}S=null;
   $("kunci").classList.add("hidden");$("konfirm-kumpul").classList.add("hidden");try{hentiAlarm()}catch(e){}$("resume-box").classList.add("hidden");show("v-start");
   galatMasuk(`Ujian${nm?" "+nm:""} sudah dibuka di HP/browser lain, atau dilepas pengawas. Jawaban yang sudah tersimpan tidak hilang. `+
     (km?"Untuk melanjutkan di HP ini, buka lagi halaman tes kemajuan dan masukkan NISN.":pas?"Untuk melanjutkan di HP ini, masuk lagi dengan nomor peserta dan kode akses.":"Untuk melanjutkan di HP ini, masuk lagi dengan NISN dan kode akses."));
@@ -927,7 +938,7 @@ function collect(i){const q=Q(i),c=$("q-card");
   else if(q.bentuk==="KATEGORI"){const o={};let any=false;q.baris.forEach((_,ri)=>{const e=c.querySelector(`input[name=r${ri}]:checked`);if(e){o[ri]=+e.value;any=true}});S.answers[i]=any?o:undefined}
   else if(q.bentuk==="JODOH"){const o={};let any=false;c.querySelectorAll("select").forEach(s=>{if(s.value!==""){o[+s.dataset.li]=+s.value;any=true}});S.answers[i]=any?o:undefined}
   else if(q.bentuk==="ISIAN"){const v=c.querySelector("#isian").value.trim();S.answers[i]=v||undefined}
-  S.ubahKe=(S.ubahKe||0)+1;save();renderGrid();tandaSimpan()}
+  S.ubahKe=(S.ubahKe||0)+1;save();renderGrid();tandaSimpan();if(S.pas)simpanCepat()}
 function complete(i){const q=Q(i),a=S.answers[i];if(a===undefined)return false;if(q.bentuk==="KATEGORI")return Object.keys(a).length===q.baris.length;if(q.bentuk==="JODOH")return Object.keys(a).length===q.kiri.length;return true}
 function renderGrid(){const g=$("grid");g.innerHTML=S.order.map((i,pos)=>`<button class="${complete(i)?"ans":""} ${pos===S.cur?"cur":""}" data-pos="${pos}">${pos+1}</button>`).join("");g.querySelectorAll("button").forEach(b=>b.onclick=()=>{S.cur=+b.dataset.pos;save();renderQ()});$("prog").textContent=`${S.order.filter(complete).length} dari ${S.order.length} terjawab lengkap`}
 let tick=null;function startTimer(){clearInterval(tick);const f=()=>{if(S.jeda){$("timer").textContent="Dijeda";return}const s=(S.deadline-Date.now())/1000;$("timer").textContent=fmtT(s);$("timer").classList.toggle("warn",s<=300);if(s<=0){clearInterval(tick);submit(true)}};f();tick=setInterval(f,1000)}
@@ -1475,7 +1486,7 @@ async function muatPantau(id,diam){const box=document.querySelector(`[data-sesi=
       (tampil.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nama)}${r.tamu?' <span class="pill warn">tamu</span>':""}</td><td>${kelasTampil(r,j.sesi&&j.sesi.ujian)}</td><td><span class="pk-pill ${r.c}">${r.st}</span>${r.tambah?` <span class="pill warn" title="Tambahan waktu khusus siswa ini">+${r.tambah} mnt</span>`:""}${r.n_masuk>1?` <span class="pill warn" title="Berapa kali siswa ini masuk (pindah HP/browser atau dilepas). Terlalu sering bisa berarti dibukakan orang lain.">masuk ${r.n_masuk}×</span>`:""}${!r.hasil&&r.disimpan_pada?`<div class="muted small">tersimpan ${jam(r.disimpan_pada)}</div>`:""}</td><td>${sisaWaktu(r,kini)}</td>`+
         `<td class="n">${r.hasil?`<span class="nilai ${r.hasil.nilai>=75?"t":r.hasil.nilai>=60?"s":"r"}">${r.hasil.nilai}</span>${tandaHasil(r.hasil)}`:"–"}</td><td>${r.masuk?jam(r.masuk.mulai):"–"}</td><td class="n">${r.hasil?(r.hasil.keluar||0)+"×":"–"}</td>`+
         `<td>${r.nisn&&r.st==="Tidak aktif"?`<button class="ghost mini" data-lepas="${esc(r.nisn)}" title="Siswa ini boleh masuk lagi dari perangkat lain">Lepas</button>`:""}${bolehTambah&&r.nisn&&!r.tamu&&!r.hasil?` <button class="ghost mini" data-tambah="${esc(r.nisn)}" data-nama="${esc(r.nama)}" title="Tambah waktu khusus siswa ini, misalnya karena terlambat masuk atau HP bermasalah">+ Waktu</button>`:""}</td></tr>`).join("")||'<tr><td colspan="9" class="muted">Tidak ada.</td></tr>')+`</table></div>`+
-      `<p class="ds-catatan"><b>Tidak aktif</b> = HP tidak memberi kabar lebih dari 3 menit (layar mati, sinyal hilang, atau pindah perangkat). <b>Lepas</b> (hanya muncul pada siswa <b>Tidak aktif</b>; siswa lain yang perlu pindah HP dicari lewat <b>Bantu siswa</b>) membuat siswa itu bisa masuk lagi dari perangkat lain; jawaban yang sudah tersimpan otomatis ikut pindah, dan waktunya tetap dihitung sejak pertama masuk (tambahan waktu lewat <b>Perpanjang</b>). <b>Sisa waktu</b> dihitung dari jam server dan diperbarui tiap 20 detik; tekan <b>+ Waktu</b> sebelum habis, karena HP otomatis mengumpulkan saat waktunya habis. <b>+ Waktu</b> menambah waktu hanya untuk satu siswa, misalnya karena terlambat masuk: waktunya bertambah dan boleh melewati batas akhir sesi, sedangkan siswa lain tidak berubah. Isi angka negatif untuk mengurangi. <b>Tutup sekarang</b> mengakhiri semua, termasuk tambahan ini.</p>`;
+      `<p class="ds-catatan"><b>Tidak aktif</b> = HP tidak memberi kabar lebih dari 3 menit (layar mati, sinyal hilang, atau pindah perangkat). <b>Lepas</b> (hanya muncul pada siswa <b>Tidak aktif</b>; siswa lain yang perlu pindah HP dicari lewat <b>Bantu siswa</b>) membuat siswa itu bisa masuk lagi dari perangkat lain; jawaban yang sudah tersimpan otomatis ikut pindah, dan waktunya tetap dihitung sejak pertama masuk (tambahan waktu untuk semua siswa lewat <b>+ Tambah</b> di kartu sesi). <b>Sisa waktu</b> dihitung dari jam server dan diperbarui tiap 20 detik; tekan <b>+ Waktu</b> sebelum habis, karena HP otomatis mengumpulkan saat waktunya habis. <b>+ Waktu</b> menambah waktu hanya untuk satu siswa, misalnya karena terlambat masuk: waktunya bertambah dan boleh melewati batas akhir sesi, sedangkan siswa lain tidak berubah. Isi angka negatif untuk mengurangi. <b>Tutup sekarang</b> mengakhiri semua, termasuk tambahan ini.</p>`;
     SE_PANTAU_HTML=box.innerHTML;gulir()}
   catch(e){box.innerHTML=`<span class="pill bad">${esc(e.message)}</span>`}}
 /* Layar kode akses: layar penuh + QR (alamat siswa#kode=…) sehingga kode langsung terisi setelah dipindai.
