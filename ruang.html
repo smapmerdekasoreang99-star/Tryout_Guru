@@ -246,12 +246,14 @@ function gambar(){const r=DATA;$("l-asesmen").textContent=r.asesmen?r.asesmen.na
   document.querySelectorAll("#l-siswa [data-a]").forEach(b=>b.onclick=()=>aksi(b.dataset.a,b.dataset.n));
 }
 const JUDUL={buka_kunci:"Buka kunci",lepas:"Lepas",tambah:"Tambah 5 menit",izin:"Izinkan masuk terlambat",tidak_hadir:"Tandai tidak hadir",hadir:"Batalkan",tutup:"Tutup ujian siswa",tahan:"Tahan (tugas menunggak)"};
-const PENJELASAN={lepas:"Siswa bisa masuk lagi dari HP lain dengan nomor peserta dan kode ruang; jawaban yang tersimpan ikut pindah, waktu tetap berjalan.",
+const PENJELASAN={lepas:"Siswa bisa masuk lagi dari HP lain dengan nomor peserta dan kode ruang. Waktu tetap berjalan.",
   tutup:"Ujian siswa ini langsung diakhiri dan jawaban yang tersimpan dinilai. Pakai hanya untuk kecurangan yang terbukti.",
   tidak_hadir:"Siswa otomatis masuk daftar susulan. Bila ternyata datang, tekan Batalkan.",
   tahan:"Siswa tidak bisa mengerjakan ujian pelajaran ini karena masih ada tugas yang menunggak; bila sedang mengerjakan, langsung dilepas (jawaban tersimpan tetap ada). Mapel lain tidak terpengaruh. Tekan Batalkan bila diizinkan guru mapel; bila sesi sudah lewat, siswa masuk daftar Susulan.",izin:"Siswa boleh masuk walau pintu sudah ditutup; waktunya hanya sisa waktu sesi."};
+// Sebelum Lepas: berapa jawaban yang sudah sampai di server
+function ketLepas(x){if(!x)return"";const putus=x.kabar&&Date.now()+OFF-Date.parse(x.kabar)>90000;return`<b>${x.terjawab||0} dari ${x.n_soal??"?"} jawaban sudah ada di server</b> dan ikut ke HP baru.<br>`+(putus?`<b style="color:var(--absen)">HP ini tidak terhubung sejak ${lalu(x.kabar)} lalu.</b> Jawaban terbarunya mungkin belum terkirim. Cocokkan dulu dengan siswa.<br>`:"Bila siswa baru saja menjawab, tunggu sekitar 1 menit dulu.<br>")}
 async function aksi(a,nisn){const x=DATA.siswa.find(s=>s.nisn===nisn);
-  if(["lepas","tutup","tidak_hadir","tahan"].includes(a)&&!await tanya(JUDUL[a]+" — "+(x?x.nama:nisn)+(a==="tahan"&&x&&x.mapel?" ("+x.mapel+")":"")+"?",PENJELASAN[a]||"",JUDUL[a]))return;
+  if(["lepas","tutup","tidak_hadir","tahan"].includes(a)&&!await tanya(JUDUL[a]+" — "+(x?x.nama:nisn)+(a==="tahan"&&x&&x.mapel?" ("+x.mapel+")":"")+"?",(a==="lepas"?ketLepas(x):"")+(PENJELASAN[a]||""),JUDUL[a]))return;
   try{await rpc("asm_aksi",{p_pin:PIN,p_sesi:DATA.sesi.id,p_ruang:RUANG,p_aksi:a,p_nisn:nisn,p_menit:a==="tambah"?5:null,p_teks:null});toast(JUDUL[a]+": "+(x?x.nama:nisn));muat()}
   catch(e){toast(e.message)}}
 $("btn-jeda").onclick=async()=>{if(!DATA||!DATA.sesi)return;const lanjut=!!DATA.jeda;

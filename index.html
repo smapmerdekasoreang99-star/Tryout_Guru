@@ -841,7 +841,7 @@ const batasLokal=(batas,sekarang)=>Date.now()+Math.max(0,new Date(batas)-new Dat
 function galatMasuk(m){const b=$("login-info");b.classList.remove("hidden","jenis-tes");b.style.background="var(--bad-soft)";b.style.color="var(--bad)";b.textContent=m;b.scrollIntoView({behavior:"smooth",block:"nearest"})}
 /* Asesmen Bersama: jawaban di HP ini yang belum sempat sampai ke server saat siswa dilepas; hanya mengisi soal yang kosong */
 const KUNCI_LEPAS=CFG.lsKey+"_lepas";
-function simpananLama(nisn,kode){const c=x=>x&&!x.submitted&&x.nisn===nisn&&x.kode===kode&&x.answers&&x.varian?x:null;return c(S)||c(lsGet(KUNCI_LEPAS,null))}
+function simpananLama(nisn,kode){const c=x=>x&&!(x.submitted&&x.saved)&&x.nisn===nisn&&x.kode===kode&&x.answers&&x.varian?x:null;return c(S)||c(lsGet(KUNCI_LEPAS,null))}
 function newSession(nama,kelas,ident){
   // Asesmen Bersama (2 Des 2026): benih tetap per siswa & paket, jadi urutan soal/opsi/varian sama saat masuk lagi setelah dilepas
   const tetap=!!(ident&&ident.pas&&ident.nisn&&!ident.tamu);
@@ -1025,6 +1025,7 @@ async function kirim_(){const box=$("r-save");box.innerHTML='<span class="pill w
   for(let t=0;t<5&&!res;t++){try{res=await rpc("tka_submit2",{p:S.payload})}catch(e){err=e.message;await new Promise(r=>setTimeout(r,1000*Math.pow(2,t)+Math.random()*2000))}} // 1,2,4,8,16 dtk + acak
   $("btn-resend").disabled=false;
   if(res){S.result=res;S.saved=true;save();box.innerHTML=res.ujicoba?'<span class="pill warn">UJI COBA GURU — hasil tidak disimpan</span>':S.kemajuan?`<span class="pill good">${tesNama()} sudah terkirim ke server.</span>`:'<span class="pill good">Hasil tersimpan ke server sekolah</span>';$("r-fallback").classList.add("hidden");renderResult()}
+  else if(S.pas&&/^HP ini sudah dilepas/.test(err)){box.innerHTML=`<span class="pill bad">${esc(err)}</span><button type="button" id="btn-masuk-lagi" style="width:100%;margin-top:10px">Masuk lagi di HP ini</button>`;$("btn-masuk-lagi").onclick=()=>{location.href=location.pathname};$("btn-resend").classList.add("hidden");$("r-nilai").textContent="–";$("r-ket").textContent="Beri tahu pengawas bila kamu belum masuk di HP baru.";$("r-analisis").classList.add("hidden");$("r-peta").classList.add("hidden");$("r-fallback").classList.add("hidden")}
   else{box.innerHTML=`<span class="pill bad">Gagal mengirim (${esc(err)})</span> — jawaban tersimpan di HP ini. Tekan "Kirim ulang" saat ada sinyal, atau kirim kode hasil ke guru.`;$("r-nilai").textContent="–";$("r-ket").textContent="Nilai muncul setelah jawaban terkirim.";$("r-analisis").classList.add("hidden");$("r-peta").classList.add("hidden");$("r-fallback").classList.remove("hidden")}}
 const LORD={Knowing:1,Applying:2,Reasoning:3};const lsort=(a,b)=>(LORD[a]||9)-(LORD[b]||9)||String(a).localeCompare(String(b));
 function bar(p){return `<div class="bar"><i class="${p<50?"low":p<75?"mid":""}" style="width:${p}%"></i></div>`}
