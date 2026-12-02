@@ -172,6 +172,7 @@ h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
 /* pemeriksaan */
 .periksa>div{padding:9px 12px;border-radius:10px;background:var(--kertas);border-left:4px solid var(--garis-2)}
 .periksa>div:has(.bad){border-left-color:var(--bad)}.periksa>div:has(.warn){border-left-color:var(--emas)}.periksa>div:has(.good){border-left-color:var(--good)}.periksa>div:has(.info){border-left-color:var(--info)}
+.periksa{max-height:340px;overflow-y:auto;overscroll-behavior:auto;padding-right:6px}.periksa>div{flex:none}.periksa>p.jam-p{position:sticky;bottom:0;background:#fff;padding:6px 0 2px}
 .terbit-baris{border-top:1px solid var(--line);padding-top:14px}
 /* aturan */
 .aturan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.aturan fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -256,7 +257,7 @@ h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
     <div class="langkah" id="r-langkah" style="margin-top:14px"></div>
     <div class="card kolom">
       <div class="kepala"><h3>Pemeriksaan</h3><button class="ghost mini" id="btn-periksa">Periksa ulang</button></div>
-      <div class="periksa" id="r-periksa"><p class="muted small">Memeriksa…</p></div>
+      <div class="periksa" id="r-periksa" tabindex="0" aria-label="Hasil pemeriksaan"><p class="muted small">Memeriksa…</p></div>
       <div class="row terbit-baris" id="r-terbit"></div>
     </div>
     <div class="card kolom">
@@ -585,12 +586,12 @@ const IKON_P={galat:["Perlu diperbaiki","bad"],periksa:["Periksa","warn"],info:[
 // manual = tombol Periksa ulang (21 Okt 2026): tombol "Memeriksa…", daftar memudar, lalu jam pemeriksaan + pesan ringkas
 async function periksa(manual){const btn=$("btn-periksa"),box=$("r-periksa");
   if(manual===true){if(btn.disabled)return;btn.disabled=true;btn.textContent="Memeriksa…";box.style.opacity=".45"}
-  try{const L=await rpc("asm_periksa",{p_pin:PIN,p_id:A.asesmen.id});
+  try{const L=await rpc("asm_periksa",{p_pin:PIN,p_id:A.asesmen.id}),UR={galat:0,periksa:1,info:2};L.sort((a,b)=>UR[a.jenis]-UR[b.jenis]);
     $("r-periksa").innerHTML=L.map(x=>`<div><span class="pill ${IKON_P[x.jenis][1]}">${IKON_P[x.jenis][0]}</span><span>${esc(x.pesan)}</span></div>`).join("");
     if(!L.some(x=>x.jenis!=="info"))$("r-periksa").insertAdjacentHTML("afterbegin",'<div><span class="pill good">Lolos</span><span>Tidak ada masalah.</span></div>');
     const b=$("btn-terbit");if(b)b.disabled=L.some(x=>x.jenis==="galat");
     const jam=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"}),ng=L.filter(x=>x.jenis==="galat").length,np=L.filter(x=>x.jenis==="periksa").length;
-    box.insertAdjacentHTML("beforeend",`<p class="small muted" style="margin:6px 0 0">Diperiksa pukul ${jam}</p>`);
+    box.insertAdjacentHTML("beforeend",`<p class="small muted jam-p">${ng?`<b class="rk-kurang">${ng} perlu diperbaiki</b> · `:""}${np?`${np} perlu diperiksa · `:""}Diperiksa pukul ${jam}</p>`);
     if(manual===true)toast(ng?`Pemeriksaan selesai: ${ng} galat${np?", "+np+" perlu diperiksa":""}`:np?`Pemeriksaan selesai: ${np} hal perlu diperiksa`:"Pemeriksaan selesai: tidak ada masalah");
   }catch(e){box.innerHTML=`<span class="pill bad">${esc(e.message)}</span>`;if(manual===true)toast("Gagal memeriksa: "+e.message)}
   finally{box.style.opacity="";if(manual===true){btn.disabled=false;btn.textContent="Periksa ulang"}}}
