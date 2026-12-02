@@ -81,6 +81,10 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break
 /* Konfirmasi kumpulkan (1 Des 2026): banyak siswa tidak sengaja menekan Kumpulkan; jendela confirm() bawaan kadang tidak muncul di browser dalam aplikasi */
 #konfirm-kumpul{position:fixed;inset:0;background:rgba(21,35,43,.9);z-index:var(--lapis-tirai);display:flex;align-items:center;justify-content:center;padding:20px}
 #konfirm-kumpul.hidden{display:none}
+#peringatan-kumpul{position:fixed;inset:0;background:rgba(21,35,43,.8);z-index:var(--lapis-tirai);display:flex;align-items:center;justify-content:center;padding:16px}#peringatan-kumpul.hidden{display:none}
+#peringatan-kumpul .box{max-width:480px;width:100%;max-height:90vh;overflow:auto;background:#fff;color:var(--ink);border-radius:14px;padding:20px}#peringatan-kumpul h2{margin:0 0 8px}#peringatan-kumpul ul{margin:6px 0;padding-left:20px}
+#peringatan-kumpul .pk-awas{background:var(--bad-soft);border:1.5px solid var(--bad);border-radius:10px;padding:10px 12px;margin-top:10px}#peringatan-kumpul .pk-aksi{display:flex;gap:10px;margin-top:14px}#peringatan-kumpul .pk-aksi button{flex:1;min-height:46px}
+#bantu .bt-ket{flex-basis:100%;margin:6px 0 0;font-size:13px;color:var(--tinta-2)}
 #konfirm-kumpul .box{max-width:420px;width:100%;background:#fff;color:var(--ink);border-radius:14px;padding:20px;text-align:center}
 #konfirm-kumpul .box button{width:100%;min-height:46px}
 /* Tes kemajuan Matdas: kotak lanjut ke Tes ke-2 di layar hasil (1 Des 2026) */
@@ -702,6 +706,7 @@ button.ns-salin.ok{background:var(--good-soft);color:var(--good);border-color:va
 <div id="pesan-pas" class="hidden" role="status"><b>Pesan pengawas:</b> <span id="pesan-pas-isi"></span><button type="button" id="pesan-pas-tutup" aria-label="Tutup pesan">×</button></div>
 <div id="konfirm-kumpul" class="hidden" role="dialog" aria-modal="true" aria-labelledby="kk-judul"><div class="box"><h2 id="kk-judul" style="margin-top:0">Kumpulkan jawaban?</h2><p id="kk-isi"></p>
   <button id="kk-kembali">Kembali mengerjakan</button><button id="kk-ya" class="danger" style="margin-top:12px">Ya, kumpulkan</button></div></div>
+<div id="peringatan-kumpul" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pk-judul"><div class="box"><h2 id="pk-judul"></h2><div id="pk-isi"></div><div class="pk-aksi"><button type="button" class="ghost" id="pk-batal">Batal</button><button type="button" class="danger" id="pk-ya">Ya, kumpulkan</button></div></div></div>
 <div id="kunci" class="hidden"><div class="box"><h2 id="k-judul">Kamu meninggalkan halaman ujian</h2><p id="k-isi" class="small"></p><div id="k-aksi"></div></div></div>
 <div class="toast" id="toast"></div>
 <script>/* tka_peserta.js — editor peruntukan ujian (semua siswa / kelas tertentu / siswa tertentu). Dipakai admin.html & index.html.
@@ -1428,13 +1433,15 @@ function kartuBantu(r,kini){const sisa=["kerja","diam","dilepas"].includes(r.sta
 function renderBantu(kini,cari){const R=BT_ROWS,kini2=jam(new Date());
   const lama=cari?[]:R.filter(r=>btLama(r,kini)),utama=cari?R:R.filter(r=>!btLama(r,kini));
   const diam=utama.filter(r=>r.status==="diam"),habis=utama.filter(r=>r.status==="habis"&&r.boleh_tambah);
+  const kump=btKumpul();
   const hit={};utama.forEach(r=>hit[r.status]=(hit[r.status]||0)+1);
   $("bt-ringkas").innerHTML=Object.keys(BT_WARNA).filter(k=>hit[k]).map(k=>`<span><i style="background:${BT_WARNA[k]}"></i>${hit[k]} ${BT_ST[k].split(/[,·>]/)[0].trim().toLowerCase()}</span>`).join("")+
     (lama.length?`<span><i style="background:var(--tinta-terang-3)"></i>${lama.length} tertunda lama</span>`:"");
   $("bt-info").textContent=cari?(R.length?`${R.length} siswa cocok dengan "${cari}" · diperbarui ${kini2}`:`Tidak ada siswa "${cari}" di sesi yang sedang berjalan atau ditutup < 2 jam lalu.`)
     :(utama.length?`${utama.length} siswa perlu dibantu · diperbarui ${kini2}`:`Diperbarui ${kini2}`);
   $("bt-massal").innerHTML=cari?"":(diam.length?`<button type="button" class="soft" data-bm="lepas">Lepas semua yang tidak aktif (${diam.length})</button>`:"")+
-    (habis.length?`<button type="button" class="soft" data-bm="tambah">+${btMenit()} menit semua yang waktunya habis (${habis.length})</button>`:"");
+    (habis.length?`<button type="button" class="soft" data-bm="tambah">+${btMenit()} menit semua yang waktunya habis (${habis.length})</button>`:"")+
+    (kump.R.length?`<button type="button" class="soft" data-bm="kumpul" title="Nilai jawaban tersimpan siswa yang waktunya habis, di semua sesi sekaligus">Kumpulkan semua yang waktunya habis (${kump.R.length})</button><p class="bt-ket"><b>Kumpulkan</b> = jawaban yang tersimpan di server langsung dinilai. Siswa tidak bisa melanjutkan lagi. Bila masih perlu waktu, beri <b>+ menit</b> dulu.</p>`:"");
   const kosong=!cari&&!utama.length?`<div class="bt-kosong"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg><div><b>Semua siswa aman.</b><br>Tidak ada yang perlu dibantu saat ini. Ketik nama di atas untuk mencari siswa tertentu.</div></div>`:"";
   $("bt-daftar").innerHTML=kosong+utama.map(r=>kartuBantu(r,kini)).join("")+
     (lama.length?`<details class="bt-lama"${$("bt-daftar").querySelector(".bt-lama[open]")?" open":""}><summary>Waktu habis lebih dari 2 jam lalu, sesi masih dibuka (${lama.length}) — tidak mendesak</summary><div style="display:flex;flex-direction:column;gap:8px">${lama.map(r=>kartuBantu(r,kini)).join("")}</div></details>`:"")}
@@ -1443,7 +1450,22 @@ async function aksiBantu(el,jenis){const k=el.closest(".bt-siswa"),id=+k.dataset
   try{if(jenis==="lepas"){await rpc("tka_sesi_lepas",{p_pin:PIN,p_id:id,p_nisn:nisn});tandaiBantu(k,"Dilepas — siswa bisa masuk lagi")}
     else{const x=await rpc("tka_bantu_tambah",{p_pin:PIN,p_id:id,p_nisn:nisn,p_menit:btMenit()});tandaiBantu(k,"Waktu s.d. "+jam(x.batas||x.sampai))}}
   catch(e){el.disabled=false;toast("Gagal: "+e.message)}}
-async function massalBantu(jenis){const R=BT_ROWS.filter(r=>jenis==="lepas"?r.status==="diam":r.status==="habis"&&r.boleh_tambah&&!btLama(r,BT_KINI));if(!R.length)return;
+// Dialog peringatan sebelum mengumpulkan (Bantu siswa & Pantau per sesi); fokus awal di Batal agar tidak salah tekan
+function tanyaKumpul(judul,daftar,kosong){return new Promise(res=>{const m=$("peringatan-kumpul");$("pk-judul").textContent=judul;
+  $("pk-isi").innerHTML=daftar+`<div class="pk-awas"><b>Perhatikan</b><ul><li>Jawaban yang <b>sudah tersimpan di server</b> langsung dinilai.</li><li>Siswa ini <b>tidak bisa melanjutkan lagi</b>.</li><li>Bila ada yang masih perlu waktu, tekan <b>Batal</b>, lalu beri <b>+ menit</b> dulu.</li>${kosong?`<li><b>${kosong} siswa</b> belum punya jawaban tersimpan, jadi tidak ikut. Beri + menit atau susulan.</li>`:""}</ul></div>`;
+  m.classList.remove("hidden");const t=v=>{m.classList.add("hidden");document.removeEventListener("keydown",esk);res(v)},esk=e=>{if(e.key==="Escape")t(false)};document.addEventListener("keydown",esk);
+  $("pk-batal").onclick=()=>t(false);$("pk-ya").onclick=()=>t(true);$("pk-batal").focus()})}
+// Kumpulkan sekaligus (2 Des 2026): sesi yang punya siswa habis waktu > 2 menit (syarat server) dan ada jawaban tersimpan.
+// Server mengumpulkan per sesi, jadi siswa "tertunda lama" di sesi yang sama ikut; sesi yang isinya hanya tertunda lama tidak disentuh.
+const btBisaKumpul=r=>r.status==="habis"&&r.boleh_tambah&&+r.n_jawab>0&&r.batas&&BT_KINI-new Date(r.batas)>125000;
+function btKumpul(){const id=new Set(BT_ROWS.filter(r=>btBisaKumpul(r)&&!btLama(r,BT_KINI)).map(r=>r.sesi_id)),R=BT_ROWS.filter(r=>btBisaKumpul(r)&&id.has(r.sesi_id));return{id:[...id],R}}
+async function kumpulBantu(){const{id,R}=btKumpul();if(!id.length)return;const per=id.map(x=>{const L=R.filter(r=>r.sesi_id===x);return`<li>${esc(L[0].judul)}: <b>${L.length} siswa</b></li>`}).join("");
+  const kosong=BT_ROWS.filter(r=>r.status==="habis"&&id.includes(r.sesi_id)&&!+r.n_jawab).length;
+  if(!await tanyaKumpul(`Kumpulkan jawaban ${R.length} siswa?`,`<ul>${per}</ul>`,kosong))return;
+  BT_SIBUK=true;$("bt-massal").innerHTML=`<span class="pill warn">Mengumpulkan ${id.length} sesi…</span>`;let n=0,gagal=0,tunggu=0,galat=0;
+  for(const x of id){try{const r=await rpc("tka_kumpulkan_simpanan",{p_pin:PIN,p_id:x});n+=+r.dikumpulkan||0;gagal+=+r.gagal||0;tunggu+=+r.belum_habis||0}catch(e){galat++}}
+  BT_SIBUK=false;toast(`${n} dikumpulkan dari ${id.length-galat} sesi${tunggu?`, ${tunggu} belum habis waktunya`:""}${gagal?`, ${gagal} siswa gagal`:""}${galat?`, ${galat} sesi gagal — tekan lagi`:""}`);muatBantu(true)}
+async function massalBantu(jenis){if(jenis==="kumpul")return kumpulBantu();const R=BT_ROWS.filter(r=>jenis==="lepas"?r.status==="diam":r.status==="habis"&&r.boleh_tambah&&!btLama(r,BT_KINI));if(!R.length)return;
   if(!confirm(jenis==="lepas"?`Lepas ${R.length} siswa yang tidak aktif lebih dari 3 menit? Mereka bisa masuk lagi; jawaban tersimpan ikut.`:`Beri ${R.length} siswa yang waktunya habis ${btMenit()} menit lagi (dihitung dari sekarang)?`))return;
   const mn=btMenit();BT_SIBUK=true;let ok=0,gagal=0;$("bt-massal").innerHTML=`<span class="pill warn">Memproses ${R.length} siswa…</span>`;
   for(const r of R){const k=document.querySelector(`#bt-daftar .bt-siswa[data-s="${r.sesi_id}"][data-n="${r.nisn}"]`);
@@ -1478,7 +1500,7 @@ async function muatPantau(id,diam){const box=document.querySelector(`[data-sesi=
     const chips=[["","Semua",rows.length],["Belum masuk","Belum masuk",n("Belum masuk")],["Mengerjakan","Mengerjakan",n("Mengerjakan")],["Tidak aktif","Tidak aktif",n("Tidak aktif")],["Selesai","Selesai",n("Selesai")],["Sudah (sesi lain)","Sudah di sesi lain",n("Sudah (sesi lain)")]].filter(([k,,v])=>k===""||v||F===k);
     const tampil=rows.filter(r=>!F||r.st===F);
     const gulir=simpanGulir(box);
-    box.innerHTML=(nKumpul?`<p class="ds-catatan"><button type="button" class="mini" data-kumpul="1">Kumpulkan jawaban tersimpan (${nKumpul})</button> Untuk siswa yang belum mengirim (HP mati/sinyal hilang): dinilai dari jawaban terakhir yang tersimpan otomatis, setelah waktunya habis.</p>`:"")+`<div class="chips">${chips.map(([k,l,v])=>`<button type="button" class="chip${F===k?" on":""}" data-f="${esc(k)}">${l} (${v})</button>`).join("")}</div>`+
+    box.innerHTML=(nKumpul?`<p class="ds-catatan"><button type="button" class="mini" data-kumpul="1">Kumpulkan jawaban tersimpan (${nKumpul})</button> Untuk siswa yang belum mengirim (HP mati/sinyal hilang): dinilai dari jawaban terakhir yang tersimpan otomatis, setelah waktunya habis. Sesudah dikumpulkan, siswa tidak bisa melanjutkan lagi.</p>`:"")+`<div class="chips">${chips.map(([k,l,v])=>`<button type="button" class="chip${F===k?" on":""}" data-f="${esc(k)}">${l} (${v})</button>`).join("")}</div>`+
       `<div class="tbl-wrap"><table class="rekap" data-beku="2"><tr><th>#</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Sisa waktu</th><th>Nilai</th><th>Masuk</th><th>Keluar hal.</th><th></th></tr>`+
       (tampil.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nama)}${r.tamu?' <span class="pill warn">tamu</span>':""}</td><td>${kelasTampil(r,j.sesi&&j.sesi.ujian)}</td><td><span class="pk-pill ${r.c}">${r.st}</span>${r.tambah?` <span class="pill warn" title="Tambahan waktu khusus siswa ini">+${r.tambah} mnt</span>`:""}${r.n_masuk>1?` <span class="pill warn" title="Berapa kali siswa ini masuk (pindah HP/browser atau dilepas). Terlalu sering bisa berarti dibukakan orang lain.">masuk ${r.n_masuk}×</span>`:""}${!r.hasil&&r.disimpan_pada?`<div class="muted small">tersimpan ${jam(r.disimpan_pada)}</div>`:""}</td><td>${sisaWaktu(r,kini)}</td>`+
         `<td class="n">${r.hasil?`<span class="nilai ${r.hasil.nilai>=75?"t":r.hasil.nilai>=60?"s":"r"}">${r.hasil.nilai}</span>${tandaHasil(r.hasil)}`:"–"}</td><td>${r.masuk?jam(r.masuk.mulai):"–"}</td><td class="n">${r.hasil?(r.hasil.keluar||0)+"×":"–"}</td>`+
@@ -1614,8 +1636,8 @@ function pasangSesi(){
     const tw=e.target.closest("[data-tambah]");if(tw){const v=prompt(`Tambah waktu untuk ${tw.dataset.nama} (menit).\nIsi angka negatif untuk mengurangi.`,"10");if(v===null)return;const mn=parseInt(v,10);
       if(!mn||Math.abs(mn)>300){toast("Isi jumlah menit 1–300");return}
       rpc("tka_sesi_tambah_siswa",{p_pin:PIN,p_id:id,p_nisn:tw.dataset.tambah,p_menit:mn}).then(async r=>{toast(`${r.nama}: tambahan waktu ${r.tambah} menit${r.batas?`, mengerjakan s.d. ${jam(r.batas)}`:`, boleh masuk s.d. ${jam(r.sampai)}`}`);await muatSesi(true);muatPantau(id,true)}).catch(er=>toast("Gagal: "+er.message));return}
-    const kp=e.target.closest("[data-kumpul]");if(kp){if(!confirm("Nilai siswa yang belum mengirim jawaban dari simpanan otomatis terakhir? Hanya siswa yang waktunya sudah habis."))return;kp.disabled=true;
-      rpc("tka_kumpulkan_simpanan",{p_pin:PIN,p_id:id}).then(r=>{toast(`${r.dikumpulkan} dikumpulkan${r.belum_habis?`, ${r.belum_habis} belum habis waktunya`:""}${r.gagal?`, ${r.gagal} gagal`:""}`);muatPantau(id,true)}).catch(er=>{kp.disabled=false;toast("Gagal: "+er.message)});return}
+    const kp=e.target.closest("[data-kumpul]");if(kp){tanyaKumpul("Kumpulkan jawaban di sesi ini?","<p>Hanya siswa yang waktunya sudah habis lebih dari 2 menit dan belum mengirim.</p>",0).then(ya=>{if(!ya)return;kp.disabled=true;
+      rpc("tka_kumpulkan_simpanan",{p_pin:PIN,p_id:id}).then(r=>{toast(`${r.dikumpulkan} dikumpulkan${r.belum_habis?`, ${r.belum_habis} belum habis waktunya`:""}${r.gagal?`, ${r.gagal} gagal`:""}`);muatPantau(id,true)}).catch(er=>{kp.disabled=false;toast("Gagal: "+er.message)})});return}
     const b=e.target.closest("button[data-a]");if(b)aksiSesi(id,b.dataset.a,b)});
   d.addEventListener("input",e=>{const w=e.target.closest("[data-aw]");if(w)SE_AWAS_DRAFT[w.dataset.aw]=w.value});
   d.addEventListener("input",e=>{const i=e.target.closest("[data-menit]"),k=i&&i.closest("[data-sesi]");if(k)SE_MENIT[+k.dataset.sesi]=i.value});
