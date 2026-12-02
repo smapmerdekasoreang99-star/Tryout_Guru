@@ -148,7 +148,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break
 #bantu .bt-lama[open] summary{margin-bottom:8px}
 @media (max-width:520px){#bantu .bt-siswa .ak{margin-left:0;width:100%}#bantu .bt-siswa .ak button{flex:1}#bantu .bt-siswa .prog{flex:1 1 100%}}
 @media (prefers-reduced-motion:reduce){#bantu .bt-siswa.st-kerja .st i{animation:none}}
-.pantau-to #bantu{display:none!important}
+/* 2 Des 2026: Bantu siswa juga tampil di Pantau Tryout Umum (to-tka.html), hanya siswa sesi Tryout Umum */
 /* PAS (20 Okt 2026): layar menunggu, jeda, pesan pengawas */
 #jeda{position:fixed;inset:0;background:rgba(29,42,58,.94);color:#fff;z-index:var(--lapis-tirai);display:flex;align-items:center;justify-content:center;padding:20px}#jeda .box{max-width:420px;background:#fff;color:var(--ink);border-radius:14px;padding:20px;text-align:center}
 #pesan-pas{position:fixed;left:8px;right:8px;top:8px;z-index:calc(var(--lapis-tirai) - 1);background:var(--emas-muda);color:var(--tinta);border:2px solid var(--emas);border-radius:12px;padding:10px 40px 10px 14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.18)}#pesan-pas button{position:absolute;right:6px;top:6px;background:transparent;color:var(--tinta);border:0;font-size:20px;padding:2px 10px}
@@ -1056,7 +1056,10 @@ let DASBOR_URL=qs.get("dasbor"),UJI_URL=qs.get("ujicoba"),G_DASBOR="";   // Pust
 const TANAM=qs.get("tanam")==="1",HANYA=(qs.get("hanya")||"").toUpperCase().split(",").map(x=>x.trim()).filter(Boolean);
 // ?tanam=1&pantau=to (29 Okt 2026): tab Sesi & Link to-tka.html memuat Sesi ujian ini, hanya sesi Tryout Umum (s.tryout_umum).
 const PANTAU_TO=TANAM&&qs.get("pantau")==="to";
-if(PANTAU_TO)document.documentElement.classList.add("pantau-to");
+if(PANTAU_TO){document.documentElement.classList.add("pantau-to");
+  // Bantu siswa khusus Tryout Umum (2 Des 2026): keterangan & isian cari tanpa kelas Matdas
+  const sb=document.querySelector("#bantu .bt-kepala .sub");if(sb)sb.textContent="Semua sesi Tryout Umum yang berjalan · diperbarui tiap 20 detik";
+  const ic=$("bt-cari");if(ic){ic.placeholder="Cari nama atau NISN siswa…";ic.setAttribute("aria-label","Cari nama atau NISN di semua sesi Tryout Umum")}}
 const saringHanya=L=>HANYA.length?(L||[]).filter(p=>HANYA.includes(String(p.kode).toUpperCase())):L;
 if(TANAM){document.documentElement.classList.add("tanam");
   addEventListener("DOMContentLoaded",()=>document.querySelectorAll("#v-guru h2").forEach(h=>{if(h.textContent.trim()==="Dasbor guru")h.textContent="Dasbor hasil"}))}
@@ -1326,7 +1329,7 @@ async function bukaSesi(o){o=o||{};show("v-sesi");$("btn-se-baru").classList.tog
   if(o.paket&&!lihatSaja())bukaFormSesi(o.paket)}
 async function muatSesi(diam){if(!diam)$("se-info").textContent="Memuat…";
   try{const j=await rpc("tka_sesi_daftar",{p_pin:PIN});SESI=(j.sesi||[]).filter(s=>!PANTAU_TO||s.tryout_umum);
-    if(!(diam&&document.activeElement&&document.activeElement.matches("#se-daftar [data-menit], #se-daftar [data-aw]")))renderSesi();if(SE_PANTAU)muatPantau(SE_PANTAU,true);if(!PANTAU_TO)muatBantu(true);$("se-info").textContent="Diperbarui "+jam(new Date())}
+    if(!(diam&&document.activeElement&&document.activeElement.matches("#se-daftar [data-menit], #se-daftar [data-aw]")))renderSesi();if(SE_PANTAU)muatPantau(SE_PANTAU,true);muatBantu(true);$("se-info").textContent="Diperbarui "+jam(new Date())}
   catch(e){$("se-info").innerHTML=`<span class="pill bad">${esc(e.message)}</span>`}}
 // Keadaan sesi (21 Okt 2026): satu keadaan per kartu. Terjadwal yang ditutup sebelum jam mulai = dibatalkan.
 const seBatal=s=>!s.buka&&new Date(s.sampai)<=new Date(s.mulai);
@@ -1384,7 +1387,8 @@ function btSaran(r){const j=+r.n_jawab||0,m=+r.n_masuk||0;
   return ""}
 async function muatBantu(diam){const cari=$("bt-cari").value.trim();if(cari.length===1||BT_SIBUK)return;if(!diam)$("bt-info").textContent="Memuat…";
   try{const j=await rpc("tka_pantau_bantu",{p_pin:PIN,p_cari:cari});if(cari!==$("bt-cari").value.trim()||BT_SIBUK)return;
-    BT_ROWS=j.siswa||[];BT_KINI=new Date(j.sekarang);BT_CARI=cari;const gulir=simpanGulir($("bantu"));renderBantu(BT_KINI,cari);gulir()}
+    // Pantau Tryout Umum: hanya siswa di sesi Tryout Umum (operator/kurikulum menerima semua sesi dari server)
+    const idTO=new Set(SESI.map(s=>s.id));BT_ROWS=(j.siswa||[]).filter(r=>!PANTAU_TO||idTO.has(r.sesi_id));BT_KINI=new Date(j.sekarang);BT_CARI=cari;const gulir=simpanGulir($("bantu"));renderBantu(BT_KINI,cari);gulir()}
   catch(e){$("bt-info").innerHTML=`<span class="pill bad">${esc(e.message)}</span>`}}
 function kartuBantu(r,kini){const sisa=["kerja","diam","dilepas"].includes(r.status)&&r.batas?Math.max(0,Math.ceil((new Date(r.batas)-kini)/60000)):null;
   const ak=[];if(r.status==="kerja"||r.status==="diam")ak.push(`<button type="button" class="ghost" data-bl="1" title="Siswa bisa masuk lagi di HP lain; jawaban tersimpan ikut">Lepas</button>`);
