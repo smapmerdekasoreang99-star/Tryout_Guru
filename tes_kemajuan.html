@@ -43,9 +43,16 @@ button:disabled{opacity:.6;cursor:wait}
 .catatan{margin-top:10px;font-size:13px;color:var(--emas-teks);background:var(--emas-muda);padding:8px 10px;border-radius:8px}
 .kecil{font-size:13px;color:var(--tinta-2);line-height:1.5}
 .hidden{display:none!important}
+/* Warna khas Tes Kemajuan (2 Des 2026): hijau, sama dengan pita di halaman ujian (index.html, body[data-jenis=kemajuan]) */
+.pita-jenis{background:#1E6B45;color:#fff;text-align:center;font-weight:800;letter-spacing:.12em;font-size:13px;padding:8px 12px;border-bottom:4px solid var(--emas)}
+body{background:#E3F1E8}
+.hero h1{color:#1E6B45}
+#kotak-nisn,#kotak-konfirm{border:2px solid #1E6B45}
+button:not(.ghost){background:#1E6B45}
 </style>
 </head>
 <body>
+<div class="pita-jenis" role="status">TES KEMAJUAN MATEMATIKA DASAR</div>
 <div class="wrap">
   <div class="hero">
     <img src="assets/logo.png" alt="Logo SMA Plus Merdeka Soreang">

@@ -87,6 +87,17 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break
 .km-lanjut{width:100%;display:flex;flex-direction:column;gap:6px;align-items:center;background:var(--hadir-muda);color:var(--hadir-tua);border:1.5px solid var(--hadir);border-radius:12px;padding:14px;text-align:center}
 .km-lanjut b{font-size:17px}.km-lanjut span{font-size:14px;color:var(--tinta-2)}
 .km-tombol{display:block;width:100%;margin-top:6px;background:var(--gelap);color:var(--kuning);font-weight:700;font-size:17px;text-decoration:none;border-radius:10px;padding:14px 16px;min-height:52px}
+/* Warna per jenis sesi (2 Des 2026, permintaan user): siswa & pengawas langsung melihat sedang di ujian apa.
+   Jenis dari server (tka_jenis_sesi): kemajuan = Tes Kemajuan Matdas, pas = Asesmen Bersama, tryout_umum = Tryout Umum,
+   latihan = latihan/ulangan guru (warna lama). Hanya halaman siswa; menu guru tidak diwarnai. */
+body[data-jenis=kemajuan]{--jenis:#1E6B45;--jenis-muda:#E3F1E8}
+body[data-jenis=pas]{--jenis:#5B2C6F;--jenis-muda:#F1E6F5}
+body[data-jenis=tryout_umum]{--jenis:#9A4A12;--jenis-muda:#FBEBDD}
+body[data-jenis=latihan]{--jenis:var(--gelap);--jenis-muda:var(--kertas-3)}
+body[data-jenis] header.top{background:var(--jenis)}
+.pita-jenis{position:sticky;top:var(--tinggi-hd,60px);z-index:calc(var(--lapis-topbar) - 1);background:var(--jenis);color:#fff;text-align:center;font-weight:800;letter-spacing:.12em;font-size:13px;padding:6px 12px;border-bottom:1px solid rgba(255,255,255,.25)}
+#login-info.jenis-tes{background:var(--jenis-muda)!important;color:var(--ink)!important;border:2px solid var(--jenis)}
+.uj-jenis{display:inline-block;background:var(--jenis);color:#fff;font-weight:800;font-size:12px;letter-spacing:.1em;padding:3px 10px;border-radius:999px;margin-bottom:6px}
 .km-tombol:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
 /* Bantu siswa lintas sesi (1 Des 2026): pantauan pusat lewat HP */
 /* Tampilan diperindah 1 Des 2026: kepala dengan ringkasan, kartu per siswa bergaris warna status, bilah terjawab */
@@ -464,6 +475,7 @@ button.ns-salin.ok{background:var(--good-soft);color:var(--good);border-color:va
       <a href="Panduan_Guru_Asesmen_Merdeka.pdf" target="_blank" rel="noopener">Buka panduan (PDF)<small>Langsung terbuka di browser, cocok untuk HP</small></a>
       <a href="Panduan_Guru_Asesmen_Merdeka.docx" download>Unduh versi Word (.docx)<small>Untuk dicetak atau disunting</small></a>
       <a href="Panduan_Asesmen_Bersama.pdf" target="_blank" rel="noopener">Panduan Asesmen Bersama (PDF)<small>Untuk operator/kurikulum dan pengawas ruang</small></a></div></details><button type="button" id="btn-m-out">Keluar</button></div></header>
+<div id="pita-jenis" class="pita-jenis hidden" role="status"></div>
 <div class="wrap">
 
 <section id="v-start">
@@ -799,7 +811,10 @@ function mathRender(el){if(!el)return;try{autoSup(el)}catch(e){}if(window.render
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}
 const V_GURU=["v-menu","v-siswa","v-sesi","v-guru"];let V_KINI="";
 function aksiHd(){$("hd-aksi").classList.toggle("hidden",!(PIN&&PERAN&&V_GURU.includes(V_KINI)))}
-function show(id){V_KINI=id;aksiHd();["v-start","v-tunggu","v-exam","v-result","v-guru","v-menu","v-siswa","v-sesi"].forEach(v=>$(v).classList.toggle("hidden",v!==id));document.body.classList.toggle("mode-dasbor",id==="v-guru");document.body.classList.toggle("mode-sesi",id==="v-sesi");$("nav").classList.toggle("hidden",id!=="v-exam");$("timer").classList.toggle("hidden",id!=="v-exam");window.scrollTo(0,0)}
+const JENIS={kemajuan:"TES KEMAJUAN MATEMATIKA DASAR",pas:"ASESMEN BERSAMA",tryout_umum:"TRYOUT UMUM",latihan:"LATIHAN / ULANGAN GURU"};
+function aturJenis(j){j=JENIS[j]?j:"";if(j)document.body.dataset.jenis=j;else delete document.body.dataset.jenis;const p=$("pita-jenis");p.textContent=j?JENIS[j]:"";p.classList.toggle("hidden",!j);
+  const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--tinggi-hd",h.offsetHeight+"px")}
+function show(id){V_KINI=id;aksiHd();if(!["v-start","v-tunggu","v-exam","v-result"].includes(id))aturJenis("");["v-start","v-tunggu","v-exam","v-result","v-guru","v-menu","v-siswa","v-sesi"].forEach(v=>$(v).classList.toggle("hidden",v!==id));document.body.classList.toggle("mode-dasbor",id==="v-guru");document.body.classList.toggle("mode-sesi",id==="v-sesi");$("nav").classList.toggle("hidden",id!=="v-exam");$("timer").classList.toggle("hidden",id!=="v-exam");window.scrollTo(0,0)}
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 function fmtT(s){s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 const pct=(a,b)=>b?Math.round(a/b*100):0;
@@ -818,7 +833,7 @@ function aturForm(){$("f-siswa").classList.toggle("hidden",MODE!=="siswa");$("f-
 const kodeAkses=()=>$("akses").value.replace(/\D/g,"");
 // Batas waktu dihitung dari selisih jam server, jadi jam HP yang salah tidak berpengaruh
 const batasLokal=(batas,sekarang)=>Date.now()+Math.max(0,new Date(batas)-new Date(sekarang));
-function galatMasuk(m){const b=$("login-info");b.classList.remove("hidden");b.style.background="var(--bad-soft)";b.style.color="var(--bad)";b.textContent=m;b.scrollIntoView({behavior:"smooth",block:"nearest"})}
+function galatMasuk(m){const b=$("login-info");b.classList.remove("hidden","jenis-tes");b.style.background="var(--bad-soft)";b.style.color="var(--bad)";b.textContent=m;b.scrollIntoView({behavior:"smooth",block:"nearest"})}
 function newSession(nama,kelas,ident){
   const seed=(Date.now()^Math.floor(Math.random()*1e9))>>>0,rnd=mulberry32(seed);const soal=PK.publik.soal,n=soal.length;
   const pre=(ident&&ident.jawaban)||{};   // jawaban sementara dari server (masuk lagi setelah dilepas)
@@ -838,7 +853,7 @@ function newSession(nama,kelas,ident){
 }
 function mulaiUjian(ident){if(ident.pas&&ident.paket&&!ident.paket.publik)return tungguSoal(ident);berhentiTunggu();PK=ident.paket;$("login-info").classList.add("hidden");PENDING=null;
   $("hd-t").textContent=PK.judul;$("hd-s").textContent=[PK.mapel,PK.materi].filter(Boolean).join(" · ")||"SMA Plus Merdeka Soreang";
-  newSession(ident.nama,ident.kelas,ident);mintaLayarPenuh();{const n=Object.keys(S.answers).length;if(n)toast("Jawaban dari perangkat sebelumnya dipulihkan ("+n+" soal)")}
+  newSession(ident.nama,ident.kelas,ident);S.jenis=ident.jenis||null;if(ident.jenis==="kemajuan")S.kemajuan=true;save();aturJenis(S.jenis);mintaLayarPenuh();{const n=Object.keys(S.answers).length;if(n)toast("Jawaban dari perangkat sebelumnya dipulihkan ("+n+" soal)")}
   $("data-umum").innerHTML=[PK.meta.petunjuk,PK.meta.data_umum].filter(Boolean).map(safeHtml).join("<br>");show("v-exam");renderQ();startTimer();mulaiDenyut()}
 /* Denyut selama mengerjakan: guru bisa memperpanjang atau menutup sesi, pengawas melihat siapa yang sedang
    mengerjakan. Sejak 11 Okt 2026 tiap 30 detik jawaban sementara dikirim bila ada perubahan (tka_simpan_jawaban,
@@ -876,7 +891,7 @@ const KUNCI_TUNGGU=CFG.lsKey+"_tunggu";let TUNGGU_T=null;
 const fmtJ=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),d=s%60;return(h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(d).padStart(2,"0")};
 function berhentiTunggu(){clearInterval(TUNGGU_T);TUNGGU_T=null;try{localStorage.removeItem(KUNCI_TUNGGU)}catch(e){}}
 // Masuk sebelum jam soal: hitung mundur (jam server); soal diambil sendiri, disebar ±6 dtk agar tidak serentak
-function tungguSoal(ident){lsSet(KUNCI_TUNGGU,{token:ident.token});$("login-info").classList.add("hidden");PENDING=null;
+function tungguSoal(ident){aturJenis(ident.jenis||"pas");lsSet(KUNCI_TUNGGU,{token:ident.token});$("login-info").classList.add("hidden");PENDING=null;
   const p=ident.pas;let off=Date.parse(ident.sekarang)-Date.now(),mulai=Date.parse(p.mulai_soal),ambil=false,n=0;const sebar=Math.random()*6000;
   $("tg-nama").textContent=ident.nama;$("tg-info").innerHTML=`Kelas ${esc(ident.kelas)} · Ruang <b>${esc(p.ruang)}</b> · Sesi ${esc(p.sesi)} · <b>${esc(p.mapel||(ident.paket&&ident.paket.mapel)||"")}</b>`;
   show("v-tunggu");mintaLayarPenuh();clearInterval(TUNGGU_T);
@@ -1771,7 +1786,7 @@ window.addEventListener("DOMContentLoaded",()=>{
   if(prev&&prev.pk){S=prev;if(!prev.submitted&&prev.deadline>Date.now()){$("resume-box").classList.remove("hidden");$("resume-nama").textContent=prev.nama}
     else if(prev.submitted){$("resume-box").classList.remove("hidden");$("resume-nama").textContent=prev.nama+(prev.saved?" (sudah selesai – lihat hasil)":" (belum terkirim – kirim ulang)")}
     else S=null}
-  $("btn-resume").onclick=()=>{PK=S.pk;$("hd-t").textContent=PK.judul;if(S.submitted){show("v-result");$("r-kode").value=b64e(S.payload);if(S.saved&&S.result)renderResult();else kirim()}else{show("v-exam");renderQ();startTimer();mulaiDenyut();if(S.terkunci)tampilPeringatan(0)}};
+  $("btn-resume").onclick=()=>{PK=S.pk;aturJenis(S.jenis||(S.kemajuan?"kemajuan":S.pas?"pas":""));$("hd-t").textContent=PK.judul;if(S.submitted){show("v-result");$("r-kode").value=b64e(S.payload);if(S.saved&&S.result)renderResult();else kirim()}else{show("v-exam");renderQ();startTimer();mulaiDenyut();if(S.terkunci)tampilPeringatan(0)}};
   {const tg=lsGet(KUNCI_TUNGGU,null);if(tg&&tg.token){
     if(!(S&&!S.submitted&&S.deadline>Date.now()))rpc("tka_lanjut_siswa",{p_token:tg.token}).then(j=>{mulaiUjian(j);if(tg.kemajuan&&S&&!S.submitted){S.kemajuan=true;save()}})
       .catch(e=>{berhentiTunggu();catatKlien(tg.token,"lanjut_gagal",e&&e.message);galatMasuk("Soal gagal dibuka: "+(e&&e.message||"")+(tg.kemajuan?" Buka lagi halaman tes kemajuan dan masukkan NISN.":""));
@@ -1792,11 +1807,12 @@ window.addEventListener("DOMContentLoaded",()=>{
       if(MODE==="siswa"){const nisn=$("nisn").value.replace(/\s+/g,"").toUpperCase();if(!nisn){galatMasuk("Isi NISN (atau nomor peserta untuk Asesmen Bersama) dahulu.");$("nisn").focus();return}
         const c=await rpc("tka_cek_masuk",{p_nisn:nisn,p_kode_akses:kode});PENDING={nisn,kode};
         const box=$("login-info");box.classList.remove("hidden");box.style.background="var(--good-soft)";box.style.color="var(--good)";
-        box.innerHTML=`<b>Apakah ini kamu?</b><div class="konfirm"><span class="nm">${esc(c.nama)}</span><span>Kelas <b>${esc(c.kelas)}</b> · ${c.pas&&c.pas.no_peserta?`No. peserta <b>${esc(c.pas.no_peserta)}</b>`:`NISN ${esc(c.nisn)}`}</span>`+
-          `<div class="uj"><b>${esc(c.ujian.judul)}</b><br>${[c.ujian.mapel,c.ujian.n_soal+" soal","waktu "+c.ujian.menit+" menit"].filter(Boolean).map(esc).join(" · ")}${c.pas?`<br>Ruang <b>${esc(c.pas.ruang)}</b> · Sesi ${esc(c.pas.sesi)} · ${esc(c.pas.mapel||"")} · soal terbuka pukul <b>${jamWIB(c.pas.mulai_soal)}</b> WIB`:""}</div></div>`+
+        aturJenis(c.jenis);box.classList.toggle("jenis-tes",!!JENIS[c.jenis]);const L=c.lanjut;
+        box.innerHTML=(JENIS[c.jenis]?`<span class="uj-jenis">${JENIS[c.jenis]}</span><br>`:"")+`<b>Apakah ini kamu?</b><div class="konfirm"><span class="nm">${esc(c.nama)}</span><span>Kelas <b>${esc(c.kelas)}</b> · ${c.pas&&c.pas.no_peserta?`No. peserta <b>${esc(c.pas.no_peserta)}</b>`:`NISN ${esc(c.nisn)}`}</span>`+
+          `<div class="uj"><b>${esc(c.ujian.judul)}</b><br>${c.kemajuan?`Kelompok <b>${esc(c.kelompok_md||"")}</b> · paket dipilih otomatis sesuai kelompokmu<br>`:""}${L?`<b>Kamu melanjutkan tes ini</b> · ${L.n_jawab} jawaban tersimpan · sisa sekitar ${L.menit} menit<br>`:""}${[c.ujian.mapel,c.ujian.n_soal+" soal","waktu "+c.ujian.menit+" menit"].filter(Boolean).map(esc).join(" · ")}${c.pas?`<br>Ruang <b>${esc(c.pas.ruang)}</b> · Sesi ${esc(c.pas.sesi)} · ${esc(c.pas.mapel||"")} · soal terbuka pukul <b>${jamWIB(c.pas.mulai_soal)}</b> WIB`:""}</div></div>`+
           `<div class="row"><button id="btn-ya" class="grow">Ya, benar — mulai mengerjakan</button><button id="btn-bukan" class="ghost">Bukan saya</button></div>`;
         $("btn-ya").onclick=async()=>{const b=$("btn-ya");b.disabled=true;try{mulaiUjian(await rpc("tka_masuk",{p_nisn:PENDING.nisn,p_kode_akses:PENDING.kode}))}catch(e){galatMasuk(e.message)}finally{b.disabled=false}};
-        $("btn-bukan").onclick=()=>{PENDING=null;box.classList.add("hidden");$("nisn").value="";$("nisn").focus();toast("Periksa kembali NISN atau nomor pesertamu, atau minta bantuan guru")};
+        $("btn-bukan").onclick=()=>{PENDING=null;box.classList.add("hidden");aturJenis("");$("nisn").value="";$("nisn").focus();toast("Periksa kembali NISN atau nomor pesertamu, atau minta bantuan guru")};
         box.scrollIntoView({behavior:"smooth"})}
       else{const n=$("nama").value.trim(),kl=$("kelas").value.trim();if(n.length<3||!kl){galatMasuk("Isi nama lengkap dan kelas dahulu.");return}
         mulaiUjian(await rpc("tka_masuk_tamu",{p_nama:n,p_kelas:kl,p_kode_akses:kode}))}
