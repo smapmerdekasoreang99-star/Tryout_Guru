@@ -84,7 +84,7 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
 /* Dasbor Pantau (Tahap 3d) */
 .st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;background:var(--netral-muda);color:var(--tinta-2)}
 .st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.st-kerja{background:var(--good-soft);color:var(--good)}.st-selesai,.st-tunggu,.st-kirim{background:var(--info-soft);color:var(--info)}.st-terkunci,.st-ditutup{background:var(--bad-soft);color:var(--bad)}.st-keluar{background:var(--warn-soft);color:var(--warn)}.st-diam{background:#e9e5dc;color:#5E5548}
+.st-kerja{background:var(--good-soft);color:var(--good)}.st-selesai,.st-tunggu{background:var(--info-soft);color:var(--info)}.st-terkunci,.st-ditutup,.st-kirim{background:var(--bad-soft);color:var(--bad)}.st-keluar{background:var(--warn-soft);color:var(--warn)}.st-diam{background:#e9e5dc;color:#5E5548}
 .lini-sesi{display:flex;gap:8px;flex-wrap:wrap}.lini-sesi button{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:150px}
 .lini-sesi button.on{border-color:var(--good);box-shadow:0 0 0 3px var(--good-soft)}.lini-sesi small{font-weight:500;color:var(--muted)}
 .ubin{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.ubin div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -130,6 +130,94 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
 @media (max-width:640px){.kursi{grid-template-columns:repeat(6,12px);gap:4px}.kursi i{width:12px;height:12px}.sr-aksi .row{width:100%}.sr-aksi .row button{flex:1}}
 @media (max-width:1000px){.dua{grid-template-columns:minmax(0,1fr)}.umpan-wadah{position:static;min-height:0}.umpan{position:static;max-height:420px}.ubin{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){.tabs button span{display:none}.ubin{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== Tampilan 2 Des 2026: kepala halaman, langkah persiapan, bantuan lipat, Pantau, Cetak ===== */
+a{color:var(--sakit-tua)}
+.wrap{padding:16px 16px 72px}
+.card{border-radius:var(--r3);padding:18px;box-shadow:var(--bayang-1);margin:14px 0}
+.kolom{gap:12px}
+input[type=search]{padding:9px 12px;font-size:14px;border:1px solid var(--garis-2);border-radius:8px;font-family:inherit;background:#fff;width:100%}
+input[type=text],input[type=password],input[type=number],select{border-color:var(--garis-2)}
+button{transition:background .15s,border-color .15s}button:not(.ghost):not(.danger):not(.chip):hover{filter:brightness(1.12)}
+button.bahaya{background:#fff;color:var(--bad);border:1px solid var(--bad)}button.bahaya:hover{background:var(--bad-soft);filter:none}
+td{vertical-align:middle;padding:8px 10px}th{padding:9px 10px}tbody tr:hover td{background:var(--emas-kabut)}
+.k-kembali{display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-weight:600;font-size:13px;margin-bottom:4px}.k-kembali:hover{text-decoration:underline}
+#k-nama{font-size:25px;line-height:1.2}#k-info{margin-top:6px}
+/* tab berkelompok */
+.tabs{gap:2px;align-items:flex-end;padding:6px}
+.tabs .kel-tab{display:flex;flex-direction:column;gap:2px;flex:1 0 auto;padding:0 6px;border-left:1px solid var(--garis)}.tabs .kel-tab:first-child{border-left:0}
+.tabs .kel-tab>small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-2);padding-left:10px}
+.tabs .kel-tab>div{display:flex;gap:2px}
+.tabs button{padding:8px 11px;gap:7px}.tabs button:hover{filter:none!important}
+/* kepala halaman */
+.hal{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:20px 0 4px}
+.hal-ik{width:46px;height:46px;border-radius:13px;background:var(--gelap);color:var(--emas);display:grid;place-items:center;flex:none}
+svg.ik,.hal-ik svg,.ct-ik svg,.kunci-ket svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hal-t{flex:1 1 280px;min-width:0}.hal-t h2{font-size:22px;line-height:1.2}.hal-t p{color:var(--tinta-2);font-size:14px;margin-top:2px}
+.hal-aksi{margin-left:auto}
+h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gelap);color:var(--emas);font:700 14px "Public Sans",sans-serif;margin-right:9px;vertical-align:2px}
+/* bantuan lipat */
+.bantuan{border:1px solid var(--garis);border-radius:10px;background:var(--kertas);font-size:13px}
+.bantuan summary{cursor:pointer;padding:9px 12px;font-weight:600;color:var(--sakit-tua)}
+.bantuan>div{padding:0 14px 12px;color:var(--tinta-2);display:flex;flex-direction:column;gap:6px;max-width:80ch}.bantuan ul{margin:0;padding-left:18px}.bantuan li{margin:3px 0}
+.kunci-ket{display:flex;gap:10px;align-items:center;background:var(--info-soft);color:var(--sakit-tua);border-radius:10px;padding:10px 14px;font-size:14px}.kunci-ket svg{width:20px;height:20px;flex:none}
+/* langkah persiapan */
+.langkah{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.lk{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:13px;text-align:left;font-weight:400;display:flex;flex-direction:column;gap:5px;min-width:0}
+.lk:hover{border-color:var(--emas-tua);filter:none!important}.lk .a{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.lk .bul{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--netral-muda);color:var(--tinta-2);flex:none}
+.lk.ok .bul{background:var(--good);color:#fff}.lk.sebagian .bul{background:var(--emas-muda);color:var(--emas-teks);box-shadow:inset 0 0 0 1.5px var(--emas)}
+.lk .v{font-family:"Fraunces",Georgia,serif;font-size:23px;line-height:1.15;font-weight:600}.lk .k{font-size:12.5px;color:var(--tinta-2)}
+.jalur{height:6px;border-radius:4px;background:var(--netral-muda);overflow:hidden;display:flex;gap:1px}.jalur i{display:block;height:100%;background:var(--good)}.lk .jalur{margin-top:auto}
+/* pemeriksaan */
+.periksa>div{padding:9px 12px;border-radius:10px;background:var(--kertas);border-left:4px solid var(--garis-2)}
+.periksa>div:has(.bad){border-left-color:var(--bad)}.periksa>div:has(.warn){border-left-color:var(--emas)}.periksa>div:has(.good){border-left-color:var(--good)}.periksa>div:has(.info){border-left-color:var(--info)}
+.terbit-baris{border-top:1px solid var(--line);padding-top:14px}
+/* aturan */
+.aturan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.aturan fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.aturan legend{font-weight:700;padding:0 6px;font-size:14px}.aturan label.f input,.aturan label.f select{width:100%!important}
+.kaki{display:flex;justify-content:flex-end}
+.lipat>summary{cursor:pointer;font-family:"Fraunces",Georgia,serif;font-size:17px;font-weight:600}.lipat[open]>summary{margin-bottom:10px}
+/* angka ringkas */
+.angka{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}.angka div{background:var(--kertas);border:1px solid var(--line);padding:12px 14px}.angka b{font-size:25px}.angka span{display:block;line-height:1.35;margin-top:2px}
+.angka .awas{background:var(--bad-soft);border-color:transparent}.angka .awas b{color:var(--bad)}
+/* peserta & jadwal */
+.isi-bar{display:flex;align-items:center;gap:9px;min-width:130px}.isi-bar .jalur{flex:1}.isi-bar.lebih .jalur i{background:var(--bad)}
+.sel-mapel span{padding:4px 9px;font-size:12.5px}.sel-mapel{gap:4px}.sel-mapel span.sk{background:var(--emas-kabut);box-shadow:inset 0 0 0 1px var(--emas-muda);color:var(--tinta-2)}.sel-mapel span.sk b{color:var(--tinta);font-size:13.5px}
+.drop{padding:26px}.drop p{font-size:15px}
+.pilih-no{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--kertas);display:flex;flex-direction:column;gap:6px}
+/* folder soal */
+.naskah td select{width:100%;max-width:none}.naskah table{min-width:900px}.naskah select.sn{font-weight:700;border-color:transparent}
+.sn-belum{background:var(--bad-soft);color:var(--bad)}.sn-diunggah{background:var(--warn-soft);color:var(--warn)}.sn-ditinjau{background:var(--info-soft);color:var(--info)}.sn-terkunci{background:var(--good-soft);color:var(--good)}
+.naskah tbody tr:hover td{background:transparent}.naskah tbody tr.hari-kepala:hover td{background:var(--emas-kabut)}.naskah th{z-index:2}
+.s-maju{display:flex;flex-direction:column;gap:8px}.s-maju .jalur{height:10px;border-radius:6px}.s-maju .leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.s-maju .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+/* rekap */
+.rk-tabel td.nm{position:sticky;left:0;background:#fff;z-index:1}.rk-tabel th:nth-child(2){position:sticky;left:0;z-index:3}
+/* pantau */
+.pt-hero{background:var(--gelap);color:var(--tinta-terang);border-color:var(--gelap)}.pt-hero .alis{color:var(--emas)}.pt-hero .small,.pt-hero .muted{color:var(--tinta-terang-2)}
+.pt-atas{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}.pt-atas h3{font-size:24px}
+.pt-sisa{text-align:right}.pt-sisa b{display:block;font-family:"Fraunces",Georgia,serif;font-size:36px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}.pt-sisa span{font-size:13px;color:var(--tinta-terang-2)}
+.pt-tahap{display:inline-block;border-radius:999px;padding:2px 11px;font-size:13px;font-weight:700;background:var(--gelap-2);color:#fff}.pt-tahap.jalan{background:var(--good)}.pt-tahap.batal{background:var(--bad)}
+.pt-hero .lini-sesi button{background:var(--gelap-2);color:#fff;border-color:transparent}.pt-hero .lini-sesi small{color:var(--tinta-terang)}.pt-hero .lini-sesi button.on{background:#fff;color:var(--ink);box-shadow:0 0 0 3px var(--emas);border-color:transparent}.pt-hero .lini-sesi button.on small{color:var(--tinta-2)}
+.aksi-sesi{display:flex;gap:10px 22px;flex-wrap:wrap}.aksi-sesi>div{display:flex;flex-direction:column;gap:6px}.aksi-sesi small{font-size:12px;font-weight:700;color:var(--tinta-2)}.aksi-sesi .akhiri{margin-left:auto}
+.ubin div{padding:13px 14px;box-shadow:var(--bayang-1)}.ubin b{font-size:29px}.ubin span{font-size:13px}
+.kr{padding:13px 14px 12px 16px;gap:8px;box-shadow:var(--bayang-1)}.kr:hover{border-color:var(--emas-tua);filter:none!important}.kr .kaki-kr{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:7px;margin-top:auto;font-size:12.5px;color:var(--tinta-2)}
+.kr .pgw{display:inline-flex;align-items:center;gap:5px;text-align:right}.kr .pgw::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--garis-2);flex:none}.kr .pgw.ya::before{background:var(--good)}
+.kr .aman{color:var(--good);background:var(--good-soft)}
+#pt-legenda{gap:6px 16px}
+.card.umpan{padding:0;margin:0}#pt-cari-hasil:empty,#p-pratinjau:empty,#j-pesan:empty,#s-saring:empty{display:none}
+.umpan .bt{border-left:4px solid transparent}.umpan .bt.u0{border-left-color:var(--bad)}.umpan .bt.u1{border-left-color:var(--emas)}.umpan .bt.u2{border-left-color:var(--info)}.umpan details summary{cursor:pointer;color:var(--sakit-tua);font-weight:600}
+.umpan .kepala-umpan{align-items:center}.umpan .kepala-umpan b{font-family:"Fraunces",Georgia,serif;font-size:17px}
+/* cetak */
+.kisi-cetak{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+.ct{background:#fff;border:1px solid var(--line);border-radius:var(--r3);padding:18px;display:flex;flex-direction:column;gap:9px;box-shadow:var(--bayang-1)}.ct button{margin-top:auto;width:100%}.ct p{font-size:13.5px;color:var(--tinta-2)}
+.ct-ik{width:42px;height:42px;border-radius:12px;background:var(--emas-muda);color:var(--emas-teks);display:grid;place-items:center}
+/* daftar asesmen & masuk */
+.as{padding:18px;gap:9px;box-shadow:var(--bayang-1)}.as:hover{box-shadow:var(--bayang-2);filter:none!important}.as b{font-size:19px}.as .isi{display:flex;gap:18px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.as .isi span{font-size:12.5px;color:var(--tinta-2)}.as .isi i{display:block;font-style:normal;font-family:"Fraunces",Georgia,serif;font-size:20px;color:var(--ink);font-weight:600;line-height:1.1}
+#kartu-pin{max-width:460px;margin:48px auto;padding:26px}#kartu-pin h2{margin-bottom:4px}#kartu-pin .row{margin-top:14px}
+.tabs button{transition:none}.laci>div{width:min(1180px,100%)}.laci td:nth-child(1),.laci td:nth-child(8),#rk-perkelas td:first-child{white-space:nowrap}.laci td:nth-child(9){min-width:265px}.laci td:nth-child(2){min-width:130px}
+@media (max-width:1000px){.langkah{grid-template-columns:repeat(2,minmax(0,1fr))}.aturan{grid-template-columns:minmax(0,1fr)}.umpan-wadah{order:-1}}
+@media (max-width:640px){.wrap{padding:12px 12px 56px}.langkah .lk:last-child{grid-column:1/-1}.aksi-sesi>div{width:100%}.aksi-sesi .row button{flex:1 1 130px}.tabs button span{display:inline}.tabs{margin-left:-12px;margin-right:-12px;border-radius:0;border-left:0;border-right:0}.hal-t{flex-basis:200px}.hal-aksi{margin-left:0;width:100%}.hal-aksi button{flex:1}.pt-sisa{text-align:left}.aksi-sesi .akhiri{margin-left:0}header.top .kanan{margin-left:0}header.top .kanan a,header.top .kanan button{padding:6px 9px}.card{padding:15px}.umpan{max-height:340px}}
 </style>
 </head>
 <body>
@@ -138,6 +226,7 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
 <div class="wrap">
 
 <div class="card" id="kartu-pin">
+  <div class="alis">Operator &amp; kurikulum</div><h2>Masuk Asesmen Bersama</h2>
   <div class="row"><label class="f grow">PIN operator / kurikulum<input type="password" id="pin" autocomplete="off"></label><button id="btn-pin" style="align-self:flex-end">Masuk</button></div>
   <p class="small muted" id="pin-pesan" style="margin-top:8px">Halaman ini khusus operator/kurikulum. Pengawas memakai <b>Menu → Kontrol Pelaksanaan</b>.</p>
 </div>
@@ -152,73 +241,73 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
 <!-- ======================= RUANG KERJA ======================= -->
 <section id="v-kerja" class="hidden">
   <div class="kepala" style="margin-top:8px">
-    <div><a href="#" id="kembali" class="small">‹ Semua asesmen</a><h2 id="k-nama"></h2><div class="row small muted" id="k-info"></div></div>
+    <div><a href="#" id="kembali" class="k-kembali">‹ Semua asesmen</a><h2 id="k-nama"></h2><div class="row small muted" id="k-info"></div></div>
     <div class="row" id="k-aksi"></div>
   </div>
   <nav class="tabs" id="tabs">
-    <button data-tab="ringkas" class="on"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg><span>Ringkasan &amp; Terbit</span></button>
-    <button data-tab="peserta"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Peserta &amp; Ruang</span></button>
-    <button data-tab="jadwal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Jadwal</span></button>
-    <button data-tab="soal"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Folder Soal</span></button>
-    <button data-tab="rekap"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg><span>Rekap Nilai</span></button>
-    <button data-tab="hasil"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/></svg><span>Hasil Siswa</span></button>
-    <button data-tab="pantau" id="tab-btn-pantau"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Pantau</span></button>
-    <button data-tab="cetak"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg><span>Cetak</span></button>
+    <div class="kel-tab"><small>Persiapan</small><div><button data-tab="ringkas" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg><span>Ringkasan</span></button><button data-tab="peserta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Peserta &amp; Ruang</span></button><button data-tab="jadwal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Jadwal</span></button><button data-tab="soal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Folder Soal</span></button></div></div>
+    <div class="kel-tab"><small>Pelaksanaan</small><div><button data-tab="cetak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg><span>Cetak</span></button><button data-tab="pantau" id="tab-btn-pantau"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Pantau</span></button></div></div>
+    <div class="kel-tab"><small>Hasil</small><div><button data-tab="rekap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg><span>Rekap Nilai</span></button><button data-tab="hasil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/></svg><span>Hasil Siswa</span></button></div></div>
   </nav>
 
   <!-- Ringkasan -->
   <div id="tab-ringkas">
-    <div class="card"><div class="angka" id="r-angka"></div></div>
+    <div class="hal"><span class="hal-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span><div class="hal-t"><h2>Ringkasan</h2><p>Lihat kesiapan asesmen, periksa, lalu terbitkan. Ketuk sebuah langkah untuk membukanya.</p></div></div>
+    <div class="langkah" id="r-langkah" style="margin-top:14px"></div>
     <div class="card kolom">
-      <div class="kepala"><h3>Pemeriksaan sebelum terbit</h3><button class="ghost mini" id="btn-periksa">Periksa ulang</button></div>
+      <div class="kepala"><h3>Pemeriksaan</h3><button class="ghost mini" id="btn-periksa">Periksa ulang</button></div>
       <div class="periksa" id="r-periksa"><p class="muted small">Memeriksa…</p></div>
-      <div class="row" style="margin-top:8px" id="r-terbit"></div>
+      <div class="row terbit-baris" id="r-terbit"></div>
     </div>
     <div class="card kolom">
       <h3>Aturan pelaksanaan</h3>
-      <div class="row" style="align-items:flex-end">
-        <label class="f">Pintu dibuka sebelum soal (menit)<input type="number" id="at-pintu" min="0" max="60" style="width:110px"></label>
-        <label class="f">Pintu ditutup sesudah soal (menit)<input type="number" id="at-terlambat" min="0" max="120" style="width:110px"></label>
-        <label class="f">Batas keluar halaman (kali)<input type="number" id="at-maks" min="0" max="20" style="width:110px"></label>
-        <label class="f">Abaikan keluar &lt; (detik)<input type="number" id="at-tol" min="0" max="120" style="width:110px"></label>
-        <label class="f">Kode buka kunci (kosong = PIN pengawas)<input type="text" id="at-kode" style="width:160px" autocomplete="off"></label>
-        <label class="f">Cakupan kode akses<select id="at-lingkup" style="width:auto"><option value="ruang">Per ruang (paling ketat)</option><option value="mapel">Per mapel</option><option value="tingkat">Per angkatan (10/11/12)</option><option value="semua">Satu kode untuk semua</option></select></label>
-        <button id="btn-atur">Simpan aturan</button>
+      <div class="aturan">
+        <fieldset><legend>Pintu masuk</legend>
+          <label class="f">Dibuka sebelum soal mulai (menit)<input type="number" id="at-pintu" min="0" max="60"></label>
+          <label class="f">Ditutup sesudah soal mulai (menit)<input type="number" id="at-terlambat" min="0" max="120"></label></fieldset>
+        <fieldset><legend>Keluar halaman ujian</legend>
+          <label class="f">Terkunci setelah keluar (kali)<input type="number" id="at-maks" min="0" max="20"></label>
+          <label class="f">Abaikan bila kurang dari (detik)<input type="number" id="at-tol" min="0" max="120"></label></fieldset>
+        <fieldset><legend>Kode</legend>
+          <label class="f">Cakupan kode akses<select id="at-lingkup"><option value="ruang">Per ruang (paling ketat)</option><option value="mapel">Per mapel</option><option value="tingkat">Per angkatan (10/11/12)</option><option value="semua">Satu kode untuk semua</option></select></label>
+          <label class="f">Kode buka kunci (kosong = PIN pengawas)<input type="text" id="at-kode" autocomplete="off"></label></fieldset>
       </div>
-      <div class="notice small" id="at-lingkup-ket" style="margin-top:8px"></div>
-      <p class="small muted">Siswa yang terlambat hanya mendapat sisa waktu; semua selesai pada jam akhir sesi (ditambah perpanjangan/jeda bila ada).</p>
-      <p class="small muted"><b>Cakupan kode akses</b> (dipilih sebelum terbit): kode selalu dibuat sistem (6 angka acak) dan berganti tiap sesi; siswa tetap harus memakai nomor pesertanya sendiri dan dijadwalkan di sesi itu. <b>Per ruang</b>: kode hanya berlaku di ruang itu — siswa ruang lain/di rumah tidak bisa memakainya. <b>Per mapel / per angkatan</b>: satu ruang bisa punya beberapa kode (pengawas menuliskan semuanya dengan labelnya). <b>Satu kode</b>: paling sederhana, tetapi paling mudah menyebar ke luar ruang.</p>
+      <details class="bantuan"><summary>Penjelasan cakupan kode akses dan siswa terlambat</summary><div><div id="at-lingkup-ket"></div><p>Kode dibuat sistem (6 angka acak) dan berganti tiap sesi. Siswa tetap memakai nomor pesertanya sendiri dan harus dijadwalkan di sesi itu.</p><p>Siswa yang terlambat hanya mendapat sisa waktu. Semua selesai pada jam akhir sesi, ditambah perpanjangan atau jeda bila ada.</p></div></details>
+      <div class="kaki"><button id="btn-atur">Simpan aturan</button></div>
     </div>
-    <div class="card kolom"><h3>Jejak perubahan</h3><div class="gulir" style="max-height:360px;overflow:auto"><table><thead><tr><th>Waktu</th><th>Oleh</th><th>Tindakan</th><th>Rincian</th></tr></thead><tbody id="r-jejak"></tbody></table></div></div>
+    <details class="card lipat"><summary>Jejak perubahan</summary><div class="gulir" style="max-height:360px;overflow:auto"><table><thead><tr><th>Waktu</th><th>Oleh</th><th>Tindakan</th><th>Rincian</th></tr></thead><tbody id="r-jejak"></tbody></table></div></details>
   </div>
 
   <!-- Peserta & Ruang -->
   <div id="tab-peserta" class="hidden">
+    <div class="hal"><span class="hal-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><div class="hal-t"><h2>Peserta &amp; Ruang</h2><p>Tentukan siapa yang ikut dan di ruang mana.</p></div><div class="row hal-aksi"><button class="ghost" id="btn-tpl-peserta">Unduh template</button><button id="btn-susun" title="Sistem membagi siswa ke ruang menurut pola yang Anda pilih">Susun ruang otomatis</button></div></div>
     <div class="card kolom">
-      <div class="kepala"><div><h3>1. Unggah peserta per ruang</h3><p class="small muted">Template berisi semua siswa aktif (NISN, nama, kelas). Isi kolom <b>Ruang</b> (mis. R01) dan <b>Kelompok</b> (mis. <code>10</code>, <code>11-IPA</code>, <code>12-IPS</code>; harus sama persis dengan kelompok di jadwal). Siswa yang Ruang-nya kosong tidak ikut.</p></div>
-        <div class="row"><button class="ghost" id="btn-tpl-peserta">Unduh template peserta</button><button id="btn-susun" title="Sistem membagi siswa ke ruang menurut pola yang Anda pilih">Susun ruang otomatis</button></div></div>
-      <div class="small" style="margin:4px 0 8px" id="p-nomor-pilih"><b>Nomor peserta</b> (dipakai siswa untuk masuk ujian):
-        <label style="display:block;margin-top:4px"><input type="radio" name="p-nomor" value="berkas" checked> Ambil dari kolom <b>No. peserta</b> di berkas <span class="muted">— sel yang kosong dibuat sistem; untuk memakai NISN, salin kolom NISN ke kolom No. peserta</span></label>
-        <label style="display:block"><input type="radio" name="p-nomor" value="sistem"> <b>Dibuat sistem</b> untuk semua siswa <span class="muted">— kolom No. peserta diabaikan; format &lt;ruang&gt;-&lt;urut&gt;, mis. R01-01, R01-02 (urut kelompok, lalu nama)</span></label></div>
+      <h3><span class="no">1</span>Unggah peserta</h3>
+      <details class="bantuan"><summary>Cara mengisi berkas peserta</summary><div><ul><li>Unduh template. Isinya semua siswa aktif.</li><li>Isi kolom <b>Ruang</b>, misalnya R01. Siswa yang ruangnya kosong tidak ikut.</li><li>Isi kolom <b>Kelompok</b>, misalnya 10, 11-IPA, atau 12-IPS. Tulisannya harus sama persis dengan kelompok di jadwal.</li></ul></div></details>
+      <div class="small pilih-no" id="p-nomor-pilih"><b>Nomor peserta untuk masuk ujian</b>
+        <label><input type="radio" name="p-nomor" value="berkas" checked> Ambil dari kolom <b>No. peserta</b> di berkas <span class="muted">— yang kosong dibuat sistem. Ingin memakai NISN? Salin kolom NISN ke kolom ini.</span></label>
+        <label><input type="radio" name="p-nomor" value="sistem"> <b>Dibuat sistem</b> untuk semua siswa <span class="muted">— contoh: R01-01, R01-02. Kolom di berkas diabaikan.</span></label></div>
       <div class="drop" id="drop-peserta"><p><b>Seret berkas Excel peserta ke sini</b> atau <label>pilih berkas<input type="file" id="file-peserta" accept=".xlsx,.xls,.csv" class="hidden"></label></p></div>
       <div id="p-pratinjau"></div>
-      <p class="small muted hidden" id="p-terkunci">Asesmen sudah diterbitkan: peserta tidak bisa diunggah ulang. Pindah ruang dan susulan diatur saat pelaksanaan (Tahap 3).</p>
+      <div class="hidden" id="p-terkunci"><p class="kunci-ket"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Asesmen sudah terbit, jadi peserta tidak bisa diunggah ulang. Pindah ruang dan susulan diatur di tab <b>Pantau</b>.</span></p></div>
     </div>
     <div class="card kolom">
-      <div class="kepala"><h3>2. Ruang</h3><button class="ghost mini" id="btn-ruang-simpan">Simpan nama &amp; kapasitas</button></div>
+      <div class="kepala"><h3><span class="no">2</span>Ruang</h3><button class="ghost mini" id="btn-ruang-simpan">Simpan nama &amp; kapasitas</button></div>
       <div class="gulir" style="max-height:420px;overflow:auto"><table><thead><tr><th>Ruang</th><th>Nama / letak</th><th>Kapasitas</th><th>Peserta</th><th>Komposisi kelompok</th></tr></thead><tbody id="t-ruang"></tbody></table></div>
     </div>
     <div class="card kolom">
-      <div class="kepala"><h3>Daftar peserta <span class="muted small" id="p-n"></span></h3><input type="text" id="p-cari" placeholder="Cari nama / NISN / ruang"></div>
+      <div class="kepala"><h3><span class="no">3</span>Daftar peserta <span class="muted small" id="p-n"></span></h3><input type="text" id="p-cari" placeholder="Cari nama / NISN / ruang"></div>
       <div class="gulir" style="max-height:520px;overflow:auto"><table><thead><tr><th>No</th><th>No. peserta</th><th>Nama</th><th>NISN</th><th>Kelas</th><th>Ruang</th><th>Kelompok</th></tr></thead><tbody id="t-peserta"></tbody></table></div>
     </div>
   </div>
 
   <!-- Jadwal -->
   <div id="tab-jadwal" class="hidden">
-    <div class="card kolom">
-      <div class="kepala"><div><h3>Unggah jadwal</h3><p class="small muted">Satu baris = satu kelompok di satu sesi: <b>Tanggal</b>, <b>Sesi ke-</b>, <b>Jam mulai</b> (jam soal terbuka), <b>Durasi</b> (menit), <b>Kelompok</b>, <b>Mapel</b>. Satu sesi harus sama jam & durasinya untuk semua kelompok. Laci naskah (mapel × tingkat) dibuat otomatis di Folder Soal.</p></div>
-        <button class="ghost" id="btn-tpl-jadwal">Unduh template jadwal</button></div>
+    <div class="hal"><span class="hal-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div class="hal-t"><h2>Jadwal</h2><p>Mapel dan jam ujian untuk setiap kelompok.</p></div><div class="row hal-aksi"><button class="ghost" id="btn-tpl-jadwal">Unduh template</button></div></div>
+    <div class="card kolom" id="j-unggah">
+      <h3>Unggah jadwal</h3>
+      <details class="bantuan"><summary>Cara mengisi berkas jadwal</summary><div><ul><li>Satu baris berisi satu kelompok di satu sesi.</li><li>Isi <b>Tanggal</b>, <b>Sesi ke-</b>, <b>Jam mulai</b> (saat soal terbuka), <b>Durasi</b> (menit), <b>Kelompok</b>, dan <b>Mapel</b>.</li><li>Dalam satu sesi, jam dan durasi semua kelompok harus sama.</li><li>Tempat soal tiap mapel dan tingkat dibuat otomatis di Folder Soal.</li></ul></div></details>
+      <div class="hidden" id="j-terkunci"><p class="kunci-ket"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Asesmen sudah terbit, jadi jadwal tidak bisa diunggah ulang. Perubahan jam diatur di tab <b>Pantau</b>.</span></p></div>
       <div class="drop" id="drop-jadwal"><p><b>Seret berkas Excel jadwal ke sini</b> atau <label>pilih berkas<input type="file" id="file-jadwal" accept=".xlsx,.xls,.csv" class="hidden"></label></p></div>
       <div id="j-pesan"></div>
     </div>
@@ -234,20 +323,20 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
 
   <!-- Folder Soal -->
   <div id="tab-soal" class="hidden">
+    <div class="hal"><span class="hal-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div class="hal-t"><h2>Folder Soal</h2><p>Pasang paket soal untuk setiap mapel dan tingkat, lalu kunci setelah ditinjau.</p></div></div>
     <div class="card kolom">
-      <div class="kepala"><div><h3>Folder Soal PAS</h3><p class="small muted">Satu laci per mapel × tingkat. Pasang <b>paket</b> dari bank soal — <b>penyusun</b> otomatis diisi guru yang mengunggah paket itu (bisa diganti), lalu ubah status menjadi <b>Terkunci</b> setelah ditinjau. Sesi ujian untuk laci baru dibuat saat paketnya dipasang (boleh sesudah terbit).</p></div>
-        <span class="pill" id="s-progres"></span></div>
+      <div class="s-maju"><span class="pill hidden" id="s-progres"></span><div class="jalur" id="s-batang"></div><div class="leg" id="s-leg"></div></div>
+      <details class="bantuan"><summary>Urutan kerja Folder Soal</summary><div><ul><li>Pilih <b>paket</b> dari bank soal. <b>Penyusun</b> terisi otomatis dan bisa diganti.</li><li>Setelah ditinjau, ubah status menjadi <b>Terkunci</b>.</li><li>Paket boleh dipasang sesudah asesmen terbit. Sesi ujiannya dibuat saat paket dipasang.</li></ul></div></details>
       <div class="row small" style="justify-content:space-between"><span id="s-saring"></span>
         <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="s-semua-paket"> Tampilkan semua paket di bank soal</label></div>
-      <div class="gulir naskah"><table><thead><tr><th>Tanggal · sesi (kelompok)</th><th>Kelas</th><th>Mapel</th><th>Penyusun <span class="small muted" style="font-weight:400">(otomatis: pengunggah paket)</span></th><th>Paket soal</th><th>Status</th></tr></thead><tbody id="t-naskah"></tbody></table></div>
+      <div class="gulir naskah"><table><thead><tr><th>Tanggal · sesi (kelompok)</th><th>Kelas</th><th>Mapel</th><th>Penyusun</th><th>Paket soal</th><th>Status</th></tr></thead><tbody id="t-naskah"></tbody></table></div>
     </div>
   </div>
 
   <!-- Rekap Nilai (22 Okt 2026, versi pertama sebelum masukan kurikulum): nilai semua mapel per siswa, per mapel, per kelas -->
   <div id="tab-rekap" class="hidden">
+    <div class="hal"><span class="hal-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg></span><div class="hal-t"><h2>Rekap Nilai</h2><p>Nilai semua mapel dari asesmen ini, termasuk susulan. Latihan dan tryout lain tidak dihitung.</p></div><div class="row hal-aksi"><button class="ghost" id="rk-muat">Muat ulang</button><button id="rk-xlsx">Unduh Excel</button></div></div>
     <div class="card kolom">
-      <div class="kepala"><div><h3>Rekap nilai semua mapel</h3><p class="small muted">Satu baris per siswa, satu kolom per mapel. Hanya hasil dari sesi asesmen ini (termasuk susulan) yang dihitung; nilai latihan/tryout lain dengan paket yang sama tidak ikut.</p></div>
-        <div class="row"><button class="ghost mini" id="rk-muat">Muat ulang</button><button id="rk-xlsx">Unduh Excel</button></div></div>
       <div class="row" style="align-items:flex-end">
         <label class="f">Kelas<select id="rk-kelas"></select></label>
         <label class="f">Batas tuntas<input type="number" id="rk-kkm" min="0" max="100" style="width:90px"></label>
@@ -267,24 +356,24 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
 
   <!-- Hasil Siswa (21 Okt 2026): Dasbor Hasil yang sama (index.html, mode tanam), khusus paket di Folder Soal -->
   <div id="tab-hasil" class="hidden">
+    <div class="hal"><span class="hal-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/></svg></span><div class="hal-t"><h2>Hasil Siswa</h2><p>Nilai dan analisis tiap paket soal. Pindah paket lewat <b>Ganti ujian</b> di bawah.</p></div></div>
     <div class="card kolom">
-      <div class="kepala"><div><h3>Hasil Siswa</h3><p class="small muted">Dasbor hasil untuk paket-paket soal di <b>Folder Soal</b> asesmen ini: rekap nilai, analisis butir, sub-materi, belum mengerjakan, riwayat siswa, dan unduh Excel. Pilih paket lewat <b>Ganti ujian</b> di dalam dasbor.</p></div></div>
       <div id="h-isi"></div>
     </div>
   </div>
 
   <!-- Pantau (Tahap 3d) -->
   <div id="tab-pantau" class="hidden">
-    <div class="card kolom">
-      <div class="kepala"><div><div class="alis" id="pt-hari"></div><h3 id="pt-judul">Dasbor pantau</h3></div>
-        <div class="row"><select id="pt-sesi"></select><span class="small muted" id="pt-segar"></span></div></div>
+    <div class="card kolom pt-hero">
+      <div class="pt-atas"><div><div class="alis" id="pt-hari"></div><h3 id="pt-judul">Dasbor pantau</h3><span class="pt-tahap" id="pt-tahap"></span></div><div class="pt-sisa" id="pt-sisa"></div></div>
       <div class="lini-sesi" id="pt-lini"></div>
-      <div class="row" id="pt-aksi-sesi"></div>
+      <div class="row"><label class="small">Sesi lain <select id="pt-sesi"></select></label><span class="small" id="pt-segar"></span></div>
     </div>
+    <div class="card kolom"><h3>Kendali sesi</h3><p class="small muted">Berlaku untuk semua ruang di sesi yang dipilih.</p><div id="pt-aksi-sesi"></div></div>
     <div class="ubin" id="pt-ubin"></div>
-    <div class="card kolom"><div class="batang" id="pt-batang"></div><div class="row small muted" id="pt-legenda"></div></div>
+    <div class="card kolom"><div class="batang" id="pt-batang"></div><div class="row small" id="pt-legenda"></div></div>
     <div class="card kolom">
-      <label class="f">Cari siswa di sesi ini (semua ruang)<input type="search" id="pt-cari" placeholder="Nama, NISN, nomor peserta, atau kelas" autocomplete="off"></label>
+      <label class="f"><b style="color:var(--ink);font-size:15px">Cari siswa di sesi ini</b><input type="search" id="pt-cari" placeholder="Nama, NISN, nomor peserta, atau kelas" autocomplete="off"></label>
       <div id="pt-cari-hasil"></div>
     </div>
     <div class="dua">
@@ -293,24 +382,22 @@ td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}tr:las
     </div>
     <div class="card kolom">
       <div class="kepala"><h3>Susulan</h3><button class="ghost mini" id="btn-susulan-muat">Muat daftar belum mengerjakan</button></div>
-      <div id="pt-susulan"><p class="small muted">Siswa dari sesi yang sudah lewat dan belum punya hasil (tidak hadir, HP rusak, dll.). Pilih siswa, lalu buat sesi susulan di satu ruang — kode baru dibuat, naskahnya sama dengan jadwal aslinya.</p></div>
+      <div id="pt-susulan"><p class="small muted">Untuk siswa yang belum punya hasil dari sesi yang sudah lewat. Pilih siswanya, lalu buat sesi susulan. Soalnya sama dengan jadwal asli, kodenya baru.</p></div>
     </div>
-    <div class="card kolom"><h3>Jejak perubahan</h3><div class="gulir" style="max-height:360px;overflow:auto"><table><thead><tr><th>Waktu</th><th>Oleh</th><th>Tindakan</th><th>Rincian</th></tr></thead><tbody id="pt-jejak"></tbody></table></div></div>
+    <details class="card lipat"><summary>Jejak perubahan</summary><div class="gulir" style="max-height:360px;overflow:auto"><table><thead><tr><th>Waktu</th><th>Oleh</th><th>Tindakan</th><th>Rincian</th></tr></thead><tbody id="pt-jejak"></tbody></table></div></details>
   </div>
 
   <!-- Cetak -->
   <div id="tab-cetak" class="hidden">
-    <div class="card kolom">
-      <h3>Cetak untuk pelaksanaan</h3>
-      <div class="row"><label class="f">Ruang<select id="c-ruang"></select></label><label class="f">Hari<select id="c-hari"></select></label></div>
-      <div class="row">
-        <button id="btn-kartu">Kartu peserta</button>
-        <button id="btn-hadir">Daftar hadir</button>
-        <button id="btn-kode">Lembar kode akses</button>
-        <button class="ghost" id="btn-kode-xlsx">Semua kode (Excel)</button>
-      </div>
-      <p class="small muted">Kartu peserta: 8 kartu per halaman A4 berisi nama, NISN, ruang, nomor peserta, dan jadwal mapel siswa itu. Daftar hadir: per ruang per sesi. Lembar kode (RAHASIA): per ruang per hari, untuk amplop berita acara — sama dengan kode yang tampil di layar pengawas (cakupan mapel/angkatan: semua kode yang dipakai di ruang itu, berlabel). Kode baru ada setelah asesmen diterbitkan.</p>
+    <div class="hal"><span class="hal-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg></span><div class="hal-t"><h2>Cetak</h2><p>Pilih ruang dan hari, lalu cetak yang dibutuhkan.</p></div></div>
+    <div class="card"><div class="row"><label class="f grow">Ruang<select id="c-ruang"></select></label><label class="f grow">Hari<select id="c-hari"></select></label></div></div>
+    <div class="kisi-cetak">
+      <div class="ct"><span class="ct-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 5.4-1.6 6 0M15 10h3M15 14h3"/></svg></span><h3>Kartu peserta</h3><p>Untuk siswa. Berisi identitas, ruang, nomor peserta, dan jadwal. 8 kartu per halaman A4.</p><button id="btn-kartu">Buka kartu peserta</button></div>
+      <div class="ct"><span class="ct-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11M9 12h11M9 19h11M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/></svg></span><h3>Daftar hadir</h3><p>Untuk pengawas. Satu lembar per ruang per sesi, dengan kolom tanda tangan.</p><button id="btn-hadir">Buka daftar hadir</button></div>
+      <div class="ct"><span class="ct-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><h3>Lembar kode akses</h3><p><b>Rahasia.</b> Untuk amplop pengawas, satu lembar per ruang per hari. Sama dengan kode di layar pengawas.</p><button id="btn-kode">Buka lembar kode</button></div>
+      <div class="ct"><span class="ct-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg></span><h3>Semua kode (Excel)</h3><p><b>Rahasia.</b> Semua kode akses dalam satu berkas, untuk arsip operator.</p><button class="ghost" id="btn-kode-xlsx">Unduh Excel</button></div>
     </div>
+    <p class="small muted" style="margin-top:12px">Kode akses baru ada setelah asesmen terbit.</p>
   </div>
 </section>
 </div>
@@ -358,7 +445,7 @@ async function muatDaftar(){
   try{const L=await rpc("asm_daftar",{p_pin:PIN});
     $("daftar-as").innerHTML=L.map(a=>`<button class="as" data-id="${a.id}"><span class="row" style="justify-content:space-between"><b>${esc(a.nama)}</b><span class="pill ${STATUS[a.status][1]}">${STATUS[a.status][0]}</span></span>
       <span class="small muted">${a.dari?(a.dari===a.sampai?tglPendek(a.dari):tglPendek(a.dari)+" – "+tglPendek(a.sampai)):"Jadwal belum diunggah"}</span>
-      <span class="small">${a.n_peserta} peserta · ${a.n_ruang} ruang · ${a.n_sesi} sesi</span></button>`).join("")||'<p class="muted">Belum ada asesmen. Buat yang pertama di atas.</p>';
+      <span class="isi"><span><i>${a.n_peserta}</i>peserta</span><span><i>${a.n_ruang}</i>ruang</span><span><i>${a.n_sesi}</i>sesi</span></span></button>`).join("")||'<p class="muted">Belum ada asesmen. Buat yang pertama di atas.</p>';
     document.querySelectorAll("#daftar-as .as").forEach(b=>b.onclick=()=>buka(+b.dataset.id));
   }catch(e){$("daftar-as").innerHTML=`<p class="pill bad">${esc(e.message)}</p>`}}
 $("btn-as-buat").onclick=async()=>{const n=$("as-nama").value.trim();if(n.length<3)return toast("Tulis nama asesmen (mis. PAS Ganjil 2026/2027)");
@@ -378,11 +465,12 @@ function gambar(){
   $("k-nama").textContent=a.nama;
   const hari=[...new Set(A.sesi.filter(s=>!s.batal).map(s=>s.hari))];
   $("k-info").innerHTML=`<span class="pill ${st[1]}">${st[0]}</span><span>${A.peserta.length} peserta · ${A.ruang.length} ruang · ${A.sesi.filter(s=>!s.batal).length} sesi · ${hari.length} hari</span>`;
-  $("k-aksi").innerHTML=draf()?'<button class="ghost mini" id="btn-ganti-nama">Ganti nama</button><button class="ghost mini" id="btn-hapus">Hapus</button>':"";
+  $("k-aksi").innerHTML=draf()?'<button class="ghost mini" id="btn-ganti-nama">Ganti nama</button><button class="bahaya mini" id="btn-hapus">Hapus</button>':"";
   if(draf()){$("btn-ganti-nama").onclick=async()=>{const n=prompt("Nama asesmen",a.nama);if(!n)return;try{await rpc("asm_simpan",{p_pin:PIN,p_id:a.id,p_nama:n,p_atur:{}});muatUlang()}catch(e){toast(e.message)}};
     $("btn-hapus").onclick=async()=>{if(!await tanya("Hapus asesmen?",`<b>${esc(a.nama)}</b> beserta peserta, jadwal, dan laci naskahnya dihapus. Paket soal di bank soal tidak ikut terhapus.`,"Hapus"))return;
       try{await rpc("asm_hapus",{p_pin:PIN,p_id:a.id});A=null;muatDaftar()}catch(e){toast(e.message)}}}
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===TAB));
+  {const t=document.querySelector("#tabs button.on"),n=$("tabs");if(t&&n.scrollWidth>n.clientWidth)n.scrollLeft+=t.getBoundingClientRect().left-n.getBoundingClientRect().left-(n.clientWidth-t.offsetWidth)/2}
   $("tab-btn-pantau").classList.toggle("hidden",draf());if(TAB==="pantau"&&draf())TAB="ringkas";
   ["ringkas","peserta","jadwal","soal","rekap","hasil","pantau","cetak"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==TAB));
   clearInterval(PT_T);if(TAB!=="pantau")PT_SESI=null;
@@ -423,7 +511,7 @@ function rkGambar(){
   const sel=SK.flatMap(s=>M.map(m=>s.nilai[m]).filter(Boolean)),nilai=sel.filter(c=>c.st==="nilai").map(c=>c.n),hit=st=>sel.filter(c=>c.st===st).length;
   $("rk-angka").innerHTML=[[SK.length,"peserta"],[`${nilai.length}/${sel.length}`,"nilai masuk"],[angkaID(rataRK(nilai)),"rata-rata semua nilai"],
     [nilai.filter(x=>x<kkm).length,"nilai di bawah "+kkm],[hit("belum"),"belum mengerjakan"],[hit("tidak_hadir"),"tidak hadir"],[hit("ditahan"),"ditahan"],[hit("terjadwal"),"masih terjadwal"]]
-    .map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
+    .map(([v,l],i)=>`<div class="${i>=4&&i<=6&&v?"awas":""}"><b>${v}</b><span>${l}</span></div>`).join("");
   $("rk-ket").textContent=`Dimuat pukul ${RK.dimuat.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(":",".")}. Siswa yang belum mengerjakan bisa dibuatkan susulan di tab Pantau → Susulan.`;
   const PM=rkPerMapel(M,SK,kkm);
   $("rk-mapel").innerHTML=`<thead><tr><th>Mapel</th><th class="n">Peserta</th><th class="n">Sudah</th><th class="n">Belum</th><th class="n">Tidak hadir</th><th class="n">Ditahan</th><th class="n">Terjadwal</th><th class="n">Rata-rata</th><th class="n">Tertinggi</th><th class="n">Terendah</th><th class="n">Di bawah ${kkm}</th></tr></thead><tbody>`+
@@ -477,17 +565,22 @@ function gHasil(){const box=$("h-isi"),kode=[...new Set(A.naskah.map(n=>n.paket)
 /* ---------------- Ringkasan & Terbit ---------------- */
 async function gRingkas(){
   const at=A.asesmen.atur,ns=A.naskah;
-  $("r-angka").innerHTML=[[A.peserta.length,"peserta"],[A.ruang.length,"ruang"],[A.sesi.filter(s=>!s.batal).length,"sesi"],[new Set(A.sesi.map(s=>s.hari)).size,"hari"],
-    [`${ns.filter(n=>n.paket).length}/${ns.length}`,"naskah berpaket"],[`${ns.filter(n=>n.status==="terkunci").length}/${ns.length}`,"naskah terkunci"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
+  // Langkah persiapan: centang = selesai, emas = baru sebagian
+  const np=ns.filter(n=>n.paket).length,nk=ns.filter(n=>n.status==="terkunci").length,nn=ns.length,sa=A.sesi.filter(s=>!s.batal),nh=new Set(sa.map(s=>s.hari)).size;
+  const L=[["peserta","Peserta",A.peserta.length,`siswa di ${A.ruang.length} ruang`,A.peserta.length?2:0],["jadwal","Jadwal",sa.length,`sesi dalam ${nh} hari`,sa.length?2:0],
+    ["soal","Paket soal",`${np}/${nn}`,"sudah dipasang",nn&&np===nn?2:np?1:0,nn?np/nn:0],["soal","Dikunci",`${nk}/${nn}`,"siap diujikan",nn&&nk===nn?2:nk?1:0,nn?nk/nn:0],
+    ["terbit","Terbit",draf()?"Belum":"Sudah",draf()?"periksa lalu terbitkan":"siswa masuk sesuai jadwal",draf()?0:2]];
+  $("r-langkah").innerHTML=L.map(([t,j,v,k,st,p],i)=>`<button type="button" class="lk ${st===2?"ok":st===1?"sebagian":""}" data-ke="${t}"><span class="a"><span class="bul">${st===2?"✓":i+1}</span>${j}</span><span class="v">${v}</span><span class="k">${k}</span>${p===undefined?"":`<span class="jalur"><i style="width:${Math.round(p*100)}%"></i></span>`}</button>`).join("");
+  document.querySelectorAll("#r-langkah .lk").forEach(b=>b.onclick=()=>{if(b.dataset.ke==="terbit")return $("r-terbit").scrollIntoView({behavior:"smooth",block:"center"});TAB=b.dataset.ke;gambar();window.scrollTo(0,0)});
   $("at-pintu").value=at.pintu_menit;$("at-terlambat").value=at.terlambat_menit;$("at-maks").value=at.maks_keluar;$("at-tol").value=at.toleransi_keluar;$("at-kode").value=at.kode_buka||"";
   $("at-lingkup").value=at.lingkup_kode||"ruang";$("at-lingkup").disabled=!draf();$("at-lingkup").title=draf()?"":"Cakupan kode hanya bisa diubah sebelum terbit (batal terbit dulu).";ketLingkup();
   $("r-jejak").innerHTML=A.jejak.map(j=>`<tr><td style="white-space:nowrap">${waktuPendek(j.waktu)}</td><td>${esc(j.oleh)}</td><td>${esc(j.aksi)}</td><td class="small muted">${esc(ringkasRinci(j.rinci))}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">Belum ada.</td></tr>';
-  $("r-terbit").innerHTML=draf()?'<button id="btn-terbit">Terbitkan</button><span class="small muted">Membuat kode akses per sesi (sesuai cakupan kode di Aturan) dan sesi ujian. Sesudah terbit, peserta & jadwal tidak bisa diunggah ulang.</span>'
-    :`<span class="pill good">Diterbitkan</span><button class="ghost mini" id="btn-batal-terbit">Batal terbit</button><span class="small muted">Batal terbit hanya bisa selama belum ada siswa yang masuk.</span>`;
+  $("r-terbit").innerHTML=draf()?'<button id="btn-terbit">Terbitkan asesmen</button><span class="small muted">Membuat kode akses per sesi (sesuai cakupan kode di Aturan) dan sesi ujian. Sesudah terbit, peserta & jadwal tidak bisa diunggah ulang.</span>'
+    :`<span class="pill good">Diterbitkan</span><button class="bahaya mini" id="btn-batal-terbit">Batal terbit</button><span class="small muted">Batal terbit hanya bisa selama belum ada siswa yang masuk.</span>`;
   if(draf())$("btn-terbit").onclick=terbitkan;else $("btn-batal-terbit").onclick=batalTerbit;
   await periksa();
 }
-function ringkasRinci(r){if(!r||typeof r!=="object")return"";return Object.entries(r).filter(([k])=>k!=="nilai"||true).map(([k,v])=>`${k}: ${typeof v==="object"?JSON.stringify(v):v}`).join(", ").slice(0,160)}
+function ringkasRinci(r){if(!r||typeof r!=="object")return"";return Object.entries(r).filter(([k])=>k!=="nilai"||true).map(([k,v])=>`${k.replace(/_/g," ")}: ${typeof v==="object"?JSON.stringify(v):v}`).join(", ").slice(0,160)}
 const IKON_P={galat:["Perlu diperbaiki","bad"],periksa:["Periksa","warn"],info:["Info","info"]};
 // manual = tombol Periksa ulang (21 Okt 2026): tombol "Memeriksa…", daftar memudar, lalu jam pemeriksaan + pesan ringkas
 async function periksa(manual){const btn=$("btn-periksa"),box=$("r-periksa");
@@ -539,8 +632,8 @@ function gPeserta(){
   const komp={};A.peserta.forEach(p=>{(komp[p.ruang]=komp[p.ruang]||{})[p.kelompok]=((komp[p.ruang]||{})[p.kelompok]||0)+1});
   $("t-ruang").innerHTML=A.ruang.map(r=>`<tr><td><b>${esc(r.kode)}</b></td><td><input type="text" data-rn="${esc(r.kode)}" value="${esc(r.nama||"")}" placeholder="mis. Gd A lt 1" style="width:200px"></td>
     <td><input type="number" data-rk="${esc(r.kode)}" value="${r.kapasitas??""}" min="1" max="200" style="width:90px"></td>
-    <td>${r.n}${r.kapasitas&&r.n>r.kapasitas?' <span class="pill warn">melebihi</span>':""}</td>
-    <td class="small">${Object.entries(komp[r.kode]||{}).sort().map(([k,n])=>`${esc(k)}: ${n}`).join(" · ")}</td></tr>`).join("")||'<tr><td colspan="5" class="muted">Ruang dibuat otomatis dari berkas peserta.</td></tr>';
+    <td><div class="isi-bar${r.kapasitas&&r.n>r.kapasitas?" lebih":""}"><b>${r.n}${r.kapasitas?"/"+r.kapasitas:""}</b>${r.kapasitas?`<span class="jalur"><i style="width:${Math.min(100,Math.round(r.n/r.kapasitas*100))}%"></i></span>`:""}${r.kapasitas&&r.n>r.kapasitas?'<span class="pill bad">melebihi</span>':""}</div></td>
+    <td class="small">${Object.entries(komp[r.kode]||{}).sort().map(([k,n])=>`<span class="pill">${esc(k)} · ${n}</span>`).join(" ")}</td></tr>`).join("")||'<tr><td colspan="5" class="muted">Ruang dibuat otomatis dari berkas peserta.</td></tr>';
   gambarPeserta();
 }
 function gambarPeserta(){const q=$("p-cari").value.trim().toLowerCase();
@@ -738,7 +831,7 @@ async function pakaiSusun(){const data=barisSusun().map(s=>({nisn:s.nisn,ruang:s
 /* ---------------- Jadwal ---------------- */
 const NASKAH=id=>A.naskah.find(n=>n.id===id)||{};
 function gJadwal(){
-  $("drop-jadwal").classList.toggle("hidden",!draf());
+  $("drop-jadwal").classList.toggle("hidden",!draf());$("j-terkunci").classList.toggle("hidden",draf());
   const hari=[...new Set(A.sesi.map(s=>s.hari))].sort();if(!hari.includes(HARI))HARI=hari[0]||null;
   $("j-hari").innerHTML=hari.map((h,i)=>`<button class="chip ${h===HARI?"on":""}" data-h="${h}">Hari ${i+1} · ${tglPendek(h)}</button>`).join("");
   document.querySelectorAll("#j-hari .chip").forEach(b=>b.onclick=()=>{HARI=b.dataset.h;gJadwal()});
@@ -750,7 +843,7 @@ function gJadwal(){
   const perRuang={};A.peserta.forEach(p=>(perRuang[p.ruang]=perRuang[p.ruang]||[]).push(p));
   $("t-isi-ruang").innerHTML=`<thead><tr><th>Ruang</th><th>Peserta</th>${S.map(s=>`<th>Sesi ${s.ke}</th>`).join("")}</tr></thead><tbody>`+
     Object.keys(perRuang).sort().map(r=>`<tr><td><b>${esc(r)}</b></td><td>${perRuang[r].length}</td>${S.map(s=>{const m={};perRuang[r].forEach(p=>{const n=s.jadwal[p.kelompok];if(n){const nm=NASKAH(n).mapel+" "+NASKAH(n).tingkat;m[nm]=(m[nm]||0)+1}});
-      const kd=esc((s.ruang.find(x=>x.ruang===r)||{}).kode||"");return`<td><div class="sel-mapel">${Object.entries(m).map(([a,b])=>`<span><b>${esc(a)}</b><em>${b}</em></span>`).join("")||'<span class="muted">—</span>'}${kd?`<span>kode <b class="kode">${kd}</b></span>`:""}</div></td>`}).join("")}</tr>`).join("")+"</tbody>";
+      const kd=esc((s.ruang.find(x=>x.ruang===r)||{}).kode||"");return`<td><div class="sel-mapel">${Object.entries(m).map(([a,b])=>`<span><b>${esc(a)}</b><em>${b}</em></span>`).join("")||'<span class="muted">—</span>'}${kd?`<span class="sk">Kode akses <b class="kode">${kodeFmt(kd)}</b></span>`:""}</div></td>`}).join("")}</tr>`).join("")+"</tbody>";
 }
 $("btn-tpl-jadwal").onclick=e=>jalankanUnduh(e.target,async()=>{
   let baris=[];A.sesi.filter(s=>s.jenis==="jadwal").forEach(s=>Object.entries(s.jadwal).forEach(([k,n])=>baris.push([s.hari,s.ke,jam(s.mulai).replace(".",":"),s.durasi,k,NASKAH(n).mapel])));
@@ -781,6 +874,8 @@ $("s-semua-paket").onchange=()=>gSoal();
 const ST_NASKAH={belum:["Belum diunggah","bad"],diunggah:["Diunggah","warn"],ditinjau:["Ditinjau","info"],terkunci:["Terkunci","good"]};
 async function gSoal(){
   const ns=A.naskah;$("s-progres").textContent=`${ns.filter(n=>n.status==="terkunci").length} / ${ns.length} terkunci`;
+  const WN={terkunci:"var(--hadir)",ditinjau:"var(--sakit)",diunggah:"var(--emas)",belum:"var(--absen)"},hn=k=>ns.filter(n=>n.status===k).length;
+  $("s-batang").innerHTML=Object.keys(WN).filter(hn).map(k=>`<i style="flex:${hn(k)};background:${WN[k]}"></i>`).join("");$("s-leg").innerHTML=Object.keys(WN).map(k=>`<span><i style="background:${WN[k]}"></i>${ST_NASKAH[k][0]} <b>${hn(k)}</b></span>`).join("");
   if(!GURU||!PAKET){$("t-naskah").innerHTML='<tr><td colspan="6" class="muted">Memuat daftar guru dan paket…</td></tr>';
     try{const [g,p]=await Promise.all([rpc("tka_daftar_penyusun",{p_pin:PIN}),rpc("tka_list_paket",{p_pin:PIN})]);
       GURU=(g||[]).map(x=>({id:x.id,nama:x.nama})).sort((a,b)=>a.nama.localeCompare(b.nama,"id"));PAKET=p}catch(e){toast(e.message)}}
@@ -816,7 +911,7 @@ async function gSoal(){
   $("t-naskah").innerHTML=NS.map(({n,ss},i)=>barisNaskah({n,ss},i)+`
     <td><select data-guru="${n.id}">${opsiGuru(n.penyusun)}</select></td>
     <td><select data-paket="${n.id}">${opsiPaket(n)}</select>${n.paket&&n.paket_judul?`<div class="small muted">${n.n_soal} soal</div>`:""}</td>
-    <td><select data-st="${n.id}">${Object.entries(ST_NASKAH).map(([k,[l]])=>`<option value="${k}" ${k===n.status?"selected":""}>${l}</option>`).join("")}</select> <span class="pill ${ST_NASKAH[n.status][1]}">${ST_NASKAH[n.status][0]}</span></td></tr>`).join("")||'<tr><td colspan="6" class="muted">Laci naskah muncul setelah jadwal diunggah.</td></tr>';
+    <td><select data-st="${n.id}" class="sn sn-${n.status}">${Object.entries(ST_NASKAH).map(([k,[l]])=>`<option value="${k}" ${k===n.status?"selected":""}>${l}</option>`).join("")}</select></td></tr>`).join("")||'<tr><td colspan="6" class="muted">Laci naskah muncul setelah jadwal diunggah.</td></tr>';
   const ubah=async(id,nilai,el)=>{el.disabled=true;try{const r=await rpc("asm_naskah_atur",{p_pin:PIN,p_naskah:+id,p_nilai:nilai});{const gn=(GURU||[]).find(x=>x.id===r.penyusun);toast(["Tersimpan",nilai.paket!==undefined&&gn?"penyusun: "+gn.nama:"",r.sesi_ujian_baru?r.sesi_ujian_baru+" sesi ujian disiapkan":""].filter(Boolean).join(" · "))};await muatUlang()}catch(e){toast(e.message,6000);el.disabled=false}};
   document.querySelectorAll("[data-guru]").forEach(s=>s.onchange=()=>ubah(s.dataset.guru,{penyusun:s.value},s));
   document.querySelectorAll("[data-paket]").forEach(s=>s.onchange=()=>ubah(s.dataset.paket,{paket:s.value},s));
@@ -824,10 +919,10 @@ async function gSoal(){
 }
 
 /* ---------------- Dasbor Pantau (Tahap 3d) ---------------- */
-let PT=null,PT_T=null,PT_SESI=null,PT_RUANG=null,PT_OFF=0;
+let HB_BUKA=false,PT=null,PT_T=null,PT_SESI=null,PT_RUANG=null,PT_OFF=0;
 const ketSts=x=>x.status==="belum"&&x.dilepas?`Dilepas ${jam(x.dilepas)}, belum masuk lagi`:STS[x.status]||x.status;
 const STS={belum:"Belum masuk",tunggu:"Menunggu mulai",kerja:"Mengerjakan",keluar:"Keluar halaman",terkunci:"Terkunci",diam:"Tidak aktif",kirim:"Waktu habis",selesai:"Selesai",ditutup:"Ditutup",tidak_hadir:"Tidak hadir",ditahan:"Ditahan (tugas)"};
-const WARNA_ST={kerja:"var(--hadir)",keluar:"var(--emas)",terkunci:"var(--absen)",diam:"#8B8173",tunggu:"var(--sakit-muda)",kirim:"var(--sakit)",selesai:"var(--sakit)",ditutup:"var(--absen-tua)",belum:"var(--garis-2)",tidak_hadir:"var(--netral-muda)",ditahan:"var(--emas)"};
+const WARNA_ST={kerja:"var(--hadir)",keluar:"var(--emas)",terkunci:"var(--absen)",diam:"#8B8173",tunggu:"#9DBACD",kirim:"var(--absen-tua)",selesai:"var(--sakit)",ditutup:"var(--tinta-2)",belum:"var(--garis-2)",tidak_hadir:"var(--netral-muda)",ditahan:"var(--emas-teks)"};
 const URUT_ST=["kerja","keluar","terkunci","diam","tunggu","kirim","selesai","ditutup","belum","ditahan","tidak_hadir"];
 const durasiTeks=ms=>{let s=Math.max(0,Math.round(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const laluTeks=iso=>{if(!iso)return"—";const d=(Date.now()+PT_OFF-Date.parse(iso))/1000;return d<60?Math.max(0,Math.round(d))+" dtk":Math.round(d/60)+" mnt"};
@@ -840,29 +935,30 @@ function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;$("pt-segar")
   $("pt-sesi").onchange=()=>{PT_SESI=+$("pt-sesi").value;PT_RUANG=null;muatPantau()};
   if(!s){$("pt-judul").textContent="Belum ada sesi";return}
   const akhir=Date.parse(s.akhir),mulai=Date.parse(s.mulai),tahap=s.batal?"Dibatalkan":kini<Date.parse(s.pintu)?"Belum dibuka":kini<mulai?"Pintu dibuka":kini<akhir?"Berjalan":"Selesai";
-  $("pt-hari").textContent=tglPanjang(s.hari);$("pt-judul").textContent=`Sesi ${s.ke} · ${jam(s.mulai)}–${jam(s.akhir)} · ${tahap}`+(kini>=mulai&&kini<akhir?` · sisa ${durasiTeks(akhir-kini)}`:kini<mulai?` · soal terbuka dalam ${durasiTeks(mulai-kini)}`:"");
+  $("pt-hari").textContent=tglPanjang(s.hari);$("pt-judul").textContent=`Sesi ${s.ke} · ${jam(s.mulai)}–${jam(s.akhir)}`;$("pt-tahap").textContent=tahap;$("pt-tahap").className="pt-tahap"+(s.batal?" batal":tahap==="Berjalan"?" jalan":"");
+  const bd=d=>durasiTeks(d);$("pt-sisa").innerHTML=s.batal?"":kini>=mulai&&kini<akhir?`<b>${bd(akhir-kini)}</b><span>sisa waktu</span>`:kini<mulai?`<b>${bd(mulai-kini)}</b><span>soal terbuka dalam</span>`:"";
   $("pt-lini").innerHTML=P.hari_ini.map(x=>{const ak=Date.parse(x.akhir),mu=Date.parse(x.mulai);const st=x.batal?"batal":kini<mu?"terjadwal":kini<ak?"berjalan":"selesai";
     return`<button class="${x.id===s.id?"on":""}" data-s="${x.id}">Sesi ${x.ke}${x.jenis!=="jadwal"?" · "+x.jenis:""}<small>${jam(x.mulai)}–${jam(x.akhir)} · ${st}</small></button>`}).join("");
   document.querySelectorAll("#pt-lini button").forEach(b=>b.onclick=()=>{PT_SESI=+b.dataset.s;PT_RUANG=null;muatPantau()});
   $("pt-aksi-sesi").innerHTML=s.batal?'<button class="ghost mini" data-sa="aktifkan">Aktifkan lagi</button>':
-    `<button class="ghost mini" data-sa="geser">Geser jam…</button><button class="ghost mini" data-sa="perpanjang">Perpanjang semua ruang…</button>
-     <button class="ghost mini" data-sa="pesan">Pesan ke semua layar…</button><button class="ghost mini" data-sa="kumpulkan">Kumpulkan simpanan HP</button>
-     <button class="ghost mini" data-sa="tutup">Tutup sekarang</button><button class="ghost mini" data-sa="batal">Batalkan sesi</button>`;
+    `<div class="aksi-sesi"><div><small>Waktu</small><div class="row"><button class="ghost" data-sa="perpanjang">Perpanjang semua ruang…</button><button class="ghost" data-sa="geser">Geser jam…</button></div></div>
+     <div><small>Siswa</small><div class="row"><button class="ghost" data-sa="pesan">Pesan ke semua layar…</button><button class="ghost" data-sa="kumpulkan">Kumpulkan simpanan HP</button></div></div>
+     <div class="akhiri"><small>Akhiri</small><div class="row"><button class="bahaya" data-sa="tutup">Tutup sekarang</button><button class="bahaya" data-sa="batal">Batalkan sesi</button></div></div></div>`;
   document.querySelectorAll("#pt-aksi-sesi [data-sa]").forEach(b=>b.onclick=()=>aksiSesi(b.dataset.sa));
   const L=P.siswa,h=hitung(L),masalah=(h.terkunci||0)+(h.diam||0);
   const pgw=P.ruang.filter(r=>r.pengawas_kabar&&kini-Date.parse(r.pengawas_kabar)<180000).length;
   $("pt-ubin").innerHTML=[[L.length,"terjadwal",""],[(h.kerja||0)+(h.keluar||0)+(h.terkunci||0)+(h.diam||0),"mengerjakan",""],[(h.selesai||0)+(h.ditutup||0)+(h.kirim||0),"selesai",""],
     [(h.belum||0)+(h.tunggu||0),"belum mulai",""],[masalah,"terkunci / tidak aktif",masalah?"merah":""],[`${pgw}/${P.ruang.length}`,"pengawas terhubung",""]].map(([v,l,k])=>`<div class="${k}"><b>${v}</b><span>${l}</span></div>`).join("")+(h.tidak_hadir?"":"");
   $("pt-batang").innerHTML=URUT_ST.filter(k=>h[k]).map(k=>`<i title="${STS[k]}: ${h[k]}" style="flex:${h[k]};background:${WARNA_ST[k]}"></i>`).join("");
-  $("pt-legenda").innerHTML=URUT_ST.filter(k=>h[k]).map(k=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${WARNA_ST[k]}"></i> ${STS[k]} <b>${h[k]}</b></span>`).join(" · ");
+  $("pt-legenda").innerHTML=URUT_ST.filter(k=>h[k]).map(k=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${WARNA_ST[k]}"></i> ${STS[k]} <b>${h[k]}</b></span>`).join("");
   const per={};L.forEach(x=>(per[x.ruang]=per[x.ruang]||[]).push(x));
   $("pt-ruang").innerHTML=P.ruang.map(r=>{const LS=per[r.ruang]||[],hr=hitung(LS),mp={};LS.forEach(x=>mp[x.mapel]=(mp[x.mapel]||0)+1);
     const pgOk=r.pengawas_kabar&&kini-Date.parse(r.pengawas_kabar)<180000;const kls=hr.terkunci?"merah":(hr.diam||hr.keluar||(!pgOk&&kini>=Date.parse(s.pintu)&&kini<akhir))?"kuning":"";
-    return`<button class="kr ${kls}" data-r="${esc(r.ruang)}"><span class="h"><b>${esc(r.ruang)}</b><span class="small muted">${esc(r.nama||"")} · ${LS.length}</span></span>
+    return`<button class="kr ${kls}" data-r="${esc(r.ruang)}"><span class="h"><b>${esc(r.ruang)}</b><span class="small muted">${r.nama?esc(r.nama)+" · ":""}${LS.length} siswa</span></span>
       <span class="mp">${Object.entries(mp).map(([m,n])=>`<span>${esc(m)} ${n}</span>`).join("")}</span>
       <span class="batang" style="height:7px;gap:1px">${URUT_ST.filter(k=>hr[k]).map(k=>`<i style="flex:${hr[k]};background:${WARNA_ST[k]}"></i>`).join("")}</span>
-      <span class="tanda">${hr.terkunci?`<span class="t-kunci">${hr.terkunci} terkunci</span>`:""}${hr.diam?`<span class="t-diam">${hr.diam} tidak aktif</span>`:""}${hr.keluar?`<span class="t-keluar">${hr.keluar} keluar</span>`:""}${hr.belum?`<span class="t-belum">${hr.belum} belum</span>`:""}${r.jeda?'<span class="t-kunci">DIJEDA</span>':""}${r.tambah?`<span class="t-belum">+${r.tambah} mnt</span>`:""}</span>
-      <span class="small muted">kode <b class="kode">${esc(r.kode)}</b> · ${pgOk?"pengawas terhubung":r.pengawas_kabar?"pengawas terakhir "+laluTeks(r.pengawas_kabar):"layar pengawas belum dibuka"}</span></button>`}).join("")||'<p class="muted">Tidak ada ruang di sesi ini.</p>';
+      <span class="tanda">${hr.terkunci?`<span class="t-kunci">${hr.terkunci} terkunci</span>`:""}${hr.kirim?`<span class="t-kunci">${hr.kirim} waktu habis</span>`:""}${hr.diam?`<span class="t-diam">${hr.diam} tidak aktif</span>`:""}${hr.keluar?`<span class="t-keluar">${hr.keluar} keluar</span>`:""}${hr.belum?`<span class="t-belum">${hr.belum} belum</span>`:""}${r.jeda?'<span class="t-kunci">DIJEDA</span>':""}${r.tambah?`<span class="t-belum">+${r.tambah} mnt</span>`:""}${!hr.terkunci&&!hr.kirim&&!hr.diam&&!hr.keluar&&!hr.belum&&!r.jeda&&!r.tambah?'<span class="aman">aman</span>':""}</span>
+      <span class="kaki-kr"><b class="kode">${kodeFmt(esc(r.kode))}</b><span class="pgw${pgOk?" ya":""}">${pgOk?"Pengawas terhubung":r.pengawas_kabar?"Pengawas "+laluTeks(r.pengawas_kabar)+" lalu":"Pengawas belum masuk"}</span></span></button>`}).join("")||'<p class="muted">Tidak ada ruang di sesi ini.</p>';
   document.querySelectorAll("#pt-ruang .kr").forEach(b=>b.onclick=()=>{PT_RUANG=b.dataset.r;gambarLaci()});
   // umpan masalah
   const u=[];L.forEach(x=>{if(x.status==="terkunci")u.push([0,`<b>${esc(x.nama)} terkunci</b><br>${esc(x.ruang)} · ${esc(x.kelas)} · ${esc(x.mapel)} — keluar halaman ${x.keluar}×`,x]);
@@ -872,9 +968,10 @@ function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;$("pt-segar")
   L.forEach(x=>{if(x.status==="belum"&&x.dilepas&&kini<akhir)u.push([0.7,`<b>${esc(x.nama)} dilepas ${jam(x.dilepas)}, belum masuk lagi</b><br>${esc(x.ruang)} · ${esc(x.mapel)} — minta masuk lagi dengan nomor peserta dan kode ruang; jawaban tersimpan dilanjutkan.`,x])});
   // waktu habis, belum terkirim (2 Des 2026): jeda 2 menit = sama dengan syarat tka_kumpulkan_simpanan
   const hb=L.filter(x=>x.status==="kirim"&&x.batas&&kini-Date.parse(x.batas)>125000);
-  if(hb.length)u.push([0.5,`<b>${hb.length} siswa: waktu habis, belum terkirim</b><br>${hb.map(x=>`${esc(x.nama)} (${esc(x.ruang)}, ${x.terjawab}/${x.n_soal??"?"})`).join("; ")}<br>Kumpulkan = jawaban yang tersimpan di server dinilai, dan siswa tidak bisa melanjutkan lagi. Yang tetap tertinggal (0 jawaban tersimpan) perlu susulan.<div class="row" style="margin-top:4px"><button class="mini" data-kumpul="1">Kumpulkan simpanan HP</button></div>`,null]);
+  if(hb.length)u.push([0.5,`<b>${hb.length} siswa: waktu habis, belum terkirim</b><br><details data-hb${HB_BUKA?" open":""}><summary>Lihat nama siswa</summary>${hb.map(x=>`${esc(x.nama)} (${esc(x.ruang)}, ${x.terjawab}/${x.n_soal??"?"})`).join("<br>")}</details>Jawaban tersimpan akan dinilai. Siswa tidak bisa melanjutkan lagi.<div class="row" style="margin-top:4px"><button class="mini" data-kumpul="1">Kumpulkan simpanan HP</button></div>`,null]);
   u.sort((a,b)=>a[0]-b[0]);$("pt-n-umpan").textContent=u.length;
-  $("pt-umpan").innerHTML=u.map(([,t,x])=>`<div class="bt">${t}${x?`<div class="row" style="margin-top:4px">${x.status==="terkunci"?`<button class="mini" data-pa="buka_kunci" data-n="${x.nisn}" data-r="${esc(x.ruang)}">Buka kunci</button>`:x.status==="belum"?"":`<button class="ghost mini" data-pa="lepas" data-n="${x.nisn}" data-r="${esc(x.ruang)}">Lepas</button>`}<button class="ghost mini" data-lr="${esc(x.ruang)}">Lihat ruang</button></div>`:""}</div>`).join("")||'<div class="bt muted">Tidak ada yang perlu ditangani.</div>';
+  $("pt-umpan").innerHTML=u.map(([p,t,x])=>`<div class="bt u${p<1?0:p}">${t}${x?`<div class="row" style="margin-top:4px">${x.status==="terkunci"?`<button class="mini" data-pa="buka_kunci" data-n="${x.nisn}" data-r="${esc(x.ruang)}">Buka kunci</button>`:x.status==="belum"?"":`<button class="ghost mini" data-pa="lepas" data-n="${x.nisn}" data-r="${esc(x.ruang)}">Lepas</button>`}<button class="ghost mini" data-lr="${esc(x.ruang)}">Lihat ruang</button></div>`:""}</div>`).join("")||'<div class="bt muted">Tidak ada yang perlu ditangani.</div>';
+  document.querySelectorAll("#pt-umpan [data-hb]").forEach(d=>d.ontoggle=()=>HB_BUKA=d.open);
   document.querySelectorAll("#pt-umpan [data-pa]").forEach(b=>b.onclick=()=>aksiSiswa(b.dataset.pa,b.dataset.n,b.dataset.r));
   document.querySelectorAll("#pt-umpan [data-kumpul]").forEach(b=>b.onclick=()=>aksiSesi("kumpulkan"));
   document.querySelectorAll("#pt-umpan [data-lr]").forEach(b=>b.onclick=()=>{PT_RUANG=b.dataset.lr;gambarLaci()});
@@ -985,7 +1082,7 @@ $("btn-kartu").onclick=()=>{
     <table class="id"><tr><td>Nama</td><td><b>${esc(p.nama)}</b></td></tr><tr><td>NISN</td><td class="mono">${esc(p.nisn)}</td></tr><tr><td>Kelas</td><td>${esc(p.kelas)}</td></tr>
     <tr><td>Ruang</td><td><b>${esc(ruangNama(p.ruang))}</b></td></tr><tr><td>No. peserta</td><td class="mono"><b>${esc(p.no)}</b></td></tr></table>
     <table class="jd">${jadwalSiswa(p).map(({s,mapel})=>`<tr><td>${tglPendek(s.hari)}</td><td>S${s.ke} ${jam(s.mulai)}</td><td>${esc(mapel)}</td></tr>`).join("")||'<tr><td>Belum ada jadwal</td></tr>'}</table>
-    <div class="kecil">Masuk ujian: NISN + kode akses dari pengawas ruang. Datang 10 menit sebelum jam mulai.</div></div>`);
+    <div class="kecil">Masuk ujian: nomor peserta + kode akses dari pengawas ruang. Datang 10 menit sebelum jam mulai.</div></div>`);
   let isi="";for(let i=0;i<kartu.length;i+=8)isi+=`<div class="halaman grid">${kartu.slice(i,i+8).join("")}</div>`;
   bukaCetak("Kartu peserta"+(r?" "+r:""),isi,`.grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.kartu{border:1.5px dashed #8B8173;border-radius:4px;padding:3mm;height:64mm;overflow:hidden;display:flex;flex-direction:column;gap:2mm;break-inside:avoid}
     .kk{display:flex;gap:6px;align-items:center;border-bottom:1.5px solid #C29433;padding-bottom:2px}.kk img{height:26px}.kartu td{border:0;padding:0 4px 0 0;font-size:9pt}.kartu table.id{width:auto}.kartu table.id td:first-child{width:22mm;color:#5E5548}.kartu table.jd td{border-bottom:1px dotted #D6CCB6;font-size:8pt}.mono{font-family:Consolas,monospace}`)};
