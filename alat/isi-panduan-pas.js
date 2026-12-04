@@ -105,7 +105,7 @@ module.exports = ({ H1, H2, H3, P, UL, OL, TB, KOTAK }) => [
   TB(["Tombol", "Hasil"], [
     ["**Kartu peserta**", "8 kartu per halaman A4: nama, NISN, ruang, **nomor peserta** (dipakai siswa untuk masuk), dan jadwal mapel siswa itu. Bagikan sebelum hari H."],
     ["**Daftar hadir**", "Per ruang per sesi, untuk ditandatangani siswa."],
-    ["**Potongan kode akses + QR**", "RAHASIA. Satu potongan per ruang per sesi (4 per halaman A4), dibawa pengawas berkeliling. Siswa memindai QR lalu mengetik nomor peserta; kode juga bisa diketik manual. Pada cakupan per mapel/angkatan setiap kode punya potongan sendiri."],
+    ["**Potongan kode akses + QR**", "RAHASIA. Satu potongan per ruang per sesi (4 per halaman A4), dibawa pengawas berkeliling. Siswa memindai QR lalu mengetik nomor peserta; kode juga bisa diketik manual. Pada cakupan per mapel/angkatan setiap kode punya potongan sendiri. Tombol **Kirim ke HP pengawas** (pilih hari dan sesi dahulu) membuat gambar untuk dikirim lewat WhatsApp, langsung ke pengawas ruangnya."],
     ["**Semua kode (Excel)**", "Seluruh kode semua ruang dan sesi dalam satu berkas, untuk arsip operator."],
   ], [1.8, 5]),
   P("Pilih **Ruang** dan **Hari** dulu, lalu tekan tombolnya; halaman cetak terbuka dengan tombol **Cetak / simpan PDF**. Kode baru ada setelah asesmen diterbitkan."),
