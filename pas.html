@@ -396,7 +396,7 @@ h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
     <div class="kisi-cetak">
       <div class="ct"><span class="ct-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 5.4-1.6 6 0M15 10h3M15 14h3"/></svg></span><h3>Kartu peserta</h3><p>Untuk siswa. Berisi identitas, ruang, nomor peserta, dan jadwal. 8 kartu per halaman A4.</p><button id="btn-kartu">Buka kartu peserta</button></div>
       <div class="ct"><span class="ct-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11M9 12h11M9 19h11M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/></svg></span><h3>Daftar hadir</h3><p>Untuk pengawas. Satu lembar per ruang per sesi, dengan kolom tanda tangan.</p><button id="btn-hadir">Buka daftar hadir</button></div>
-      <div class="ct"><span class="ct-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><h3>Lembar kode akses</h3><p><b>Rahasia.</b> Untuk amplop pengawas, satu lembar per ruang per hari. Sama dengan kode di layar pengawas.</p><button id="btn-kode">Buka lembar kode</button></div>
+      <div class="ct"><span class="ct-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><h3>Potongan kode akses + QR</h3><p><b>Rahasia.</b> Dibawa pengawas berkeliling, satu potongan per ruang per sesi, 4 per halaman A4. Siswa memindai QR lalu mengetik nomor peserta. Sama dengan kode di layar pengawas.</p><button id="btn-kode">Buka potongan kode</button></div>
       <div class="ct"><span class="ct-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg></span><h3>Semua kode (Excel)</h3><p><b>Rahasia.</b> Semua kode akses dalam satu berkas, untuk arsip operator.</p><button class="ghost" id="btn-kode-xlsx">Unduh Excel</button></div>
     </div>
     <p class="small muted" style="margin-top:12px">Kode akses baru ada setelah asesmen terbit.</p>
@@ -1127,15 +1127,26 @@ $("btn-hadir").onclick=()=>{
     <p class="kecil" style="margin-top:6px">Hadir: ____  Tidak hadir: ____ (dicatat di layar pengawas → otomatis masuk daftar susulan)</p>
     <table style="margin-top:14px;border:0"><tr><td style="border:0;width:50%"></td><td style="border:0">Pengawas,<br><br><br><br>(__________________________)</td></tr></table></div>`}));
   if(!isi)return toast("Tidak ada data untuk ruang/hari itu.");bukaCetak("Daftar hadir",isi)};
+// Potongan kode + QR (4 Des 2026): satu potongan per ruang per sesi (per label bila cakupan mapel/angkatan), dibawa pengawas berkeliling.
+// QR sama dengan layar pengawas: index.html#kode=… → kode terisi, siswa tinggal mengetik nomor peserta.
+const alamatUjian=()=>new URL("index.html",location.href).href.split("#")[0].split("?")[0];
+function qrGambar(teks){const d=document.createElement("div");new QRCode(d,{text:teks,width:480,height:480,correctLevel:QRCode.CorrectLevel.M});return d.querySelector("canvas").toDataURL("image/png")}
 $("btn-kode").onclick=()=>{
   if(draf())return toast("Kode ada setelah asesmen diterbitkan.");
-  const r=$("c-ruang").value,h=$("c-hari").value;const R=r?[r]:A.ruang.map(x=>x.kode);const H=[...new Set(sesiAktif().map(s=>s.hari))].filter(x=>!h||x===h);
-  let isi="";R.forEach(rk=>H.forEach(hr=>{const S=sesiAktif().filter(s=>s.hari===hr&&s.ruang.some(x=>x.ruang===rk));if(!S.length)return;
-    isi+=`<div class="lembar">${kop("RAHASIA · Kode akses ruang "+ruangNama(rk),tglPanjang(hr))}<table><thead><tr><th>Sesi</th><th>Jam soal terbuka</th><th>Kode akses</th></tr></thead><tbody>
-    ${S.map(s=>`<tr><td>Sesi ${s.ke}</td><td>${jam(s.mulai)}–${jam(s.akhir)} WIB</td><td class="kd">${kodeHTML(s.ruang.find(x=>x.ruang===rk))}</td></tr>`).join("")}</tbody></table>
-    <p class="kecil">Dipakai hanya bila layar pengawas tidak bisa dibuka. Kode berlaku sejak pintu dibuka sampai sesi berakhir, ${(A.asesmen.atur.lingkup_kode||"ruang")==="ruang"?"hanya untuk siswa ruang ini":"untuk siswa yang mapel/angkatannya sesuai label kode"}.</p></div>`}));
-  if(!isi)return toast("Tidak ada data untuk ruang/hari itu.");
-  bukaCetak("Lembar kode akses",isi,`.lembar{border:2px dashed #8B8173;border-radius:6px;padding:5mm;margin-bottom:6mm;break-inside:avoid}.kd{font-family:Consolas,monospace;font-size:16pt;font-weight:700;letter-spacing:2px}`)};
+  const r=$("c-ruang").value,h=$("c-hari").value;const R=r?[r]:A.ruang.map(x=>x.kode);const S=sesiAktif().filter(s=>!h||s.hari===h);
+  const daftar=[];R.forEach(rk=>S.forEach(s=>{const x=s.ruang.find(y=>y.ruang===rk);if(!x)return;const d=x.kode_daftar||[];
+    if(d.length>1)d.forEach(e=>{if(e.kode)daftar.push({rk,s,kode:e.kode,label:e.label})});else if(x.kode)daftar.push({rk,s,kode:x.kode,label:""})}));
+  if(!daftar.length)return toast("Tidak ada data untuk ruang/hari itu.");
+  const dasar=alamatUjian(),tampil=dasar.replace(/^https?:\/\//,"").replace(/index\.html$/,""),gbr=new Map();
+  try{daftar.forEach(d=>{if(!gbr.has(d.kode))gbr.set(d.kode,qrGambar(dasar+"#kode="+d.kode))})}
+  catch(e){return toast("QR belum bisa dibuat. Periksa internet, muat ulang halaman, lalu coba lagi.",6000)}
+  const potong=daftar.map(d=>`<div class="potong"><div class="kecil">${esc(A.asesmen.nama)}</div><div class="rg">Ruang ${esc(ruangNama(d.rk))}</div>
+    <div class="ss">${tglPanjang(d.s.hari)}<br><b>Sesi ${d.s.ke}</b> · ${jam(d.s.mulai)}–${jam(d.s.akhir)} WIB</div>${d.label?`<div class="lb">${esc(d.label)}</div>`:""}
+    <img class="qr" src="${gbr.get(d.kode)}" alt="QR kode akses"><div><div class="kecil">Kode akses</div><div class="kd">${kodeFmt(d.kode)}</div></div>
+    <div class="cara">Pindai QR, lalu ketik <b>nomor peserta</b>.<br>QR gagal? Buka <span class="al">${esc(tampil)}</span><br>lalu ketik nomor peserta dan kode akses.</div></div>`);
+  let isi="";for(let i=0;i<potong.length;i+=4)isi+=`<div class="halaman grid">${potong.slice(i,i+4).join("")}</div>`;
+  bukaCetak("RAHASIA · Potongan kode akses + QR",isi,`.halaman.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4mm;padding:0;align-content:start}.potong{border:1.5px dashed #8B8173;border-radius:4px;padding:4mm;height:130mm;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;break-inside:avoid}
+    .rg{font-size:15pt;font-weight:700}.ss{font-size:11pt}.lb{font-size:11pt;font-weight:700;border:1px solid #8B8173;border-radius:4px;padding:1px 8px}.qr{width:54mm;height:54mm}.kd{font-family:Consolas,monospace;font-size:26pt;font-weight:700;letter-spacing:3px;line-height:1.1}.cara{font-size:9pt}.al{overflow-wrap:anywhere}`)};
 $("btn-kode-xlsx").onclick=e=>jalankanUnduh(e.target,async()=>{
   const baris=[];sesiAktif().forEach(s=>s.ruang.forEach(x=>baris.push([s.hari,s.ke,jam(s.mulai)+"–"+jam(s.akhir),x.ruang,ruangNama(x.ruang).replace(/^[^·]*·\s*/,""),x.kode||""])));
   const nama=`Kode_Akses_PAS_${potongNama(A.asesmen.nama)}.xlsx`;
