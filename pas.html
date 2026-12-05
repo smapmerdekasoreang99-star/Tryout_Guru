@@ -1102,9 +1102,11 @@ const kodeHTML=x=>{const d=(x&&x.kode_daftar)||[];return d.length>1?d.map(e=>`<d
 const ruangNama=k=>{const r=A.ruang.find(x=>x.kode===k);return r&&r.nama?`${k} · ${r.nama}`:k};
 const sesiAktif=()=>A.sesi.filter(s=>!s.batal).sort((a,b)=>a.mulai.localeCompare(b.mulai));
 function jadwalSiswa(p){return sesiAktif().filter(s=>s.jadwal[p.kelompok]).map(s=>({s,mapel:NASKAH(s.jadwal[p.kelompok]).mapel}))}
-function bukaCetak(judul,isi,css){
-  const w=window.open("","_blank");if(!w)return toast("Jendela cetak diblokir peramban. Izinkan pop-up untuk halaman ini.",6000);
-  w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>${esc(judul)}</title><style>
+// w: jendela yang sudah dibuka saat klik (6 Des 2026) — bila isi lama disiapkan, window.open sesudahnya diblokir Chrome
+function bukaCetak(judul,isi,css,w){
+  if(w&&w.closed)return;
+  w=w||window.open("","_blank");if(!w)return toast("Jendela cetak diblokir peramban. Izinkan pop-up untuk halaman ini.",6000);
+  w.document.open();w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>${esc(judul)}</title><style>
     @page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:"Segoe UI",Arial,sans-serif;color:#221E17;margin:0;font-size:11pt}
     .alat{position:sticky;top:0;background:#1D2A3A;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center}.alat button{background:#C29433;color:#1D2A3A;border:0;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer}
     @media print{.alat{display:none}}h1{font-size:15pt;margin:0}h2{font-size:12pt;margin:0}table{border-collapse:collapse;width:100%}th,td{border:1px solid #8B8173;padding:4px 6px;text-align:left;font-size:10pt}th{background:#F6F2E8}
@@ -1141,20 +1143,24 @@ function daftarPotong(){
   const daftar=[];R.forEach(rk=>S.forEach(s=>{const x=s.ruang.find(y=>y.ruang===rk);if(!x)return;const d=x.kode_daftar||[];
     if(d.length>1)d.forEach(e=>{if(e.kode)daftar.push({rk,s,kode:e.kode,label:e.label})});else if(x.kode)daftar.push({rk,s,kode:x.kode,label:""})}));
   return daftar}
-$("btn-kode").onclick=()=>{
+$("btn-kode").onclick=async()=>{
   if(draf())return toast("Kode ada setelah asesmen diterbitkan.");
   const daftar=daftarPotong();
   if(!daftar.length)return toast("Tidak ada data untuk ruang/hari itu.");
+  // jendela dibuka sekarang (masih dalam klik); membuat puluhan QR bisa lebih dari 5 detik
+  const w=window.open("","_blank");if(!w)return toast("Jendela cetak diblokir peramban. Izinkan pop-up untuk halaman ini.",6000);
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Menyiapkan…</title><p style="font-family:Segoe UI,Arial,sans-serif;padding:24px">Menyiapkan potongan kode akses + QR (${daftar.length} potongan)…</p>`);
   const dasar=alamatUjian(),tampil=dasar.replace(/^https?:\/\//,"").replace(/index\.html$/,""),gbr=new Map();
-  try{daftar.forEach(d=>{if(!gbr.has(d.kode))gbr.set(d.kode,qrGambar(dasar+"#kode="+d.kode))})}
-  catch(e){return toast("QR belum bisa dibuat. Periksa internet, muat ulang halaman, lalu coba lagi.",6000)}
+  try{for(let i=0;i<daftar.length;i++){const d=daftar[i];if(!gbr.has(d.kode))gbr.set(d.kode,qrGambar(dasar+"#kode="+d.kode));if(i%10===9)await new Promise(r=>setTimeout(r,0))}}
+  catch(e){w.close();return toast("QR belum bisa dibuat. Periksa internet, muat ulang halaman, lalu coba lagi.",6000)}
+  if(w.closed)return;
   const potong=daftar.map(d=>`<div class="potong"><div class="kecil">${esc(A.asesmen.nama)}</div><div class="rg">Ruang ${esc(ruangNama(d.rk))}</div>
     <div class="ss">${tglPanjang(d.s.hari)}<br><b>Sesi ${d.s.ke}</b> · ${jam(d.s.mulai)}–${jam(d.s.akhir)} WIB</div>${d.label?`<div class="lb">${esc(d.label)}</div>`:""}
     <img class="qr" src="${gbr.get(d.kode)}" alt="QR kode akses"><div><div class="kecil">Kode akses</div><div class="kd">${kodeFmt(d.kode)}</div></div>
     <div class="cara">Pindai QR, lalu ketik <b>nomor peserta</b>.<br>QR gagal? Buka <span class="al">${esc(tampil)}</span><br>lalu ketik nomor peserta dan kode akses.</div></div>`);
   let isi="";for(let i=0;i<potong.length;i+=4)isi+=`<div class="halaman grid">${potong.slice(i,i+4).join("")}</div>`;
   bukaCetak("RAHASIA · Potongan kode akses + QR",isi,`.halaman.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4mm;padding:0;align-content:start}.potong{border:1.5px dashed #8B8173;border-radius:4px;padding:4mm;height:130mm;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;break-inside:avoid}
-    .rg{font-size:15pt;font-weight:700}.ss{font-size:11pt}.lb{font-size:11pt;font-weight:700;border:1px solid #8B8173;border-radius:4px;padding:1px 8px}.qr{width:54mm;height:54mm}.kd{font-family:Consolas,monospace;font-size:26pt;font-weight:700;letter-spacing:3px;line-height:1.1}.cara{font-size:9pt}.al{overflow-wrap:anywhere}`)};
+    .rg{font-size:15pt;font-weight:700}.ss{font-size:11pt}.lb{font-size:11pt;font-weight:700;border:1px solid #8B8173;border-radius:4px;padding:1px 8px}.qr{width:54mm;height:54mm}.kd{font-family:Consolas,monospace;font-size:26pt;font-weight:700;letter-spacing:3px;line-height:1.1}.cara{font-size:9pt}.al{overflow-wrap:anywhere}`,w)};
 // Kirim ke HP pengawas (4 Des 2026): satu gambar PNG per potongan. HP: menu berbagi (WhatsApp); laptop: gambar diunduh.
 // Hari dan sesi wajib dipilih supaya kode sesi lain tidak ikut terkirim.
 let KIRIM_BUKA=false;
