@@ -1,4 +1,4 @@
-/* Isi Panduan Asesmen Bersama (operator & pengawas), 21 Okt 2026; diperbarui 26 Nov 2026 (nomor peserta, cakupan kode akses).
+/* Isi Panduan Asesmen Bersama (operator & pengawas), 21 Okt 2026; diperbarui 26 Nov 2026 (nomor peserta, cakupan kode akses); 5 Des 2026 (susulan hari yang sama / minggu berikutnya, langkah siswa).
    Dipakai oleh buat-panduan.js dengan pilihan --pas:  node alat/buat-panduan.js --pas
    Blok sama dengan panduan guru: H1/H2/H3, P, UL/OL, TB, KOTAK, STAT. */
 "use strict";
@@ -163,12 +163,33 @@ module.exports = ({ H1, H2, H3, P, UL, OL, TB, KOTAK }) => [
 
   /* ============================ 5 ============================ */
   H1("Susulan dan Hasil"),
+  H2("Aturan susulan"),
+  UL("Siswa baru muncul di daftar susulan **sesudah sesinya berakhir** (jam mulai + durasi sudah lewat). Daftar tetap tersedia berhari-hari, jadi susulan boleh dibuat hari itu juga atau minggu berikutnya.",
+    "Siswa yang sudah dibuatkan sesi susulan tidak muncul lagi di daftar. Bila ia tidak datang juga di sesi susulan, ia **muncul kembali** sesudah sesi susulan itu berakhir.",
+    "**Satu siswa hanya satu mapel per sesi susulan.** Siswa yang tertinggal tiga mapel memerlukan tiga sesi susulan (boleh berurutan pada hari yang sama).",
+    "**Satu sesi susulan = satu ruang dan satu durasi.** Mapel boleh berbeda; setiap siswa otomatis mendapat naskah jadwal aslinya. Bila durasi mapel berbeda, buat sesi terpisah.",
+    "Sesi susulan mendapat **kode akses baru**; kode hari ujian tidak berlaku. Pintu dibuka dan ditutup seperti sesi biasa (bawaan 10 menit sebelum dan 30 menit sesudah jam mulai)."),
   H2("Membuat sesi susulan"),
-  OL("Di tab **Pantau**, bagian **Susulan**, tekan **Muat daftar belum mengerjakan**. Daftar berisi siswa dari sesi yang sudah lewat dan belum punya hasil (tidak hadir, HP rusak, ditandai tidak hadir oleh pengawas).",
-    "Centang siswa yang akan menyusul.",
-    "Isi tanggal, jam mulai, durasi, dan ruang susulan, lalu **Buat sesi susulan**.",
-    "Kode baru dibuat untuk sesi susulan (sesuai cakupan kode); naskahnya sama dengan jadwal asli tiap siswa. Bagikan kodenya lewat pengawas ruang susulan."),
-  P("Siswa yang sudah mengumpulkan hilang sendiri dari daftar belum mengerjakan. Siswa tidak bisa mengerjakan paket yang sama dua kali."),
+  OL("Pastikan setiap sesi yang sudah selesai sudah ditekan **Kumpulkan simpanan HP** (tab **Pantau**). Tanpa ini, siswa yang sudah mengerjakan tetapi HP-nya tidak mengirim akan terbaca *tidak ada hasil* dan ikut masuk daftar susulan.",
+    "Di tab **Pantau**, bagian **Susulan**, tekan **Muat daftar belum mengerjakan**. Keterangan tiap siswa: *tidak hadir*, *ditahan (tugas menunggak)*, atau *tidak ada hasil*.",
+    "Centang siswa yang akan menyusul. Siswa **Ditahan** dicentang hanya bila guru mapel sudah mengizinkan.",
+    "Isi **Tanggal** (bawaannya **besok**; untuk susulan hari ini ubah ke tanggal hari ini, format *2026-12-07*), **Jam mulai** (mis. *13:00*), **Durasi** (bawaannya 90 menit — samakan dengan durasi mapel aslinya), dan **Ruang** (pilih salah satu kode ruang asesmen; pengawas susulan memilih ruang yang sama).",
+    "Tekan **Buat sesi susulan**. Muncul pesan *Sesi susulan dibuat: N siswa, kode …* dan sesinya tampil di Pantau sebagai **Sesi N (susulan)**.",
+    "Untuk mapel kedua dan seterusnya, ulangi langkah 2–5 dengan jam mulai sesudah sesi susulan sebelumnya berakhir (beri jeda beberapa menit).",
+    "Bagikan kodenya lewat pengawas ruang susulan: potongan kode dari tab **Cetak** (pilih hari dan sesi susulannya) atau **Kirim ke HP pengawas**."),
+  TB(["Waktu susulan", "Yang perlu diperhatikan"], [
+    ["**Hari itu juga**, sesudah sesi terakhir", "Daftar baru lengkap sesudah sesi terakhir berakhir. Ubah tanggal dari *besok* ke hari ini; pilih jam mulai yang memberi waktu siswa datang ke ruang susulan."],
+    ["**Hari lain / minggu berikutnya**", "Sesi boleh dibuat jauh hari; kodenya tetap **rahasia sampai pintu dibuka** — jangan dibagikan di grup WhatsApp. Umumkan ke siswa cukup hari, jam, dan ruangnya."],
+  ], [2.2, 4.6]),
+  H2("Langkah siswa susulan"),
+  OL("Datang ke ruang susulan sesuai jam yang diumumkan (pintu dibuka 10 menit sebelum jam mulai).",
+    "Buka **halaman siswa Asesmen Merdeka yang sama** seperti hari ujian.",
+    "Ketik **nomor peserta yang sama** (di kartu peserta) dan **kode akses baru** dari pengawas susulan, atau pindai QR-nya.",
+    "Periksa nama dan **mapel** di layar *Apakah ini kamu?*, lalu tekan **Ya**.",
+    "Tunggu di layar hitung mundur; soal terbuka sendiri pada jam mulai. Kerjakan dan kumpulkan seperti biasa.",
+    "Bila menyusul lebih dari satu mapel, masuk lagi pada sesi berikutnya dengan **kode baru sesi itu**."),
+  P("Pengawas susulan membuka **Kontrol Pelaksanaan** dan memilih ruang yang dipakai susulan; layar pindah sendiri ke sesi susulan (atau ketuk tombol **Sesi N (susulan)**). Siswa yang tidak datang ditandai **Tidak hadir** agar masuk daftar susulan berikutnya. Hasil susulan otomatis masuk **Rekap Nilai** dengan tanda **s** kecil. Siswa yang sudah mengumpulkan tidak muncul di daftar dan tidak bisa mengerjakan paket yang sama dua kali."),
+  KOTAK("awas", "Ringkas & bersihkan menunggu susulan", "Jangan meringkas atau membersihkan asesmen sebelum semua susulan (termasuk susulan minggu berikutnya) selesai."),
   H2("Rekap Nilai"),
   P("Tab **Rekap Nilai** mengumpulkan nilai **semua mapel** dalam satu tabel: satu baris per siswa, satu kolom per mapel. Hanya hasil dari sesi asesmen ini (termasuk susulan) yang dihitung; nilai latihan atau tryout lain yang kebetulan memakai paket sama tidak ikut."),
   TB(["Bagian", "Isi"], [

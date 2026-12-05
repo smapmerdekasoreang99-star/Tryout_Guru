@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- Lembar ringkas Susulan Asesmen Bersama (5 Des 2026), satu halaman A4 untuk operator, pengawas, dan siswa.
+     Buat PDF dari akar Tryout_Guru:
+     "C:/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf=Lembar_Susulan_Asesmen_Bersama.pdf alat/lembar-susulan.html
+     Rincian lengkap ada di Panduan Asesmen Bersama bagian "Susulan dan Hasil" (alat/isi-panduan-pas.js). -->
+<html lang="id"><head><meta charset="utf-8"><title>Lembar Susulan Asesmen Bersama</title>
+<style>
+@page{size:A4;margin:11mm 12mm}
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",Arial,sans-serif;font-size:9.6pt;line-height:1.36;color:#1d2433;margin:0}
+h1{font-size:15pt;margin:0;color:#5b2a86}
+.sub{color:#555;margin:2px 0 8px;font-size:9pt}
+h2{font-size:10.6pt;margin:0 0 4px;padding:3px 8px;border-radius:4px;color:#fff;background:#5b2a86}
+h2.p{background:#2f6f4f}h2.s{background:#1f5f99}
+.kotak{border:1px solid #d6cce3;border-radius:6px;padding:6px 9px;margin-bottom:7px;background:#faf7fd}
+.atur{background:#fff8e6;border-color:#ecd38c}
+ol,ul{margin:2px 0;padding-left:17px}li{margin:1.5px 0}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+table{border-collapse:collapse;width:100%;font-size:9pt}td{border:1px solid #ddd;padding:3px 6px;vertical-align:top}td:first-child{width:30%;font-weight:600}
+.bahaya{color:#a01818;font-weight:600}
+.kaki{font-size:8pt;color:#666;margin-top:4px;border-top:1px solid #ddd;padding-top:3px}
+</style></head><body>
+<h1>Susulan Asesmen Bersama — Lembar Ringkas</h1>
+<p class="sub">Untuk operator, pengawas ruang susulan, dan siswa susulan. Rincian lengkap: <i>Panduan Asesmen Bersama</i>, bagian Susulan dan Hasil.</p>
+
+<div class="kotak atur"><b>Aturan yang perlu diingat</b>
+<ul>
+<li>Siswa baru muncul di daftar susulan <b>sesudah sesinya berakhir</b>. Susulan boleh hari itu juga (sesudah sesi terakhir) atau hari/minggu berikutnya.</li>
+<li><b>Satu siswa = satu mapel per sesi susulan.</b> Tertinggal 3 mapel → 3 sesi susulan (boleh berurutan di hari yang sama).</li>
+<li><b>Satu sesi susulan = satu ruang + satu durasi.</b> Mapel boleh campur; naskah otomatis ikut jadwal asli tiap siswa.</li>
+<li>Setiap sesi susulan punya <b>kode akses baru</b>. Pintu dibuka 10 menit sebelum dan ditutup 30 menit sesudah jam mulai.</li>
+<li>Siswa yang tidak datang di sesi susulan akan <b>muncul lagi</b> di daftar sesudah sesi itu berakhir.</li>
+</ul></div>
+
+<div class="kotak"><h2>A. Operator — Asesmen Bersama → tab Pantau</h2>
+<ol>
+<li>Untuk setiap sesi yang sudah selesai, tekan <b>Kumpulkan simpanan HP</b> lebih dulu. Kalau dilewati, siswa yang sebenarnya sudah mengerjakan ikut masuk daftar susulan.</li>
+<li>Bagian <b>Susulan</b> → <b>Muat daftar belum mengerjakan</b>. Keterangan: <i>tidak hadir</i> · <i>ditahan</i> · <i>tidak ada hasil</i>.</li>
+<li>Centang siswanya. Siswa <b>Ditahan</b> hanya bila guru mapel sudah mengizinkan.</li>
+<li>Isi formulir:
+<table>
+<tr><td>Tanggal</td><td>Bawaannya <b>besok</b>. Susulan hari ini → ubah ke tanggal hari ini (format <b>2026-12-07</b>).</td></tr>
+<tr><td>Jam mulai</td><td>Mis. <b>13:00</b>. Beri waktu siswa datang ke ruang.</td></tr>
+<tr><td>Durasi</td><td>Bawaannya <b>90</b> menit. <b>Samakan dengan durasi mapel aslinya.</b></td></tr>
+<tr><td>Ruang</td><td>Pilih satu kode ruang. Pengawas susulan membuka ruang yang sama.</td></tr>
+</table></li>
+<li><b>Buat sesi susulan</b> → muncul pesan “Sesi susulan dibuat: N siswa, kode …”, dan sesi tampil sebagai <b>Sesi N (susulan)</b>.</li>
+<li>Mapel kedua dan seterusnya: ulangi langkah 2–5, dengan jam mulai sesudah sesi susulan sebelumnya berakhir.</li>
+<li>Kode untuk pengawas: tab <b>Cetak</b> → pilih hari dan sesi susulan → potongan kode, atau <b>Kirim ke HP pengawas</b>.</li>
+</ol>
+<p class="bahaya" style="margin:3px 0 0">Kode tetap rahasia sampai pintu dibuka. Jangan dibagikan di grup WA. Ke siswa cukup umumkan hari, jam, dan ruangnya.</p>
+</div>
+
+<div class="dua">
+<div class="kotak"><h2 class="p">B. Pengawas ruang susulan</h2>
+<ol>
+<li>Masuk guru/pengawas → PIN pengawas → <b>Kontrol Pelaksanaan</b> → pilih <b>ruang susulan</b>.</li>
+<li>Layar pindah sendiri ke sesi berikutnya. Bila belum, ketuk tombol <b>Sesi N (susulan)</b>.</li>
+<li>Saat pintu dibuka, tampilkan kode/QR (layar penuh) atau tulis di papan.</li>
+<li>Pantau seperti sesi biasa: <b>Buka kunci</b>, <b>Lepas</b> (ganti HP), <b>Izinkan masuk</b> (terlambat).</li>
+<li>Siswa yang tidak datang ditandai <b>Tidak hadir</b>, supaya masuk daftar susulan berikutnya.</li>
+</ol></div>
+<div class="kotak"><h2 class="s">C. Siswa susulan</h2>
+<ol>
+<li>Datang ke ruang susulan sesuai jam yang diumumkan.</li>
+<li>Buka <b>halaman siswa Asesmen Merdeka yang sama</b> seperti hari ujian.</li>
+<li>Ketik <b>nomor peserta yang sama</b> (kartu peserta) dan <b>kode akses BARU</b> dari pengawas, atau pindai QR. Kode hari ujian tidak berlaku.</li>
+<li>Periksa <b>nama dan mapel</b> di layar “Apakah ini kamu?”, lalu tekan <b>Ya</b>.</li>
+<li>Tunggu hitung mundur. Soal terbuka sendiri, kerjakan, lalu kumpulkan.</li>
+<li>Menyusul lebih dari satu mapel? Masuk lagi di sesi berikutnya dengan <b>kode baru sesi itu</b>.</li>
+</ol></div>
+</div>
+
+<div class="kotak"><b>Sesudahnya:</b> hasil susulan otomatis masuk <b>Rekap Nilai</b> dengan tanda <b>s</b> kecil. Jangan menekan <b>Ringkas &amp; bersihkan</b> sebelum semua susulan selesai, termasuk susulan minggu berikutnya.</div>
+<p class="kaki">Asesmen Bersama · Lembar ringkas susulan · diperbarui 5 Desember 2026</p>
+</body>
