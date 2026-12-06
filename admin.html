@@ -528,22 +528,47 @@ table[data-beku] .fz-akhir { box-shadow: 4px 0 6px -4px rgba(29, 42, 58, .25); }
     const biasa = /^image\/(png|jpeg|gif)$/.test(mime);
     try {
       const lebarAsli = (await muatGambar(dataUrl)).naturalWidth || 0;
-      // PNG/JPG/GIF yang tidak terlalu besar dan tidak terlalu lebar dipakai apa adanya
-      if (biasa && ukuranData(dataUrl) <= GAMBAR_BYTE_MAKS && lebarAsli <= GAMBAR_LEBAR_MAKS) return { src: dataUrl };
+      // PNG/JPG/GIF yang tidak terlalu besar dan tidak terlalu lebar tetap ukurannya, tetapi formatnya dihemat (Cara A)
+      if (biasa && ukuranData(dataUrl) <= GAMBAR_BYTE_MAKS && lebarAsli <= GAMBAR_LEBAR_MAKS) {
+        const src = await hematGambar(dataUrl); return { src, ubah: src !== dataUrl };
+      }
       const calon = biasa && lebarAsli <= GAMBAR_LEBAR_MAKS ? [dataUrl] : [];
       const png = (await gambarKeKanvas(dataUrl, GAMBAR_LEBAR_MAKS, 1, false)).c.toDataURL('image/png'); calon.push(png);
       if (ukuranData(png) > GAMBAR_BYTE_MAKS) {
         const jpg = (await gambarKeKanvas(dataUrl, GAMBAR_LEBAR_MAKS, 1, true)).c.toDataURL('image/jpeg', 0.82); calon.push(jpg);
         if (ukuranData(jpg) > GAMBAR_BYTE_MAKS) calon.push((await gambarKeKanvas(dataUrl, 900, 1, true)).c.toDataURL('image/jpeg', 0.8));
       }
-      const pilih = calon.sort((a, b) => ukuranData(a) - ukuranData(b))[0];
+      const pilih = await hematGambar(calon.sort((a, b) => ukuranData(a) - ukuranData(b))[0]);
       return { src: pilih, ubah: pilih !== dataUrl };
     } catch (e) { return { src: dataUrl, gagal: true }; }
+  }
+  /* ---- Cara A (6 Des 2026, keputusan user sesudah uji beban ASAS) ----
+     Gambar di bawah 120 KB pun dihemat: PNG tanpa bagian tembus pandang → JPEG mutu 0,92 bila lebih kecil
+     (banyak PNG ternyata berisi foto/peta, 95–120 KB padahal JPEG-nya 20–40 KB); JPEG → mutu 0,85 hanya bila
+     hemat ≥ 15%. Ukuran piksel tidak berubah, jadi tulisan tetap tajam. GIF dan PNG transparan dibiarkan.
+     Aturan yang sama dipakai untuk 56 paket ASAS 2026 di server (6 Des 2026: total 82%, Geografi X 4,4 → 2,0 MB). */
+  async function hematGambar(src) {
+    if (!bisaKanvas()) return src;
+    const png = src.startsWith('data:image/png'), jpg = src.startsWith('data:image/jpeg');
+    if (!png && !jpg) return src;
+    try {
+      const im = await muatGambar(src), w = im.naturalWidth, h = im.naturalHeight;
+      if (!w || !h) return src;
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+      if (png) {
+        g.drawImage(im, 0, 0); const px = g.getImageData(0, 0, w, h).data;
+        for (let i = 3; i < px.length; i += 4) if (px[i] < 255) return src;   // ada bagian tembus pandang
+        g.clearRect(0, 0, w, h);
+      }
+      g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0);
+      const baru = c.toDataURL('image/jpeg', png ? 0.92 : 0.85), a = ukuranData(src), b = ukuranData(baru);
+      return (png ? b < a : b <= a * 0.85) ? baru : src;
+    } catch (e) { return src; }
   }
   async function svgKeGambar(svg) {
     const asli = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
     if (!bisaKanvas()) return asli;
-    try { return (await gambarKeKanvas(asli, 1440, 2, true)).c.toDataURL('image/png'); } catch (e) { return asli; }
+    try { return await hematGambar((await gambarKeKanvas(asli, 1440, 2, true)).c.toDataURL('image/png')); } catch (e) { return asli; }
   }
 
   /* ---- Rumus kimia yang ditulis dengan Equation Word ditampilkan tegak (20 Okt 2026) ----
