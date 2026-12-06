@@ -622,6 +622,7 @@ button.ns-salin.ok{background:var(--good-soft);color:var(--good);border-color:va
   <h2 id="tg-nama"></h2><div class="small muted" id="tg-info"></div>
   <div class="tg-hitung" id="tg-hitung">--:--</div>
   <div class="small" id="tg-jam"></div>
+  <div class="small muted" id="tg-siap"></div>
   <p class="small muted">Jangan tutup halaman ini. Soal muncul sendiri saat waktunya tiba. Waktu mengerjakan berakhir bersamaan untuk semua peserta.</p>
   <div id="tg-pesan" class="notice hidden"></div>
 </div></section>
@@ -904,15 +905,43 @@ const KUNCI_TUNGGU=CFG.lsKey+"_tunggu";let TUNGGU_T=null;
 const fmtJ=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),d=s%60;return(h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(d).padStart(2,"0")};
 function berhentiTunggu(){clearInterval(TUNGGU_T);TUNGGU_T=null;try{localStorage.removeItem(KUNCI_TUNGGU)}catch(e){}}
 // Masuk sebelum jam soal: hitung mundur (jam server); soal diambil sendiri, disebar ±6 dtk agar tidak serentak
+// 6 Des 2026: selama menunggu soal diunduh TERKUNCI (asm_soal_terkunci, AES-256-CBC) dan hanya disimpan di memori halaman;
+// pada jam mulai cukup minta kunci kecil (asm_kunci_soal). Gagal apa pun → jalur lama tka_lanjut_siswa (unduh soal utuh).
+// Penyebaran otomatis: jam unduh diundi acak dalam sisa waktu tunggu (paling lambat 75 dtk sebelum mulai), sehingga siswa yang
+// memindai QR serentak tetap tidak mengunduh bersamaan. Sesudah berhasil HP melapor asm_soal_siap (tanda di Pantau operator).
+const b64u8=s=>{const x=atob(s),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u};
+async function bukaSandi(sd,k){const kk=await crypto.subtle.importKey("raw",b64u8(k),{name:"AES-CBC"},false,["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-CBC",iv:b64u8(sd.iv)},kk,b64u8(sd.data))))}
 function tungguSoal(ident){aturJenis(ident.jenis||"pas");lsSet(KUNCI_TUNGGU,{token:ident.token});$("login-info").classList.add("hidden");PENDING=null;
   const p=ident.pas;let off=Date.parse(ident.sekarang)-Date.now(),mulai=Date.parse(p.mulai_soal),ambil=false,n=0;const sebar=Math.random()*6000;
+  // sd: null = belum ada, {versi,iv,data} = soal terkunci siap, false = tidak dipakai (jalur lama)
+  let sd=window.crypto&&crypto.subtle&&window.TextDecoder?null:false,unduh=false,unduhLagi=0,kunciLagi=0;
   $("tg-nama").textContent=ident.nama;$("tg-info").innerHTML=`Kelas ${esc(ident.kelas)} · Ruang <b>${esc(p.ruang)}</b> · Sesi ${esc(p.sesi)} · <b>${esc(p.mapel||(ident.paket&&ident.paket.mapel)||"")}</b>`;
-  show("v-tunggu");mintaLayarPenuh();clearInterval(TUNGGU_T);
+  unduhLagi=Date.now()+Math.random()*Math.max(0,mulai-(Date.now()+off)-75000);
+  $("tg-siap").textContent=sd===false?"":"Soal disiapkan sebelum jam mulai…";show("v-tunggu");mintaLayarPenuh();clearInterval(TUNGGU_T);
+  const unduhSandi=async()=>{unduh=true;$("tg-siap").textContent="Menyiapkan soal…";
+    try{const t=await rpc("asm_soal_terkunci",{p_token:ident.token});
+      if(typeof t!=="string"){sd=false;$("tg-siap").textContent="";return}
+      const a=t.indexOf("."),b=t.indexOf(".",a+1);if(a<1||b<0)throw new Error("format soal terkunci");
+      sd={versi:t.slice(0,a),iv:t.slice(a+1,b),data:t.slice(b+1)};$("tg-siap").textContent="✓ Soal siap (masih terkunci)";
+      rpc("asm_soal_siap",{p_token:ident.token}).catch(()=>{})}
+    catch(e){unduhLagi=Date.now()+10000+Math.random()*10000;$("tg-siap").textContent="Soal belum siap, mencoba lagi…"}
+    finally{unduh=false}};
   const f=async()=>{const sisa=(mulai-(Date.now()+off))/1000;$("tg-hitung").textContent=sisa>0?fmtJ(sisa):"Membuka soal…";$("tg-jam").textContent="Soal terbuka pukul "+jamWIB(mulai)+" WIB";
+    if(sd===null&&!unduh&&Date.now()>=unduhLagi&&sisa>0)unduhSandi();
     if(++n%15===0){try{const r=await rpc("tka_status",{p_token:ident.token});if(r&&r.ada){off=Date.parse(r.sekarang)-Date.now();if(r.mulai_soal)mulai=Date.parse(r.mulai_soal);
       if(r.pesan){$("tg-pesan").classList.remove("hidden");$("tg-pesan").textContent="Pesan pengawas: "+r.pesan}
       if(r.dilepas||r.buka===false){berhentiTunggu();show("v-start");galatMasuk(r.dilepas?"Kamu dilepas pengawas. Masuk lagi dengan NISN/nomor peserta dan kode akses.":"Sesi ini sudah ditutup.")}}}catch(e){}}
-    if(sisa<=0&&!ambil&&Date.now()+off>=mulai+sebar){ambil=true;try{const j=await rpc("tka_lanjut_siswa",{p_token:ident.token});if(j.paket&&j.paket.publik)mulaiUjian(j);else{ambil=false;if(j.pas&&j.pas.mulai_soal)mulai=Date.parse(j.pas.mulai_soal)}}catch(e){ambil=false}}};
+    // unduhan soal terkunci masih berjalan saat jam mulai: tunggu sampai 60 dtk, jangan mengunduh dua kali
+    if(sisa<=0&&!ambil&&unduh&&Date.now()+off<mulai+60000)return;
+    if(sisa<=0&&!ambil&&Date.now()+off>=mulai+sebar&&Date.now()>=kunciLagi){ambil=true;
+      if(sd){try{const j=await rpc("asm_kunci_soal",{p_token:ident.token});
+          if(j&&j.ok&&j.kunci&&j.kunci.versi===sd.versi&&j.paket){
+            try{j.paket.publik=await bukaSandi(sd,j.kunci.k)}catch(e){sd=false;catatKlien(ident.token,"soal_terkunci_gagal",e&&e.message);ambil=false;return}
+            delete j.kunci;sd=false;mulaiUjian(j);return}
+          if(j&&j.menunggu){if(j.sekarang)off=Date.parse(j.sekarang)-Date.now();if(j.mulai_soal)mulai=Date.parse(j.mulai_soal);ambil=false;return}
+          sd=false}catch(e){ambil=false;kunciLagi=Date.now()+2000+Math.random()*3000;return}}
+      try{const j=await rpc("tka_lanjut_siswa",{p_token:ident.token});if(j.paket&&j.paket.publik)mulaiUjian(j);else{ambil=false;if(j.pas&&j.pas.mulai_soal)mulai=Date.parse(j.pas.mulai_soal)}}catch(e){ambil=false}}};
   f();TUNGGU_T=setInterval(f,1000)}
 function tandaSimpan(){const el=$("simpan-st");if(!el||!S||!S.sesi||S.ujicoba)return;const t=S.disimpanServer,blm=(S.ubahKe||0)!==(S.tersimpanKe||0);
   el.textContent=t?`☁️ Jawaban tersimpan di server ${new Date(t).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}${blm?" · perubahan terbaru menyusul":""}`:(blm?"☁️ Jawaban akan tersimpan otomatis ke server":"")}

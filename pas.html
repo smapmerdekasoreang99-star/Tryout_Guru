@@ -974,16 +974,16 @@ function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;$("pt-segar")
   const L=P.siswa,h=hitung(L),masalah=(h.terkunci||0)+(h.diam||0);
   const pgw=P.ruang.filter(r=>r.pengawas_kabar&&kini-Date.parse(r.pengawas_kabar)<180000).length;
   $("pt-ubin").innerHTML=[[L.length,"terjadwal",""],[(h.kerja||0)+(h.keluar||0)+(h.terkunci||0)+(h.diam||0),"mengerjakan",""],[(h.selesai||0)+(h.ditutup||0)+(h.kirim||0),"selesai",""],
-    [(h.belum||0)+(h.tunggu||0),"belum mulai",""],[masalah,"terkunci / tidak aktif",masalah?"merah":""],[`${pgw}/${P.ruang.length}`,"pengawas terhubung",""]].map(([v,l,k])=>`<div class="${k}"><b>${v}</b><span>${l}</span></div>`).join("")+(h.tidak_hadir?"":"");
+    [(h.belum||0)+(h.tunggu||0),"belum mulai",""],[masalah,"terkunci / tidak aktif",masalah?"merah":""],kini<mulai?[`${L.filter(x=>x.status==="tunggu"&&x.siap).length}/${h.tunggu||0}`,"soal siap (terkunci)",""]:[`${pgw}/${P.ruang.length}`,"pengawas terhubung",""]].map(([v,l,k])=>`<div class="${k}"><b>${v}</b><span>${l}</span></div>`).join("")+(h.tidak_hadir?"":"");
   $("pt-batang").innerHTML=URUT_ST.filter(k=>h[k]).map(k=>`<i title="${STS[k]}: ${h[k]}" style="flex:${h[k]};background:${WARNA_ST[k]}"></i>`).join("");
   $("pt-legenda").innerHTML=URUT_ST.filter(k=>h[k]).map(k=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${WARNA_ST[k]}"></i> ${STS[k]} <b>${h[k]}</b></span>`).join("");
   const per={};L.forEach(x=>(per[x.ruang]=per[x.ruang]||[]).push(x));
-  $("pt-ruang").innerHTML=P.ruang.map(r=>{const LS=per[r.ruang]||[],hr=hitung(LS),mp={};LS.forEach(x=>mp[x.mapel]=(mp[x.mapel]||0)+1);
+  $("pt-ruang").innerHTML=P.ruang.map(r=>{const LS=per[r.ruang]||[],hr=hitung(LS),mp={},siapN=LS.filter(x=>x.status==="tunggu"&&x.siap).length;LS.forEach(x=>mp[x.mapel]=(mp[x.mapel]||0)+1);
     const pgOk=r.pengawas_kabar&&kini-Date.parse(r.pengawas_kabar)<180000;const kls=hr.terkunci?"merah":(hr.diam||hr.keluar)?"kuning":"";
     return`<button class="kr ${kls}" data-r="${esc(r.ruang)}"><span class="h"><b>${esc(r.ruang)}</b><span class="small muted">${r.nama?esc(r.nama)+" · ":""}${LS.length} siswa</span></span>
       <span class="mp">${Object.entries(mp).map(([m,n])=>`<span>${esc(m)} ${n}</span>`).join("")}</span>
       <span class="batang" style="height:7px;gap:1px">${URUT_ST.filter(k=>hr[k]).map(k=>`<i style="flex:${hr[k]};background:${WARNA_ST[k]}"></i>`).join("")}</span>
-      <span class="tanda">${hr.terkunci?`<span class="t-kunci">${hr.terkunci} terkunci</span>`:""}${hr.kirim?`<span class="t-kunci">${hr.kirim} waktu habis</span>`:""}${hr.diam?`<span class="t-diam">${hr.diam} tidak aktif</span>`:""}${hr.keluar?`<span class="t-keluar">${hr.keluar} keluar</span>`:""}${hr.belum?`<span class="t-belum">${hr.belum} belum</span>`:""}${r.jeda?'<span class="t-kunci">DIJEDA</span>':""}${r.tambah?`<span class="t-belum">+${r.tambah} mnt</span>`:""}${!hr.terkunci&&!hr.kirim&&!hr.diam&&!hr.keluar&&!hr.belum&&!r.jeda&&!r.tambah?'<span class="aman">aman</span>':""}</span>
+      <span class="tanda">${hr.terkunci?`<span class="t-kunci">${hr.terkunci} terkunci</span>`:""}${hr.kirim?`<span class="t-kunci">${hr.kirim} waktu habis</span>`:""}${hr.diam?`<span class="t-diam">${hr.diam} tidak aktif</span>`:""}${hr.keluar?`<span class="t-keluar">${hr.keluar} keluar</span>`:""}${hr.tunggu?`<span class="${siapN<hr.tunggu?"t-belum":"aman"}" title="Soal terkunci sudah diunduh HP siswa">soal siap ${siapN}/${hr.tunggu}</span>`:""}${hr.belum?`<span class="t-belum">${hr.belum} belum</span>`:""}${r.jeda?'<span class="t-kunci">DIJEDA</span>':""}${r.tambah?`<span class="t-belum">+${r.tambah} mnt</span>`:""}${!hr.terkunci&&!hr.kirim&&!hr.diam&&!hr.keluar&&!hr.belum&&!r.jeda&&!r.tambah?'<span class="aman">aman</span>':""}</span>
       <span class="kaki-kr"><b class="kode">${kodeFmt(esc(r.kode))}</b><span class="pgw${pgOk?" ya":""}">${pgOk?"Pengawas terhubung":r.pengawas_kabar?"Pengawas "+laluTeks(r.pengawas_kabar)+" lalu":"Pengawas belum masuk"}</span></span></button>`}).join("")||'<p class="muted">Tidak ada ruang di sesi ini.</p>';
   document.querySelectorAll("#pt-ruang .kr").forEach(b=>b.onclick=()=>{PT_RUANG=b.dataset.r;gambarLaci()});
   // umpan masalah
@@ -995,6 +995,9 @@ function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;$("pt-segar")
   if(PT_SISA)u.push([0.4,`<b>${esc(PT_SISA.nama)}: ${PT_SISA.n} siswa belum terkirim saat layar pindah</b><div class="row" style="margin-top:4px"><button class="mini" data-ks="${PT_SISA.id}">Lihat ${esc(PT_SISA.nama)}</button></div>`,null]);
   P.ruang.forEach(r=>{
     const blm=(per[r.ruang]||[]).filter(x=>x.status==="belum"&&!x.dilepas).length;if(blm&&kini>Date.parse(s.tutup_pintu)&&kini<akhir)u.push([2,`<b>${esc(r.ruang)}: ${blm} siswa belum masuk</b><br>Pintu sudah ditutup. Pengawas: tandai tidak hadir atau Izinkan masuk.`,null])});
+  // 6 Des 2026: menjelang soal terbuka, operator menghubungi pengawas ruang yang tertinggal (lewat grup)
+  if(kini<mulai&&mulai-kini<=300000)P.ruang.forEach(r=>{const LS=per[r.ruang]||[],b=LS.filter(x=>x.status==="belum").length,t=LS.filter(x=>x.status==="tunggu"&&!x.siap).length;
+    if(b||t)u.push([2,`<b>${esc(r.ruang)}: ${[b?b+" siswa belum masuk":"",t?t+" soal belum siap":""].filter(Boolean).join(", ")}</b><br>Soal terbuka ${jam(s.mulai)}. Hubungi pengawas ruang ini.`,null])});
   L.forEach(x=>{if(x.status==="belum"&&x.dilepas&&kini<akhir)u.push([0.7,`<b>${esc(x.nama)} dilepas ${jam(x.dilepas)}, belum masuk lagi</b><br>${esc(x.ruang)} · ${esc(x.mapel)} — minta masuk lagi dengan nomor peserta dan kode ruang; jawaban tersimpan dilanjutkan.`,x])});
   // waktu habis, belum terkirim (2 Des 2026): jeda 2 menit = sama dengan syarat tka_kumpulkan_simpanan
   const hb=L.filter(x=>x.status==="kirim"&&x.batas&&kini-Date.parse(x.batas)>125000);
