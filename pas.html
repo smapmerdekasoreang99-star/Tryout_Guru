@@ -1259,7 +1259,7 @@ $("btn-susulan-muat").onclick=async()=>{if(SL_AWAL===null)SL_AWAL=$("pt-susulan"
   const keMenit=t=>{const m=String(t).trim().replace(".",":").match(/^([0-9]{1,2}):([0-9]{2})$/);return m?+m[1]*60+ +m[2]:null},keJamT=m=>pad(Math.floor(m/60))+":"+pad(m%60);
   function susunPutaran(){const pilih=[...document.querySelectorAll("#pt-susulan [data-i]:checked")].map(c=>L[+c.dataset.i]);
     const sama=$("sl-dur-cara").value==="sama",dur=x=>sama?+$("sl-dur").value:durAsli(x),jeda=Math.max(0,+$("sl-jeda").value||0),awal=keMenit($("sl-jam").value);
-    const per=new Map();pilih.forEach(x=>{if(!per.has(x.nisn))per.set(x.nisn,[]);per.get(x.nisn).push(x)});
+    const per=new Map();pilih.forEach(x=>{if(!per.has(x.nisn))per.set(x.nisn,[]);const a=per.get(x.nisn);if(!a.some(y=>String(y.naskah)===String(x.naskah)))a.push(x)});   // 7 Des: naskah sama dari dua sesi asal = satu ujian
     per.forEach(a=>a.sort((p,q)=>p.hari.localeCompare(q.hari)||p.ke-q.ke||String(p.mapel).localeCompare(String(q.mapel))));
     const P=[];per.forEach(a=>a.forEach((x,k)=>{(P[k]=P[k]||[]).push({x,d:dur(x)})}));
     let t=awal;return {pilih,awal,P:P.map(isi=>{const mulai=t,d0=Math.min(...isi.map(y=>y.d)),d1=Math.max(...isi.map(y=>y.d));t=mulai+d1+jeda;return {mulai,d0,d1,isi}})}}
