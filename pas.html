@@ -1015,7 +1015,9 @@ async function muatPantau(){const no=++PT_NO,aid=A.asesmen.id;try{const r=await 
   PT=r;if(PT.sesi&&PT_SISA&&PT.sesi.id===PT_SISA.id)PT_SISA=null;PT_OFF=Date.parse(PT.sekarang)-Date.now();gambarPantau();if(PT_RUANG)gambarLaci();if(PT_ST)gambarLaciStatus();if(ptPindah())muatPantau()}
   catch(e){$("pt-segar").textContent="Gagal memuat: "+e.message}}
 function hitung(L){const h={};L.forEach(x=>h[x.status]=(h[x.status]||0)+1);return h}
-function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;$("pt-segar").textContent="diperbarui "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;
+  const urutSesi=(a,b)=>String(a.hari||"").localeCompare(String(b.hari||""))||Date.parse(a.mulai)-Date.parse(b.mulai)||a.ke-b.ke;   // 7 Des 2026: jam sama → urut nomor sesi
+  (P.semua_sesi||[]).sort(urutSesi);(P.hari_ini||[]).sort(urutSesi);$("pt-segar").textContent="diperbarui "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
   $("pt-sesi").innerHTML=P.semua_sesi.map(x=>`<option value="${x.id}" ${s&&x.id===s.id?"selected":""}>${tglPendek(x.hari)} · Sesi ${x.ke} · ${jam(x.mulai)}${x.jenis!=="jadwal"?" · "+x.jenis:""}${x.batal?" (batal)":""}</option>`).join("");
   $("pt-sesi").onchange=()=>ptPilih(+$("pt-sesi").value);ptKabarAman();
   if(!s){$("pt-judul").textContent="Belum ada sesi";return}
@@ -1025,7 +1027,7 @@ function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;$("pt-segar")
   $("pt-lini").innerHTML=P.hari_ini.map(x=>{const ak=Date.parse(x.akhir),mu=Date.parse(x.mulai);const st=x.batal?"batal":kini<mu?"terjadwal":kini<ak?"berjalan":"selesai";
     return`<button class="${x.id===s.id?"on":""}" data-s="${x.id}">Sesi ${x.ke}${x.jenis!=="jadwal"?" · "+x.jenis:""}<small>${jam(x.mulai)}–${jam(x.akhir)} · ${st}</small></button>`}).join("");
   document.querySelectorAll("#pt-lini button").forEach(b=>b.onclick=()=>ptPilih(+b.dataset.s));
-  $("pt-aksi-sesi").innerHTML=s.batal?'<button class="ghost mini" data-sa="aktifkan">Aktifkan lagi</button>':
+  $("pt-aksi-sesi").innerHTML=s.batal?'<button class="ghost mini" data-sa="aktifkan">Aktifkan lagi</button>'+(s.jenis!=="jadwal"?' <button class="bahaya mini" data-sa="hapus" title="Hapus sesi yang dibatalkan ini dari daftar">Hapus sesi</button>':""):
     `<div class="aksi-sesi"><div><small>Waktu</small><div class="row"><button class="ghost" data-sa="perpanjang">Perpanjang semua ruang…</button><button class="ghost" data-sa="geser">Geser jam…</button></div></div>
      <div><small>Siswa</small><div class="row"><button class="ghost" data-sa="pesan">Pesan ke semua layar…</button><button class="ghost" data-sa="kumpulkan">Kumpulkan simpanan HP</button></div></div>
      <div class="akhiri"><small>Akhiri</small><div class="row"><button class="bahaya" data-sa="tutup">Tutup sekarang</button><button class="bahaya" data-sa="batal">Batalkan sesi</button></div></div></div>`;
@@ -1088,6 +1090,8 @@ async function aksiSiswa(a,nisn,ruang,menit){const sid=PT.sesi.id,x=PT.siswa.fin
   try{await rpc("asm_aksi",{p_pin:PIN,p_sesi:sid,p_ruang:ruang,p_aksi:a,p_nisn:nisn,p_menit:menit||null,p_teks:null});toast(JUDUL_AKSI[a]+": "+(x?x.nama:nisn));muatPantau()}catch(e){toast(e.message,6000)}}
 async function aksiRuang(a,ruang,menit,teks){try{await rpc("asm_aksi",{p_pin:PIN,p_sesi:PT.sesi.id,p_ruang:ruang,p_aksi:a,p_nisn:null,p_menit:menit||null,p_teks:teks||null});toast("Tersimpan");muatPantau()}catch(e){toast(e.message,6000)}}
 async function aksiSesi(a){const s=PT.sesi;let menit=null;
+  if(a==="hapus"){if(!await tanya(`Hapus Sesi ${s.ke} (${s.jenis}, ${tglPendek(s.hari)} ${jam(s.mulai)})?`,"Sesi yang dibatalkan ini dihapus dari daftar beserta kode ruangnya. Siswanya tetap ada di daftar <b>Susulan</b>. Tidak bisa dikembalikan.","Hapus sesi"))return;
+    try{const r=await rpc("asm_sesi_hapus",{p_pin:PIN,p_sesi:s.id});toast(`Sesi ${s.ke} dihapus`);PT_SESI=null;PT_AUTO=null;PT_RUANG=null;await muatUlang();muatPantau()}catch(e){toast(e.message,7000)}return}
   if(a==="geser"||a==="perpanjang"){const v=prompt(a==="geser"?"Geser jam sesi berapa menit? (negatif = lebih awal)":"Tambah waktu semua ruang berapa menit?",a==="geser"?"15":"10");if(v===null)return;menit=parseInt(v,10);if(!menit)return toast("Isi angka menit")}
   if(a==="pesan"){const t=prompt("Pesan ke semua layar siswa di sesi ini:");if(!t)return;try{await rpc("asm_aksi",{p_pin:PIN,p_sesi:s.id,p_ruang:null,p_aksi:"pesan",p_nisn:null,p_menit:null,p_teks:t});toast("Pesan terkirim");muatPantau()}catch(e){toast(e.message)}return}
   const TJ={tutup:["Tutup sesi sekarang?","Waktu semua siswa di semua ruang berakhir sekarang; jawaban tersimpan dikirim otomatis."],batal:["Batalkan sesi?","Hanya bisa bila belum ada siswa yang masuk. Siswanya bisa dijadwalkan di sesi susulan."],kumpulkan:["Kumpulkan simpanan HP?","Berlaku untuk <b>semua ruang dan mapel</b> di sesi ini.<br>• Hanya siswa yang waktunya sudah habis lebih dari 2 menit dan belum mengirim.<br>• Jawaban yang <b>sudah tersimpan di server</b> langsung dinilai.<br>• Siswa ini <b>tidak bisa melanjutkan lagi</b>.<br>• Siswa tanpa jawaban tersimpan tidak ikut; perlu susulan.<br>Bila ada yang masih perlu waktu, tekan <b>Batal</b>."]};
