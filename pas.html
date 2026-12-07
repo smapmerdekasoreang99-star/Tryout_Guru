@@ -1063,7 +1063,9 @@ function gambarLaci(){let el=$("laci-ruang");if(!el){el=document.createElement("
   el.querySelectorAll("[data-la]").forEach(b=>b.onclick=()=>aksiSiswa(b.dataset.la,b.dataset.n,r.ruang,b.dataset.la==="tambah"?5:null));
   el.querySelectorAll("[data-pr]").forEach(sl=>sl.onchange=async()=>{if(!sl.value)return;try{const j=await rpc("asm_pindah_ruang",{p_pin:PIN,p_sesi:PT.sesi.id,p_nisn:sl.dataset.pr,p_ruang:sl.value});toast(`Dipindah ke ${sl.value} (kode ${j.kode})`);muatPantau()}catch(e){toast(e.message,6000);sl.value=""}});
 }
-$("btn-susulan-muat").onclick=async()=>{try{const L=await rpc("asm_belum",{p_pin:PIN,p_asesmen:A.asesmen.id});
+let SL_AWAL=null;
+$("btn-susulan-muat").onclick=async()=>{if(SL_AWAL===null)SL_AWAL=$("pt-susulan").innerHTML;   // teks petunjuk semula, dipakai lagi saat daftar ditutup
+  try{const L=await rpc("asm_belum",{p_pin:PIN,p_asesmen:A.asesmen.id});
   if(!L.length){$("pt-susulan").innerHTML='<p class="small muted">Tidak ada siswa yang perlu susulan.</p>';return}
   const besok=new Date(Date.now()+864e5).toLocaleDateString("sv-SE",{timeZone:"Asia/Jakarta"});
   // 7 Des 2026 (permintaan user): urut per kelas, lalu mapel, lalu nama; jumlah siswa di atas tabel
@@ -1072,12 +1074,13 @@ $("btn-susulan-muat").onclick=async()=>{try{const L=await rpc("asm_belum",{p_pin
   const ket=x=>x.hadir==="tidak"?"tidak hadir":x.hadir==="ditahan"?"ditahan (tugas menunggak)":"tidak ada hasil";
   const nKet=k=>L.filter(x=>ket(x)===k).length,nSiswa=new Set(L.map(x=>x.nisn||x.nama+"|"+x.kelas)).size;
   const ringkas=`<b>${nSiswa} siswa</b>${nSiswa!==L.length?` (${L.length} mapel)`:""} · tidak ada hasil ${nKet("tidak ada hasil")} · tidak hadir ${nKet("tidak hadir")} · ditahan ${nKet("ditahan (tugas menunggak)")} · <span id="sl-n-pilih">dipilih 0</span>`;
-  $("pt-susulan").innerHTML=`<p class="small" style="margin:0 0 6px">${ringkas}</p><div class="gulir" style="max-height:360px;overflow:auto"><table><thead><tr><th><input type="checkbox" id="sl-semua"></th><th>Siswa</th><th>Kelas</th><th>Mapel</th><th>Sesi asal</th><th>Keterangan</th></tr></thead><tbody>
+  $("pt-susulan").innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;margin:0 0 6px"><p class="small" style="margin:0">${ringkas}</p><button class="ghost mini" id="sl-tutup">Tutup daftar</button></div><div class="gulir" style="max-height:360px;overflow:auto"><table><thead><tr><th><input type="checkbox" id="sl-semua"></th><th>Siswa</th><th>Kelas</th><th>Mapel</th><th>Sesi asal</th><th>Keterangan</th></tr></thead><tbody>
     ${L.map((x,i)=>`<tr><td><input type="checkbox" data-i="${i}"></td><td>${esc(x.nama)}</td><td>${esc(x.kelas)}</td><td>${esc(x.mapel)} ${esc(x.tingkat)}</td><td>${tglPendek(x.hari)} S${x.ke} · ${esc(x.ruang)}</td><td>${ket(x)}</td></tr>`).join("")}</tbody></table></div>
     <div class="row" style="align-items:flex-end"><label class="f">Tanggal<input type="text" id="sl-hari" value="${besok}" style="width:120px"></label><label class="f">Jam mulai<input type="text" id="sl-jam" value="07:30" style="width:80px"></label>
       <label class="f">Durasi (menit)<input type="number" id="sl-dur" value="90" style="width:90px"></label><label class="f">Ruang<select id="sl-ruang">${A.ruang.map(r=>`<option>${esc(r.kode)}</option>`).join("")}</select></label>
       <button id="btn-sl-buat">Buat sesi susulan</button></div>
     <p class="small muted">Satu sesi susulan boleh berisi mapel berbeda (setiap siswa mengerjakan naskah jadwal aslinya). Bila durasi mapel berbeda, buat sesi terpisah.</p>`;
+  $("sl-tutup").onclick=()=>{$("pt-susulan").innerHTML=SL_AWAL};
   const nPilih=()=>{$("sl-n-pilih").textContent="dipilih "+document.querySelectorAll("#pt-susulan [data-i]:checked").length};
   $("sl-semua").onchange=e=>{document.querySelectorAll("#pt-susulan [data-i]").forEach(c=>c.checked=e.target.checked);nPilih()};
   document.querySelectorAll("#pt-susulan [data-i]").forEach(c=>c.onchange=nPilih);
