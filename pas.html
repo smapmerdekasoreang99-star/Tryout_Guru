@@ -506,7 +506,9 @@ $("btn-as-buat").onclick=async()=>{const n=$("as-nama").value.trim();if(n.length
 $("kembali").onclick=e=>{e.preventDefault();muatDaftar()};
 
 /* ---------------- ruang kerja ---------------- */
-async function buka(id){if(A&&A.asesmen.id!==id){PT_SESI=null;PT_AUTO=null;PT_SISA=null;PT_RUANG=null}
+async function buka(id){if(A&&A.asesmen.id!==id){PT_SESI=null;PT_AUTO=null;PT_SISA=null;PT_RUANG=null;
+    // 7 Des 2026 (laporan user): daftar Susulan & pratinjau Daftar ditahan dari asesmen lain jangan terbawa
+    if(SL_AWAL!==null&&$("pt-susulan"))$("pt-susulan").innerHTML=SL_AWAL;TH=null;if($("th-pratinjau"))$("th-pratinjau").innerHTML=""}
   try{A=await rpc("asm_ambil",{p_pin:PIN,p_id:id})}catch(e){toast(e.message);return muatDaftar()}
   $("v-daftar").classList.add("hidden");$("v-kerja").classList.remove("hidden");history.replaceState(null,"","pas.html?id="+id);
   gambar();}
@@ -1279,7 +1281,9 @@ $("btn-susulan-muat").onclick=async()=>{if(SL_AWAL===null)SL_AWAL=$("pt-susulan"
   ["sl-dur-cara","sl-dur","sl-jeda","sl-jam","sl-ruang"].forEach(id=>{$(id).oninput=$(id).onchange=gambarRencanaSl});
   $("sl-tujuan").onchange=()=>{const tj=tujuanSl();if(tj&&ruangTuj(tj).length)$("sl-ruang").value=ruangTuj(tj)[0];gambarRencanaSl()};
   {const lama=$("sl-semua").onchange,lamaS=$("sl-sesi").onchange;$("sl-semua").onchange=e=>{lama(e);gambarRencanaSl()};$("sl-sesi").onchange=()=>{lamaS();gambarRencanaSl()}}
-  $("btn-sl-buat").onclick=async()=>{const {pilih,awal,P}=susunPutaran();if(!pilih.length)return toast("Pilih siswa dulu");
+  const SL_AID=A.asesmen.id;
+  $("btn-sl-buat").onclick=async()=>{if(!A||A.asesmen.id!==SL_AID){$("pt-susulan").innerHTML=SL_AWAL;return toast("Daftar ini milik asesmen lain. Muat ulang daftar belum mengerjakan.",7000)}
+    const {pilih,awal,P}=susunPutaran();if(!pilih.length)return toast("Pilih siswa dulu");
     const tj=tujuanSl();
     if(tj){const g=gandaSl(pilih);if(g.length)return toast(g.join(", ")+" punya lebih dari satu mapel terpilih; pilih satu mapel saja.",7000);
       const ruang=$("sl-ruang").value,sama=$("sl-dur-cara").value==="sama";
@@ -1338,10 +1342,11 @@ async function unggahTahan(file){
       R.push({i:R.length+1,nama,kelas,mapelIsi:mapel,alasan:ambil(r,"alasan"),ket:ambil(r,"ket"),hari:c.tgl>=0&&r[c.tgl]!==""?keTanggal(r[c.tgl]):null,ke:c.sesi>=0&&/^\d+$/.test(ambil(r,"sesi"))?+ambil(r,"sesi"):null,
         kelasAda:PK.length>0,nisn:p?p.nisn:"",kand:p?[]:kand,mapel:cocokMapel(mapel,p)})});
     if(!R.length)return toast("Berkas tidak berisi baris siswa.");
-    TH={rows:R,hasil:{},berkas:file.name};await pratinjauTahan()}
+    TH={rows:R,hasil:{},berkas:file.name,aid:A.asesmen.id};await pratinjauTahan()}
   catch(e){toast("Gagal membaca berkas: "+e.message,6000)}}
 async function pratinjauTahan(terapkan){
   const kirim=TH.rows.filter(r=>r.nisn&&r.mapel).map(r=>({i:r.i,nisn:r.nisn,mapel:r.mapel,alasan:r.alasan,ket:r.ket,hari:r.hari,ke:r.ke}));
+  if(TH&&TH.aid&&TH.aid!==A.asesmen.id){TH=null;$("th-pratinjau").innerHTML="";return toast("Pratinjau ini dari asesmen lain. Unggah ulang berkasnya.",7000)}
   try{const j=kirim.length?await rpc("asm_tahan_daftar",{p_pin:PIN,p_asesmen:A.asesmen.id,p_rows:kirim,p_terapkan:!!terapkan}):{baris:[]};
     TH.hasil={};j.baris.forEach(b=>TH.hasil[b.i]=b);
     if(terapkan){toast(`Diterapkan: ${j.n_tahan} siswa-mapel ditahan${j.n_lepas?`, ${j.n_lepas} yang sedang mengerjakan dilepas`:""}.`,7000);muatPantau()}
