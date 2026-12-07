@@ -230,6 +230,7 @@ table.beku3 tr>:nth-child(3){left:calc(var(--bk1,44px) + var(--bk2,44px))}
 table.beku1 tr>:first-child,table.beku2 tr>:nth-child(2),table.beku3 tr>:nth-child(3){box-shadow:inset -1px 0 0 var(--line)}
 table.beku1 td[colspan],table.beku2 td[colspan],table.beku3 td[colspan]{position:static;box-shadow:none}
 td.kl{white-space:nowrap}
+.rk-segar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--kertas-3);border-radius:10px;padding:8px 12px;font-size:14px}.rk-segar.lama{background:var(--warn-soft);color:var(--warn)}.rk-segar.kecil{padding:3px 10px;font-size:12.5px}.rk-segar:empty{display:none}
 .rk-saring{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.rk-saring .f select{min-width:120px}
 tr.sorot td{background:var(--emas-muda)!important}
 .pt-legenda-btn{background:none;border:1px solid transparent;border-radius:8px;padding:2px 6px;color:inherit;font:inherit;font-weight:400;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
@@ -364,13 +365,14 @@ tr.sorot td{background:var(--emas-muda)!important}
         <label class="f">Batas tuntas<input type="number" id="rk-kkm" min="0" max="100" style="width:90px"></label>
         <label class="f grow">Cari siswa<input type="text" id="rk-cari" placeholder="Nama atau NISN"></label>
       </div>
+      <div class="rk-segar" id="rk-segar"></div>
       <div class="angka" id="rk-angka"></div>
       <p class="small muted" id="rk-ket"></p>
     </div>
     <div class="card kolom"><h3>Per mapel</h3><div class="gulir tinggi"><table id="rk-mapel" class="beku1"></table></div></div>
     <div class="card kolom"><div class="kepala"><h3>Rata-rata per kelas</h3><span class="small muted">semua kelas, tidak mengikuti pilihan Kelas di atas</span></div><div class="gulir tinggi"><table id="rk-perkelas" class="beku1"></table></div></div>
     <div class="card kolom">
-      <div class="kepala"><h3>Nilai per siswa <span class="small muted" id="rk-n"></span></h3>
+      <div class="kepala"><h3>Nilai per siswa <span class="small muted" id="rk-n"></span></h3><span class="rk-segar kecil" id="rk-segar2"></span>
         <div class="row small muted rk-legenda"><span><b class="rk-kurang">68</b> di bawah batas</span><span><i class="rk-st">S</i> sakit</span><span><i class="rk-st">I</i> izin</span><span><i class="rk-st">TH</i> tidak hadir</span><span><i class="rk-st">DT</i> ditahan (tugas menunggak)</span><span><i class="rk-st">BL</i> belum mengerjakan</span><span><i class="rk-st">JD</i> terjadwal</span><span>· tidak punya mapel ini</span><span><sup>s</sup> susulan</span></div></div>
       <div class="rk-saring small">
         <label class="f">Keterangan<select id="rk-st-saring"><option value="">Semua siswa</option><option value="kurang">Di bawah batas tuntas</option><option value="perlu">Perlu susulan (S, I, TH, DT, BL)</option><option value="tidak_hadir">Tidak hadir (S, I, TH)</option><option value="ditahan">Ditahan (DT)</option><option value="belum">Belum mengerjakan (BL)</option><option value="sus">Sudah ikut susulan</option></select></label>
@@ -550,7 +552,12 @@ function rkPerMapel(M,SK,kkm){return M.map(m=>{const c=SK.map(s=>s.nilai[m]).fil
 function rkPerKelas(M,semua){const K=[...new Set(semua.map(s=>s.kelas))].sort((a,b)=>a.localeCompare(b,"id",{numeric:true}));
   return K.map(k=>{const S=semua.filter(s=>s.kelas===k);return {k,n:S.length,
     mp:M.map(m=>rataRK(S.map(s=>s.nilai[m]).filter(c=>c&&c.st==="nilai").map(c=>c.n))),rata:rataRK(S.filter(s=>s.rata!=null).map(s=>s.rata))}})}
-function rkGambar(){
+// 7 Des 2026: "Data per pukul hh.mm · Muat ulang" — rekap tidak diperbarui sendiri; lebih dari 10 menit ditandai kuning
+function rkSegar(){if(!RK||!RK.dimuat)return;const m=Math.floor((Date.now()-RK.dimuat)/60000),lama=m>=10,j=RK.dimuat.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(":",".");
+  [["rk-segar",`<span>Data per pukul <b>${j}</b> · ${m<1?"baru saja":m+" menit lalu"}${lama?" — mungkin sudah berubah":""}</span>`],["rk-segar2",`Data per pukul <b>${j}</b>`]].forEach(([id,h])=>{const el=$(id);el.classList.toggle("lama",lama);el.innerHTML=h+`<button class="ghost mini" data-rk-muat>Muat ulang</button>`});
+  document.querySelectorAll("[data-rk-muat]").forEach(b=>b.onclick=()=>$("rk-muat").click())}
+setInterval(()=>{if(TAB==="rekap"&&!document.hidden)rkSegar()},30000);
+function rkGambar(){rkSegar();
   const ft=$("rk-tingkat").value,kel=[...new Set(RK.siswa.map(s=>s.kelas||"—"))].filter(k=>!ft||tingkatKelas(k)===ft).sort((a,b)=>a.localeCompare(b,"id",{numeric:true})),pil=$("rk-kelas"),lama=pil.value;
   pil.innerHTML='<option value="">Semua kelas</option>'+kel.map(k=>`<option${k===lama?" selected":""}>${esc(k)}</option>`).join("");
   {const pm=$("rk-mp"),lm=pm.value;pm.innerHTML='<option value="">Semua mapel</option>'+RK.mapel.map(m=>`<option${m.mapel===lm?" selected":""}>${esc(m.mapel)}</option>`).join("")}
@@ -560,7 +567,7 @@ function rkGambar(){
   $("rk-angka").innerHTML=[[SK.length,"peserta"],[`${nilai.length}/${sel.length}`,"nilai masuk"],[angkaID(rataRK(nilai)),"rata-rata semua nilai"],
     [nilai.filter(x=>x<kkm).length,"nilai di bawah "+kkm],[hit("belum"),"belum mengerjakan"],[hit("tidak_hadir"),"tidak hadir"],[hit("ditahan"),"ditahan"],[hit("terjadwal"),"masih terjadwal"]]
     .map(([v,l],i)=>`<div class="${i>=4&&i<=6&&v?"awas":""}"><b>${v}</b><span>${l}</span></div>`).join("");
-  $("rk-ket").textContent=`Dimuat pukul ${RK.dimuat.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(":",".")}. Siswa yang belum mengerjakan bisa dibuatkan susulan di tab Pantau → Susulan.`;
+  $("rk-ket").textContent=`Siswa yang belum mengerjakan bisa dibuatkan susulan di tab Pantau → Susulan.`;
   const PM=rkPerMapel(M,SK,kkm);
   $("rk-mapel").innerHTML=`<thead><tr><th>Mapel</th><th class="n">Peserta</th><th class="n">Sudah</th><th class="n">Belum</th><th class="n">Tidak hadir</th><th class="n">Ditahan</th><th class="n">Terjadwal</th><th class="n">Rata-rata</th><th class="n">Tertinggi</th><th class="n">Terendah</th><th class="n">Di bawah ${kkm}</th></tr></thead><tbody>`+
     PM.map(p=>`<tr><td><b>${esc(p.m)}</b>${p.sus?` <span class="small muted">· ${p.sus} susulan</span>`:""}</td><td class="n">${p.peserta}</td><td class="n">${p.sudah}</td><td class="n">${p.belum||"–"}</td><td class="n">${p.th||"–"}</td><td class="n">${p.dt||"–"}</td><td class="n">${p.jd||"–"}</td>
@@ -1197,9 +1204,13 @@ $("btn-susulan-muat").onclick=async()=>{if(SL_AWAL===null)SL_AWAL=$("pt-susulan"
     <div class="gulir" style="max-height:360px;overflow:auto"><table class="beku2"><thead><tr><th><input type="checkbox" id="sl-semua" title="Pilih semua yang tampil"></th><th>Siswa</th><th>Kelas</th><th>Mapel</th><th>Sesi asal</th><th>Keterangan</th></tr></thead><tbody>
     ${L.map((x,i)=>`<tr data-ss="${esc(kunciSesi(x))}"><td><input type="checkbox" data-i="${i}"></td><td>${esc(x.nama)}</td><td class="kl">${esc(x.kelas)}</td><td>${esc(x.mapel)} ${esc(x.tingkat)}</td><td>${tglPendek(x.hari)} S${x.ke} · ${esc(x.ruang)}</td><td>${esc(ket(x))}</td></tr>`).join("")}</tbody></table></div>
     <div class="row" style="align-items:flex-end"><label class="f">Tanggal<input type="text" id="sl-hari" value="${besok}" style="width:120px"></label><label class="f">Jam mulai<input type="text" id="sl-jam" value="07:30" style="width:80px"></label>
-      <label class="f">Durasi (menit)<input type="number" id="sl-dur" value="90" style="width:90px"></label><label class="f">Ruang<select id="sl-ruang">${A.ruang.map(r=>`<option>${esc(r.kode)}</option>`).join("")}</select></label>
+      <label class="f">Ruang<select id="sl-ruang">${A.ruang.map(r=>`<option>${esc(r.kode)}</option>`).join("")}</select></label>
+      <label class="f">Durasi<select id="sl-dur-cara"><option value="asli">Ikut jadwal asli tiap mapel</option><option value="sama">Sama untuk semua</option></select></label>
+      <label class="f hidden" id="sl-dur-w">Menit<input type="number" id="sl-dur" value="90" min="5" max="300" style="width:80px"></label>
+      <label class="f" title="Bila ada siswa dengan lebih dari satu mapel, sesi berikutnya dimulai sesudah sesi sebelumnya selesai ditambah jeda ini">Jeda antarsesi (menit)<input type="number" id="sl-jeda" value="10" min="0" max="120" style="width:80px"></label>
       <button id="btn-sl-buat">Buat sesi susulan</button></div>
-    <p class="small muted">Satu sesi susulan boleh berisi mapel berbeda (setiap siswa mengerjakan naskah jadwal aslinya). Bila durasi mapel berbeda, buat sesi terpisah.</p>`;
+    <div class="small" id="sl-rencana" style="margin-top:6px"></div>
+    <p class="small muted">Semua siswa terpilih mengerjakan di satu ruang; setiap siswa mengerjakan naskah jadwal aslinya. <b>Durasi ikut jadwal asli</b>: siswa yang mapelnya lebih lama otomatis mendapat tambahan waktu. Siswa dengan beberapa mapel dibuatkan <b>sesi berurutan</b> (mapel kedua di sesi berikutnya, dan seterusnya); tiap sesi punya kode ruang sendiri.</p>`;
   $("sl-tutup").onclick=()=>{$("pt-susulan").innerHTML=SL_AWAL};
   // ringkasan & Pilih semua mengikuti saringan Sesi asal; baris yang disembunyikan otomatis tidak dipilih
   const tampil=()=>{const v=$("sl-sesi").value;return L.filter(x=>!v||kunciSesi(x)===v)};
@@ -1207,11 +1218,32 @@ $("btn-susulan-muat").onclick=async()=>{if(SL_AWAL===null)SL_AWAL=$("pt-susulan"
     $("sl-ringkas").innerHTML=`<b>${nS} siswa</b>${nS!==T.length?` (${T.length} mapel)`:""} · tidak ada hasil ${nK("nh")} · tidak hadir ${nK("th")} · ditahan ${nK("dt")} · dipilih ${document.querySelectorAll("#pt-susulan [data-i]:checked").length}`};
   $("sl-sesi").onchange=()=>{const v=$("sl-sesi").value;document.querySelectorAll("#pt-susulan tr[data-ss]").forEach(tr=>{const ok=!v||tr.dataset.ss===v;tr.classList.toggle("hidden",!ok);if(!ok)tr.querySelector("[data-i]").checked=false});$("sl-semua").checked=false;nPilih()};
   $("sl-semua").onchange=e=>{document.querySelectorAll("#pt-susulan tr[data-ss]:not(.hidden) [data-i]").forEach(c=>c.checked=e.target.checked);nPilih()};
-  document.querySelectorAll("#pt-susulan [data-i]").forEach(c=>c.onchange=nPilih);nPilih();
-  $("btn-sl-buat").onclick=async()=>{const pilih=[...document.querySelectorAll("#pt-susulan [data-i]:checked")].map(c=>L[+c.dataset.i]);if(!pilih.length)return toast("Pilih siswa dulu");
-    const dobel=pilih.map(x=>x.nisn).filter((n,i,a)=>a.indexOf(n)!==i);if(dobel.length)return toast("Satu siswa hanya boleh satu mapel per sesi susulan; buat sesi terpisah untuk mapel lainnya.",6000);
-    try{const r=await rpc("asm_sesi_tambah",{p_pin:PIN,p_asesmen:A.asesmen.id,p_hari:$("sl-hari").value.trim(),p_mulai:$("sl-jam").value.trim().replace(".",":"),p_durasi:+$("sl-dur").value,p_ruang:$("sl-ruang").value,p_tugas:pilih.map(x=>({nisn:x.nisn,naskah:x.naskah})),p_jenis:"susulan"});
-      toast(`Sesi susulan dibuat: ${r.siswa} siswa, kode ${r.kode}`,6000);await muatUlang();TAB="pantau";PT_SESI=r.sesi;gambar()}catch(e){toast(e.message,6000)}}
+  /* 7 Des 2026 (keputusan user): susulan beragam dalam satu ruang.
+     (a) durasi ikut jadwal asli tiap mapel: sesi = durasi terpendek, siswa yang lebih lama mendapat tambahan (asm_sesi_tambah p_tugas[].durasi);
+     (b) siswa dengan beberapa mapel → sesi berurutan otomatis di ruang yang sama (putaran 1, 2, …). */
+  const durAsli=x=>+x.durasi||((A.sesi.find(z=>z.id===x.sesi)||{}).durasi)||90;
+  const keMenit=t=>{const m=String(t).trim().replace(".",":").match(/^([0-9]{1,2}):([0-9]{2})$/);return m?+m[1]*60+ +m[2]:null},keJamT=m=>pad(Math.floor(m/60))+":"+pad(m%60);
+  function susunPutaran(){const pilih=[...document.querySelectorAll("#pt-susulan [data-i]:checked")].map(c=>L[+c.dataset.i]);
+    const sama=$("sl-dur-cara").value==="sama",dur=x=>sama?+$("sl-dur").value:durAsli(x),jeda=Math.max(0,+$("sl-jeda").value||0),awal=keMenit($("sl-jam").value);
+    const per=new Map();pilih.forEach(x=>{if(!per.has(x.nisn))per.set(x.nisn,[]);per.get(x.nisn).push(x)});
+    per.forEach(a=>a.sort((p,q)=>p.hari.localeCompare(q.hari)||p.ke-q.ke||String(p.mapel).localeCompare(String(q.mapel))));
+    const P=[];per.forEach(a=>a.forEach((x,k)=>{(P[k]=P[k]||[]).push({x,d:dur(x)})}));
+    let t=awal;return {pilih,awal,P:P.map(isi=>{const mulai=t,d0=Math.min(...isi.map(y=>y.d)),d1=Math.max(...isi.map(y=>y.d));t=mulai+d1+jeda;return {mulai,d0,d1,isi}})}}
+  function gambarRencanaSl(){const {pilih,awal,P}=susunPutaran(),el=$("sl-rencana");$("sl-dur-w").classList.toggle("hidden",$("sl-dur-cara").value!=="sama");
+    if(!pilih.length){el.innerHTML="";return}if(awal==null){el.innerHTML='<span class="td-x">Jam mulai tidak terbaca (contoh 07:30)</span>';return}
+    el.innerHTML=`Akan dibuat <b>${P.length} sesi</b> di ruang <b>${esc($("sl-ruang").value)}</b>: `+P.map((p,i)=>`<b>${keJamT(p.mulai)}</b>–${keJamT(p.mulai+p.d1)} (${p.isi.length} siswa${p.d0===p.d1?", "+p.d0+" mnt":", "+p.d0+"–"+p.d1+" mnt"})`).join(" · ")+
+      (P.length>1?` <span class="muted">— sesi ke-2 dst. untuk siswa yang punya lebih dari satu mapel</span>`:"")}
+  document.querySelectorAll("#pt-susulan [data-i]").forEach(c=>c.onchange=()=>{nPilih();gambarRencanaSl()});nPilih();
+  ["sl-dur-cara","sl-dur","sl-jeda","sl-jam","sl-ruang"].forEach(id=>{$(id).oninput=$(id).onchange=gambarRencanaSl});
+  {const lama=$("sl-semua").onchange,lamaS=$("sl-sesi").onchange;$("sl-semua").onchange=e=>{lama(e);gambarRencanaSl()};$("sl-sesi").onchange=()=>{lamaS();gambarRencanaSl()}}
+  $("btn-sl-buat").onclick=async()=>{const {pilih,awal,P}=susunPutaran();if(!pilih.length)return toast("Pilih siswa dulu");
+    if(awal==null)return toast("Jam mulai tidak terbaca (contoh 07:30)");if(P[P.length-1].mulai+P[P.length-1].d1>=24*60)return toast("Sesi terakhir melewati tengah malam; mulai lebih pagi atau bagi siswanya.",6000);
+    const hari=$("sl-hari").value.trim(),ruang=$("sl-ruang").value;
+    if(P.length>1&&!await tanya(`Buat ${P.length} sesi susulan berurutan?`,`Di ruang <b>${esc(ruang)}</b>, ${esc(hari)}:<br>`+P.map((p,i)=>`Sesi ${i+1}: <b>${keJamT(p.mulai)}</b>–${keJamT(p.mulai+p.d1)} · ${p.isi.length} siswa`).join("<br>")+"<br>Tiap sesi punya kode ruang sendiri.","Buat "+P.length+" sesi"))return;
+    const dibuat=[];
+    try{for(const p of P){const r=await rpc("asm_sesi_tambah",{p_pin:PIN,p_asesmen:A.asesmen.id,p_hari:hari,p_mulai:keJamT(p.mulai),p_durasi:p.d0,p_ruang:ruang,p_tugas:p.isi.map(y=>({nisn:y.x.nisn,naskah:y.x.naskah,durasi:y.d})),p_jenis:"susulan"});dibuat.push(r)}
+      toast(`${dibuat.length} sesi susulan dibuat di ${ruang}: `+dibuat.map(r=>`${r.siswa} siswa (kode ${r.kode})`).join(", "),8000);await muatUlang();TAB="pantau";PT_SESI=dibuat[0].sesi;gambar()}
+    catch(e){toast((dibuat.length?`${dibuat.length} dari ${P.length} sesi sudah dibuat; sesi berikutnya gagal: `:"")+e.message,9000);if(dibuat.length){await muatUlang();TAB="pantau";PT_SESI=dibuat[0].sesi;gambar()}}}
 }catch(e){toast(e.message)}};
 
 /* ---------------- Daftar DITAHAN dari Excel (7 Des 2026) ----------------
