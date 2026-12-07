@@ -193,7 +193,7 @@ h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
 .naskah tbody tr:hover td{background:transparent}.naskah tbody tr.hari-kepala:hover td{background:var(--emas-kabut)}.naskah th{z-index:2}
 .s-maju{display:flex;flex-direction:column;gap:8px}.s-maju .jalur{height:10px;border-radius:6px}.s-maju .leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.s-maju .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 /* rekap */
-.rk-tabel td.nm{position:sticky;left:0;background:#fff;z-index:1}.rk-tabel th:nth-child(2){position:sticky;left:0;z-index:3}
+.rk-tabel td.nm{min-width:180px}
 /* pantau */
 .pt-hero{background:var(--gelap);color:var(--tinta-terang);border-color:var(--gelap)}.pt-hero .alis{color:var(--emas)}.pt-hero .small,.pt-hero .muted{color:var(--tinta-terang-2)}
 .pt-atas{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}.pt-atas h3{font-size:24px}
@@ -216,7 +216,27 @@ h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
 /* daftar asesmen & masuk */
 .as{padding:18px;gap:9px;box-shadow:var(--bayang-1)}.as:hover{box-shadow:var(--bayang-2);filter:none!important}.as b{font-size:19px}.as .isi{display:flex;gap:18px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.as .isi span{font-size:12.5px;color:var(--tinta-2)}.as .isi i{display:block;font-style:normal;font-family:"Fraunces",Georgia,serif;font-size:20px;color:var(--ink);font-weight:600;line-height:1.1}
 #kartu-pin{max-width:460px;margin:48px auto;padding:26px}#kartu-pin h2{margin-bottom:4px}#kartu-pin .row{margin-top:14px}
-.tabs button{transition:none}.laci>div{width:min(1180px,100%)}.laci td:nth-child(1),.laci td:nth-child(8),#rk-perkelas td:first-child{white-space:nowrap}.laci td:nth-child(9){min-width:265px}.laci td:nth-child(2){min-width:130px}
+.tabs button{transition:none}.laci>div{width:min(1180px,100%)}#laci-ruang td:nth-child(1),#laci-ruang td:nth-child(8),#rk-perkelas td:first-child{white-space:nowrap}#laci-ruang td:nth-child(9){min-width:265px}#laci-ruang td:nth-child(2){min-width:130px}
+/* 7 Des 2026: judul tabel bergulir dan kolom pengenal dibekukan. beku1/2/3 = jumlah kolom kiri yang tetap terlihat saat digulir ke samping;
+   lebar kolom beku sebelum kolom terakhir diatur --bk1 / --bk2 (bawaan 44px). Sudut kiri atas di atas semuanya. */
+.gulir th{z-index:2}
+table.beku1 tr>:first-child,table.beku2 tr>:nth-child(-n+2),table.beku3 tr>:nth-child(-n+3){position:sticky;background:#fff;z-index:1}
+table.beku1 thead tr>:first-child,table.beku2 thead tr>:nth-child(-n+2),table.beku3 thead tr>:nth-child(-n+3){background:var(--kertas-3);z-index:4}
+table.beku1 tr>:first-child,table.beku2 tr>:first-child,table.beku3 tr>:first-child{left:0}
+table.beku2 thead tr>:first-child,table.beku3 thead tr>:first-child{width:var(--bk1,44px);min-width:var(--bk1,44px)}
+table.beku2 tr>:nth-child(2),table.beku3 tr>:nth-child(2){left:var(--bk1,44px)}
+table.beku3 thead tr>:nth-child(2){width:var(--bk2,44px);min-width:var(--bk2,44px)}
+table.beku3 tr>:nth-child(3){left:calc(var(--bk1,44px) + var(--bk2,44px))}
+table.beku1 tr>:first-child,table.beku2 tr>:nth-child(2),table.beku3 tr>:nth-child(3){box-shadow:inset -1px 0 0 var(--line)}
+table.beku1 td[colspan],table.beku2 td[colspan],table.beku3 td[colspan]{position:static;box-shadow:none}
+td.kl{white-space:nowrap}
+.rk-saring{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.rk-saring .f select{min-width:120px}
+tr.sorot td{background:var(--emas-muda)!important}
+.pt-legenda-btn{background:none;border:1px solid transparent;border-radius:8px;padding:2px 6px;color:inherit;font:inherit;font-weight:400;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.pt-legenda-btn:hover{border-color:var(--emas-tua);background:#fff}
+.ubin div.klik{cursor:pointer}.ubin div.klik:hover{border-color:var(--emas-tua)}
+.pilih-al{display:flex;flex-direction:column;gap:6px;margin:8px 0}.pilih-al label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.th-st{font-size:12px}.th-st td{vertical-align:middle}.td-ok{color:var(--good);font-weight:700}.td-x{color:var(--bad);font-weight:700}.td-lewat{color:var(--tinta-2)}
 @media (max-width:1000px){.langkah{grid-template-columns:repeat(2,minmax(0,1fr))}.aturan{grid-template-columns:minmax(0,1fr)}.umpan-wadah{order:-1}}
 @media (max-width:640px){.wrap{padding:12px 12px 56px}.langkah .lk:last-child{grid-column:1/-1}.aksi-sesi>div{width:100%}.aksi-sesi .row button{flex:1 1 130px}.tabs button span{display:inline}.tabs{margin-left:-12px;margin-right:-12px;border-radius:0;border-left:0;border-right:0}.hal-t{flex-basis:200px}.hal-aksi{margin-left:0;width:100%}.hal-aksi button{flex:1}.pt-sisa{text-align:left}.aksi-sesi .akhiri{margin-left:0}header.top .kanan{margin-left:0}header.top .kanan a,header.top .kanan button{padding:6px 9px}.card{padding:15px}.umpan{max-height:340px}}
 </style>
@@ -298,7 +318,7 @@ h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
     </div>
     <div class="card kolom">
       <div class="kepala"><h3><span class="no">3</span>Daftar peserta <span class="muted small" id="p-n"></span></h3><input type="text" id="p-cari" placeholder="Cari nama / NISN / ruang"></div>
-      <div class="gulir" style="max-height:520px;overflow:auto"><table><thead><tr><th>No</th><th>No. peserta</th><th>Nama</th><th>NISN</th><th>Kelas</th><th>Ruang</th><th>Kelompok</th></tr></thead><tbody id="t-peserta"></tbody></table></div>
+      <div class="gulir" style="max-height:520px;overflow:auto"><table class="beku3" style="--bk2:92px"><thead><tr><th>No</th><th>No. peserta</th><th>Nama</th><th>NISN</th><th>Kelas</th><th>Ruang</th><th>Kelompok</th></tr></thead><tbody id="t-peserta"></tbody></table></div>
     </div>
   </div>
 
@@ -314,11 +334,11 @@ h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
     </div>
     <div class="card kolom">
       <div class="kepala"><h3>Mapel per kelompok</h3><div class="chips" id="j-hari"></div></div>
-      <div class="gulir tinggi"><table id="t-jadwal"></table></div>
+      <div class="gulir tinggi"><table id="t-jadwal" class="beku1"></table></div>
     </div>
     <div class="card kolom">
       <div class="kepala"><h3>Isi tiap ruang</h3><span class="small muted">mapel dan jumlah siswa yang mengerjakannya di ruang itu</span></div>
-      <div class="gulir tinggi"><table id="t-isi-ruang"></table></div>
+      <div class="gulir tinggi"><table id="t-isi-ruang" class="beku1"></table></div>
     </div>
   </div>
 
@@ -330,7 +350,7 @@ h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
       <details class="bantuan"><summary>Urutan kerja Folder Soal</summary><div><ul><li>Pilih <b>paket</b> dari bank soal. <b>Penyusun</b> terisi otomatis dan bisa diganti.</li><li>Setelah ditinjau, ubah status menjadi <b>Terkunci</b>.</li><li>Paket boleh dipasang sesudah asesmen terbit. Sesi ujiannya dibuat saat paket dipasang.</li></ul></div></details>
       <div class="row small" style="justify-content:space-between"><span id="s-saring"></span>
         <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="s-semua-paket"> Tampilkan semua paket di bank soal</label></div>
-      <div class="gulir naskah"><table><thead><tr><th>Tanggal · sesi (kelompok)</th><th>Kelas</th><th>Mapel</th><th>Penyusun</th><th>Paket soal</th><th>Status</th></tr></thead><tbody id="t-naskah"></tbody></table></div>
+      <div class="gulir naskah"><table class="beku1"><thead><tr><th>Tanggal · sesi (kelompok)</th><th>Kelas</th><th>Mapel</th><th>Penyusun</th><th>Paket soal</th><th>Status</th></tr></thead><tbody id="t-naskah"></tbody></table></div>
     </div>
   </div>
 
@@ -339,6 +359,7 @@ h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
     <div class="hal"><span class="hal-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg></span><div class="hal-t"><h2>Rekap Nilai</h2><p>Nilai semua mapel dari asesmen ini, termasuk susulan. Latihan dan tryout lain tidak dihitung.</p></div><div class="row hal-aksi"><button class="ghost" id="rk-muat">Muat ulang</button><button id="rk-xlsx">Unduh Excel</button></div></div>
     <div class="card kolom">
       <div class="row" style="align-items:flex-end">
+        <label class="f">Tingkat<select id="rk-tingkat"><option value="">Semua tingkat</option><option>10</option><option>11</option><option>12</option></select></label>
         <label class="f">Kelas<select id="rk-kelas"></select></label>
         <label class="f">Batas tuntas<input type="number" id="rk-kkm" min="0" max="100" style="width:90px"></label>
         <label class="f grow">Cari siswa<input type="text" id="rk-cari" placeholder="Nama atau NISN"></label>
@@ -346,12 +367,17 @@ h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
       <div class="angka" id="rk-angka"></div>
       <p class="small muted" id="rk-ket"></p>
     </div>
-    <div class="card kolom"><h3>Per mapel</h3><div class="gulir tinggi"><table id="rk-mapel"></table></div></div>
-    <div class="card kolom"><div class="kepala"><h3>Rata-rata per kelas</h3><span class="small muted">semua kelas, tidak mengikuti pilihan Kelas di atas</span></div><div class="gulir tinggi"><table id="rk-perkelas"></table></div></div>
+    <div class="card kolom"><h3>Per mapel</h3><div class="gulir tinggi"><table id="rk-mapel" class="beku1"></table></div></div>
+    <div class="card kolom"><div class="kepala"><h3>Rata-rata per kelas</h3><span class="small muted">semua kelas, tidak mengikuti pilihan Kelas di atas</span></div><div class="gulir tinggi"><table id="rk-perkelas" class="beku1"></table></div></div>
     <div class="card kolom">
       <div class="kepala"><h3>Nilai per siswa <span class="small muted" id="rk-n"></span></h3>
-        <div class="row small muted rk-legenda"><span><b class="rk-kurang">68</b> di bawah batas</span><span><i class="rk-st">TH</i> tidak hadir</span><span><i class="rk-st">DT</i> ditahan (tugas menunggak)</span><span><i class="rk-st">BL</i> belum mengerjakan</span><span><i class="rk-st">JD</i> terjadwal</span><span>· tidak punya mapel ini</span><span><sup>s</sup> susulan</span></div></div>
-      <div class="gulir" style="max-height:640px;overflow:auto"><table id="rk-siswa" class="rk-tabel"></table></div>
+        <div class="row small muted rk-legenda"><span><b class="rk-kurang">68</b> di bawah batas</span><span><i class="rk-st">S</i> sakit</span><span><i class="rk-st">I</i> izin</span><span><i class="rk-st">TH</i> tidak hadir</span><span><i class="rk-st">DT</i> ditahan (tugas menunggak)</span><span><i class="rk-st">BL</i> belum mengerjakan</span><span><i class="rk-st">JD</i> terjadwal</span><span>· tidak punya mapel ini</span><span><sup>s</sup> susulan</span></div></div>
+      <div class="rk-saring small">
+        <label class="f">Keterangan<select id="rk-st-saring"><option value="">Semua siswa</option><option value="kurang">Di bawah batas tuntas</option><option value="perlu">Perlu susulan (S, I, TH, DT, BL)</option><option value="tidak_hadir">Tidak hadir (S, I, TH)</option><option value="ditahan">Ditahan (DT)</option><option value="belum">Belum mengerjakan (BL)</option><option value="sus">Sudah ikut susulan</option></select></label>
+        <label class="f">Mapel ditampilkan<select id="rk-mp"></select></label>
+        <span class="muted" id="rk-saring-ket"></span>
+      </div>
+      <div class="gulir" style="max-height:640px;overflow:auto"><table id="rk-siswa" class="rk-tabel beku2"></table></div>
     </div>
   </div>
 
@@ -386,6 +412,12 @@ h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
       <div class="kepala"><h3>Susulan</h3><button class="ghost mini" id="btn-susulan-muat">Muat daftar belum mengerjakan</button></div>
       <div id="pt-susulan"><p class="small muted">Untuk siswa yang belum punya hasil dari sesi yang sudah lewat. Pilih siswanya, lalu buat sesi susulan. Soalnya sama dengan jadwal asli, kodenya baru.</p></div>
     </div>
+    <div class="card kolom">
+      <div class="kepala"><h3>Daftar ditahan dari guru</h3><button class="ghost mini" id="btn-tahan-tpl">Unduh templat</button></div>
+      <details class="bantuan"><summary>Cara memakai</summary><div><ul><li>Kumpulkan daftar dari guru mapel: <b>Nama</b>, <b>Kelas</b>, <b>Mapel</b>. Alasan boleh kosong (dianggap <i>Tugas menunggak</i>); Keterangan boleh diisi.</li><li>Sistem mencari sesi mapel itu untuk setiap siswa. <b>Tanggal</b> dan <b>Sesi ke-</b> hanya perlu diisi bila ingin menahan satu sesi tertentu.</li><li>Unggah, periksa pratinjau, lalu tekan <b>Terapkan</b>. Nama yang tidak sama persis harus dipilih sendiri; tidak ada yang diterapkan diam-diam.</li><li>Siswa yang sudah selesai mengerjakan mapel itu dilewati. Bila tugasnya sudah beres, tekan <b>Batalkan</b> pada siswa itu di Pantau: ia langsung boleh masuk walau pintu sudah ditutup.</li><li>Kasus satu-dua siswa tetap lewat <b>Cari siswa</b> → <b>Tahan</b>.</li></ul></div></details>
+      <div class="drop" id="drop-tahan"><p><b>Seret berkas Excel daftar ditahan ke sini</b> atau <label>pilih berkas<input type="file" id="file-tahan" accept=".xlsx,.xls,.csv" class="hidden"></label></p></div>
+      <div id="th-pratinjau"></div>
+    </div>
     <details class="card lipat"><summary>Jejak perubahan</summary><div class="gulir" style="max-height:360px;overflow:auto"><table><thead><tr><th>Waktu</th><th>Oleh</th><th>Tindakan</th><th>Rincian</th></tr></thead><tbody id="pt-jejak"></tbody></table></div></details>
   </div>
 
@@ -419,6 +451,10 @@ async function rpc(fn,args){if(!SB)throw new Error("Server belum diatur (config.
   let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint||j.error))||("HTTP "+r.status));return j}
 function tanya(judul,isi,ok){return new Promise(res=>{$("tanya-j").textContent=judul;$("tanya-i").innerHTML=isi;$("tanya-ok").textContent=ok||"Lanjut";$("tanya").classList.remove("hidden");
   const tutup=v=>{$("tanya").classList.add("hidden");res(v)};$("tanya-ok").onclick=()=>tutup(true);$("tanya-batal").onclick=()=>tutup(false)})}
+// Kolom beku (7 Des 2026): lebar kolom beku di kiri diukur langsung (--bk1/--bk2) agar kolom berikutnya tidak menimpanya
+const RO_BEKU=new ResizeObserver(es=>es.forEach(e=>{const th=e.target,t=th.closest("table"),w=th.getBoundingClientRect().width;if(t&&w)t.style.setProperty(th.cellIndex===0?"--bk1":"--bk2",w+"px")}));
+const pasangBeku=()=>document.querySelectorAll("table.beku2 thead tr:first-child>:first-child,table.beku3 thead tr:first-child>:nth-child(-n+2)").forEach(th=>{if(!th.__bk){th.__bk=1;RO_BEKU.observe(th)}});
+new MutationObserver(pasangBeku).observe(document.body,{childList:true,subtree:true});
 const WIB={timeZone:"Asia/Jakarta"};
 const jam=iso=>new Date(iso).toLocaleTimeString("id-ID",{...WIB,hour:"2-digit",minute:"2-digit"}).replace(":",".");
 const tglPanjang=d=>new Date(d+"T00:00:00+07:00").toLocaleDateString("id-ID",{...WIB,weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -494,12 +530,20 @@ async function gRekap(paksa){
   if(!RK||RK.asesmen.id!==A.asesmen.id){$("rk-angka").innerHTML='<p class="muted small">Memuat rekap nilai…</p>';["rk-mapel","rk-perkelas","rk-siswa"].forEach(id=>$(id).innerHTML="");$("rk-ket").textContent=""}
   try{RK=await rpc("asm_rekap_nilai",{p_pin:PIN,p_asesmen:A.asesmen.id});RK.dimuat=new Date();rkGambar();return true}
   catch(e){$("rk-angka").innerHTML=`<p class="small"><span class="pill bad">${esc(e.message)}</span></p>`;return false}}
+// 7 Des 2026: tingkat dari nama kelas (10-6, X-6, XII IPA 1 …); kode tidak hadir menurut alasan (S sakit, I izin, TH lainnya)
+const tingkatKelas=k=>{const m=String(k||"").trim().toUpperCase().match(/^(XII|XI|X|10|11|12)(?![0-9])/);return m?({X:"10",XI:"11",XII:"12"}[m[1]]||m[1]):""};
+const kodeRK=c=>c.st==="tidak_hadir"?(/^sakit/i.test(c.al||"")?"S":/^izin/i.test(c.al||"")?"I":"TH"):RK_KODE[c.st];
+const RK_SARING={kurang:"di bawah batas tuntas",perlu:"perlu susulan",tidak_hadir:"tidak hadir",ditahan:"ditahan",belum:"belum mengerjakan",sus:"sudah ikut susulan"};
 function rkData(){
-  const M=RK.mapel.map(m=>m.mapel),kkm=rkKkm(),fk=$("rk-kelas").value,q=$("rk-cari").value.trim().toLowerCase();
+  const M=RK.mapel.map(m=>m.mapel),kkm=rkKkm(),ft=$("rk-tingkat").value,fk=$("rk-kelas").value,q=$("rk-cari").value.trim().toLowerCase(),fs=$("rk-st-saring").value,fm=$("rk-mp").value;
+  const MT=fm&&M.includes(fm)?[fm]:M;   // kolom mapel yang ditampilkan (tabel & unduhan Nilai per siswa)
   const baris=RK.siswa.map(s=>{const v=M.map(m=>s.nilai[m]).filter(c=>c&&c.st==="nilai").map(c=>c.n);
     return {...s,kelas:s.kelas||"—",rata:rataRK(v),dinilai:v.length,ditugaskan:M.filter(m=>s.nilai[m]).length}});
-  const SK=baris.filter(s=>!fk||s.kelas===fk),S=SK.filter(s=>!q||String(s.nama||"").toLowerCase().includes(q)||s.nisn.includes(q));
-  return {M,kkm,fk,SK,S,semua:baris}}
+  const cocokSt=s=>{if(!fs)return true;const C=MT.map(m=>s.nilai[m]).filter(Boolean);
+    return fs==="kurang"?C.some(c=>c.st==="nilai"&&c.n<kkm):fs==="perlu"?C.some(c=>["tidak_hadir","ditahan","belum"].includes(c.st)):fs==="sus"?C.some(c=>c.sus):C.some(c=>c.st===fs)};
+  const SK=baris.filter(s=>(!ft||tingkatKelas(s.kelas)===ft)&&(!fk||s.kelas===fk)),
+        S=SK.filter(s=>(!q||String(s.nama||"").toLowerCase().includes(q)||s.nisn.includes(q))&&cocokSt(s));
+  return {M,MT,kkm,ft,fk,fs,fm,SK,S,semua:baris}}
 function rkPerMapel(M,SK,kkm){return M.map(m=>{const c=SK.map(s=>s.nilai[m]).filter(Boolean),v=c.filter(x=>x.st==="nilai").map(x=>x.n);
   return {m,peserta:c.length,sudah:v.length,belum:c.filter(x=>x.st==="belum").length,th:c.filter(x=>x.st==="tidak_hadir").length,dt:c.filter(x=>x.st==="ditahan").length,jd:c.filter(x=>x.st==="terjadwal").length,
     sus:c.filter(x=>x.sus).length,rata:rataRK(v),maks:v.length?Math.max(...v):null,min:v.length?Math.min(...v):null,kurang:v.filter(x=>x<kkm).length}})}
@@ -507,9 +551,10 @@ function rkPerKelas(M,semua){const K=[...new Set(semua.map(s=>s.kelas))].sort((a
   return K.map(k=>{const S=semua.filter(s=>s.kelas===k);return {k,n:S.length,
     mp:M.map(m=>rataRK(S.map(s=>s.nilai[m]).filter(c=>c&&c.st==="nilai").map(c=>c.n))),rata:rataRK(S.filter(s=>s.rata!=null).map(s=>s.rata))}})}
 function rkGambar(){
-  const kel=[...new Set(RK.siswa.map(s=>s.kelas||"—"))].sort((a,b)=>a.localeCompare(b,"id",{numeric:true})),pil=$("rk-kelas"),lama=pil.value;
+  const ft=$("rk-tingkat").value,kel=[...new Set(RK.siswa.map(s=>s.kelas||"—"))].filter(k=>!ft||tingkatKelas(k)===ft).sort((a,b)=>a.localeCompare(b,"id",{numeric:true})),pil=$("rk-kelas"),lama=pil.value;
   pil.innerHTML='<option value="">Semua kelas</option>'+kel.map(k=>`<option${k===lama?" selected":""}>${esc(k)}</option>`).join("");
-  const {M,kkm,SK,S,semua}=rkData();
+  {const pm=$("rk-mp"),lm=pm.value;pm.innerHTML='<option value="">Semua mapel</option>'+RK.mapel.map(m=>`<option${m.mapel===lm?" selected":""}>${esc(m.mapel)}</option>`).join("")}
+  const {M,MT,kkm,fs,fm,SK,S,semua}=rkData();
   if(!M.length){$("rk-angka").innerHTML='<p class="muted">Belum ada mapel. Unggah jadwal di tab <b>Jadwal</b> dulu.</p>';return}
   const sel=SK.flatMap(s=>M.map(m=>s.nilai[m]).filter(Boolean)),nilai=sel.filter(c=>c.st==="nilai").map(c=>c.n),hit=st=>sel.filter(c=>c.st===st).length;
   $("rk-angka").innerHTML=[[SK.length,"peserta"],[`${nilai.length}/${sel.length}`,"nilai masuk"],[angkaID(rataRK(nilai)),"rata-rata semua nilai"],
@@ -523,27 +568,32 @@ function rkGambar(){
   const PK=rkPerKelas(M,semua);
   $("rk-perkelas").innerHTML=`<thead><tr><th>Kelas</th><th class="n">Siswa</th>${M.map(m=>`<th class="n">${esc(m)}</th>`).join("")}<th class="n">Rata-rata</th></tr></thead><tbody>`+
     PK.map(p=>`<tr><td><b>${esc(p.k)}</b></td><td class="n">${p.n}</td>${p.mp.map(v=>`<td class="n${v!=null&&v<kkm?" rk-kurang":""}">${angkaID(v)}</td>`).join("")}<td class="n${p.rata!=null&&p.rata<kkm?" rk-kurang":""}"><b>${angkaID(p.rata)}</b></td></tr>`).join("")+"</tbody>";
-  $("rk-n").textContent=S.length===SK.length?`(${S.length})`:`(${S.length} dari ${SK.length})`;
-  const selRK=c=>!c?'<span class="rk-kosong">·</span>':c.st==="nilai"?`<span class="${c.n<kkm?"rk-kurang":""}">${c.n}</span>${c.sus?"<sup>s</sup>":""}`:`<i class="rk-st">${RK_KODE[c.st]}</i>${c.sus?"<sup>s</sup>":""}`;
-  $("rk-siswa").innerHTML=`<thead><tr><th>No</th><th>Nama</th><th>Kelas</th><th>NISN</th>${M.map(m=>`<th class="n">${esc(m)}</th>`).join("")}<th class="n">Rata-rata</th><th class="n">Dinilai</th></tr></thead><tbody>`+
-    (S.map((s,i)=>`<tr><td>${i+1}</td><td class="nm"><b>${esc(s.nama||"(tidak ada di data siswa)")}</b></td><td>${esc(s.kelas)}</td><td class="small">${esc(s.nisn)}</td>
-      ${M.map(m=>`<td class="n">${selRK(s.nilai[m])}</td>`).join("")}<td class="n${s.rata!=null&&s.rata<kkm?" rk-kurang":""}"><b>${angkaID(s.rata)}</b></td><td class="n small">${s.dinilai}/${s.ditugaskan}</td></tr>`).join("")||
-     `<tr><td colspan="${M.length+6}" class="muted">Tidak ada siswa yang cocok.</td></tr>`)+"</tbody>";
+  $("rk-n").textContent=S.length===semua.length?`(${S.length})`:`(${S.length} dari ${semua.length})`;
+  $("rk-saring-ket").textContent=fs||fm?"Unduh Excel → lembar Nilai per siswa mengikuti saringan ini.":"";
+  const selRK=c=>!c?'<span class="rk-kosong">·</span>':c.st==="nilai"?`<span class="${c.n<kkm?"rk-kurang":""}">${c.n}</span>${c.sus?"<sup>s</sup>":""}`:`<i class="rk-st"${c.al?` title="${esc(c.al)}"`:""}>${kodeRK(c)}</i>${c.sus?"<sup>s</sup>":""}`;
+  $("rk-siswa").innerHTML=`<thead><tr><th>No</th><th>Nama</th><th>Kelas</th><th>NISN</th>${MT.map(m=>`<th class="n">${esc(m)}</th>`).join("")}<th class="n">Rata-rata</th><th class="n">Dinilai</th></tr></thead><tbody>`+
+    (S.map((s,i)=>`<tr><td>${i+1}</td><td class="nm"><b>${esc(s.nama||"(tidak ada di data siswa)")}</b></td><td class="kl">${esc(s.kelas)}</td><td class="small">${esc(s.nisn)}</td>
+      ${MT.map(m=>`<td class="n">${selRK(s.nilai[m])}</td>`).join("")}<td class="n${s.rata!=null&&s.rata<kkm?" rk-kurang":""}"><b>${angkaID(s.rata)}</b></td><td class="n small">${s.dinilai}/${s.ditugaskan}</td></tr>`).join("")||
+     `<tr><td colspan="${MT.length+6}" class="muted">Tidak ada siswa yang cocok.</td></tr>`)+"</tbody>";
 }
 $("rk-kelas").onchange=()=>RK&&rkGambar();$("rk-cari").oninput=()=>RK&&rkGambar();
+$("rk-tingkat").onchange=()=>RK&&rkGambar();$("rk-st-saring").onchange=()=>RK&&rkGambar();$("rk-mp").onchange=()=>RK&&rkGambar();
 $("rk-kkm").oninput=()=>{try{localStorage.setItem(RK_KKM,String(rkKkm()))}catch(e){}if(RK)rkGambar()};
 $("rk-muat").onclick=async e=>{const b=e.target,t=b.textContent;b.disabled=true;b.textContent="Memuat…";const ok=await gRekap(true);b.disabled=false;b.textContent=t;if(ok)toast("Rekap nilai diperbarui")};
 $("rk-xlsx").onclick=e=>jalankanUnduh(e.target,async()=>{
   if(!RK)throw new Error("Rekap belum dimuat");
-  const {M,kkm,fk,SK,semua}=rkData(),PM=rkPerMapel(M,SK,kkm),PK=rkPerKelas(M,semua),pos=4;
-  const nama=`Rekap_Nilai_${potongNama(RK.asesmen.nama)}${fk?"_"+potongNama(fk):""}_${tglBerkas()}.xlsx`;
-  const info=[["Asesmen",RK.asesmen.nama],["Kelas",fk||"Semua kelas"],["Batas tuntas",String(kkm)],["Keterangan","TH = tidak hadir · DT = ditahan (tugas menunggak) · BL = belum mengerjakan · JD = terjadwal · – = tidak punya mapel ini"]];
+  // 7 Des 2026: lembar Nilai per siswa mengikuti semua saringan (tingkat, kelas, cari, keterangan, mapel ditampilkan)
+  const {M,MT,kkm,ft,fk,fs,fm,SK,S,semua}=rkData(),PM=rkPerMapel(M,SK,kkm),PK=rkPerKelas(M,semua),pos=4,q=$("rk-cari").value.trim();
+  const nama=`Rekap_Nilai_${potongNama(RK.asesmen.nama)}${ft&&!fk?"_Kelas"+ft:""}${fk?"_"+potongNama(fk):""}${fm?"_"+potongNama(fm):""}${fs?"_"+potongNama(RK_SARING[fs]):""}_${tglBerkas()}.xlsx`;
+  const info=[["Asesmen",RK.asesmen.nama],["Kelas",fk||(ft?"Semua kelas "+ft:"Semua kelas")],["Batas tuntas",String(kkm)],
+    ...(fs||fm||q?[["Saringan",[fs?"Keterangan: "+RK_SARING[fs]:"",fm?"Mapel: "+fm:"",q?"Cari: "+q:""].filter(Boolean).join(" · ")+` (${S.length} dari ${semua.length} siswa)`]]:[]),
+    ["Keterangan","S = sakit · I = izin · TH = tidak hadir · DT = ditahan (tugas menunggak) · BL = belum mengerjakan · JD = terjadwal · – = tidak punya mapel ini"]];
   const merah=v=>typeof v==="number"&&v<kkm?{warna:XL.merah,tebal:true}:null;
   await unduhBukuXLSX({namaBerkas:nama,judulBuku:"Rekap nilai",lembar:[
     {nama:"Nilai per siswa",judul:"Rekap nilai semua mapel",sub:RK.asesmen.nama,info,beku:2,
-     kolom:[{t:"No",w:5},{t:"Nama",w:30},{t:"Kelas",w:9},{t:"NISN",w:13},...M.map(m=>({t:m,w:Math.max(9,Math.min(16,m.length+2)),rata:"center"})),{t:"Rata-rata",w:10,fmt:"0.0",tebal:true,rata:"center"},{t:"Dinilai",w:8,rata:"center"},{t:"Susulan",w:18}],
-     baris:SK.map((s,i)=>[i+1,s.nama||"",s.kelas,s.nisn,...M.map(m=>{const c=s.nilai[m];return !c?"":c.st==="nilai"?c.n:RK_KODE[c.st]}),s.rata==null?"":Math.round(s.rata*10)/10,`${s.dinilai}/${s.ditugaskan}`,M.filter(m=>s.nilai[m]&&s.nilai[m].sus).join(", ")]),
-     warnaSel:(b,j)=>j>=pos&&j<=pos+M.length?merah(b[j]):null,
+     kolom:[{t:"No",w:5},{t:"Nama",w:30},{t:"Kelas",w:9},{t:"NISN",w:13},...MT.map(m=>({t:m,w:Math.max(9,Math.min(16,m.length+2)),rata:"center"})),{t:"Rata-rata",w:10,fmt:"0.0",tebal:true,rata:"center"},{t:"Dinilai",w:8,rata:"center"},{t:"Susulan",w:18}],
+     baris:S.map((s,i)=>[i+1,s.nama||"",s.kelas,s.nisn,...MT.map(m=>{const c=s.nilai[m];return !c?"":c.st==="nilai"?c.n:kodeRK(c)}),s.rata==null?"":Math.round(s.rata*10)/10,`${s.dinilai}/${s.ditugaskan}`,M.filter(m=>s.nilai[m]&&s.nilai[m].sus).join(", ")]),
+     warnaSel:(b,j)=>j>=pos&&j<=pos+MT.length?merah(b[j]):null,
      catatan:["Hanya hasil dari sesi asesmen ini (termasuk susulan) yang dihitung. Rata-rata siswa = rata-rata mapel yang sudah dinilai."]},
     {nama:"Per mapel",judul:"Ringkasan per mapel",sub:RK.asesmen.nama,info:info.slice(0,3),beku:1,melintang:false,
      kolom:[{t:"Mapel",w:24,tebal:true},{t:"Peserta",w:9},{t:"Sudah",w:8},{t:"Belum",w:8},{t:"Tidak hadir",w:9},{t:"Ditahan",w:9},{t:"Terjadwal",w:10},{t:"Rata-rata",w:10,fmt:"0.0",tebal:true},{t:"Tertinggi",w:10},{t:"Terendah",w:10},{t:"Di bawah "+kkm,w:10}],
@@ -559,7 +609,9 @@ $("rk-xlsx").onclick=e=>jalankanUnduh(e.target,async()=>{
 let H_SRC="",H_T=null;
 function gHasil(){const box=$("h-isi"),kode=[...new Set(A.naskah.map(n=>n.paket).filter(Boolean))];
   if(!kode.length){H_SRC="";box.innerHTML='<p class="muted">Belum ada paket di Folder Soal. Pasang paket di tab <b>Folder Soal</b> dulu.</p>';return}
-  const src=`index.html?guru&tanam=1&hanya=${encodeURIComponent(kode.join(","))}&dasbor=${encodeURIComponent(kode[0])}`;
+  // Lihat hasil dari Pantau (7 Des 2026): buka paket siswa itu dan sorot barisnya (?sorot=NISN, hanya mode tanam)
+  const sr=H_SOROT&&kode.includes(H_SOROT.paket)?H_SOROT:null;H_SOROT=null;
+  const src=`index.html?guru&tanam=1&hanya=${encodeURIComponent(kode.join(","))}&dasbor=${encodeURIComponent(sr?sr.paket:kode[0])}${sr?"&sorot="+encodeURIComponent(sr.nisn):""}`;
   if(src===H_SRC&&box.querySelector("iframe"))return;   // jangan memuat ulang dasbor setiap ringkasan diperbarui
   H_SRC=src;box.innerHTML=`<iframe id="h-frame" src="${src}" title="Hasil siswa" style="width:100%;min-height:600px;border:0;display:block"></iframe>`;
   clearInterval(H_T);H_T=setInterval(()=>{const f=$("h-frame");if(!f){clearInterval(H_T);return}if(TAB!=="hasil")return;
@@ -926,8 +978,8 @@ async function gSoal(){
    Pindah bila semua ruang selesai dan pintu sesi berikutnya terbuka; bila masih ada jawaban belum terkirim, menunggu sampai
    sesi berikutnya mulai, lalu sisanya tetap diingatkan (PT_SISA). */
 let PT_AUTO=null,PT_SISA=null,PT_NO=0,PG_BUKA=false;
-let HB_BUKA=false,PT=null,PT_T=null,PT_SESI=null,PT_RUANG=null,PT_OFF=0;
-const ketSts=x=>x.status==="belum"&&x.dilepas?`Dilepas ${jam(x.dilepas)}, belum masuk lagi`:STS[x.status]||x.status;
+let HB_BUKA=false,PT=null,PT_T=null,PT_SESI=null,PT_RUANG=null,PT_OFF=0,PT_ST=null;   // PT_ST: daftar status lintas ruang yang sedang dibuka (7 Des 2026)
+const ketSts=x=>x.status==="belum"&&x.dilepas?`Dilepas ${jam(x.dilepas)}, belum masuk lagi`:x.status==="tidak_hadir"&&x.alasan?"Tidak hadir · "+esc(x.alasan):x.status==="ditahan"&&x.alasan?"Ditahan · "+esc(x.alasan):STS[x.status]||x.status;
 const STS={belum:"Belum masuk",tunggu:"Menunggu mulai",kerja:"Mengerjakan",keluar:"Keluar halaman",terkunci:"Terkunci",diam:"Tidak aktif",kirim:"Waktu habis",selesai:"Selesai",ditutup:"Ditutup",tidak_hadir:"Tidak hadir",ditahan:"Ditahan (tugas)"};
 const WARNA_ST={kerja:"var(--hadir)",keluar:"var(--emas)",terkunci:"var(--absen)",diam:"#8B8173",tunggu:"#9DBACD",kirim:"var(--absen-tua)",selesai:"var(--sakit)",ditutup:"var(--tinta-2)",belum:"var(--garis-2)",tidak_hadir:"var(--netral-muda)",ditahan:"var(--emas-teks)"};
 const URUT_ST=["kerja","keluar","terkunci","diam","tunggu","kirim","selesai","ditutup","belum","ditahan","tidak_hadir"];
@@ -936,8 +988,8 @@ const laluTeks=iso=>{if(!iso)return"—";const d=(Date.now()+PT_OFF-Date.parse(i
 async function gPantau(){await muatPantau();clearInterval(PT_T);PT_T=setInterval(()=>{if(TAB==="pantau"&&!document.hidden)muatPantau()},15000)}
 const ptNama=s=>"Sesi "+s.ke+(s.jenis!=="jadwal"?" ("+s.jenis+")":"");
 const ptLanjut=()=>PT&&PT.sesi?PT.hari_ini.filter(x=>!x.batal&&Date.parse(x.mulai)>Date.parse(PT.sesi.mulai)&&Date.parse(x.pintu)<=Date.now()+PT_OFF&&Date.now()+PT_OFF<Date.parse(x.akhir)).sort((a,b)=>Date.parse(a.mulai)-Date.parse(b.mulai))[0]:null;
-const ptSibuk=()=>!$("tanya").classList.contains("hidden")||!!PT_RUANG||!!$("pt-cari").value.trim();
-const ptPilih=id=>{PT_SESI=id;PT_RUANG=null;muatPantau()};
+const ptSibuk=()=>!$("tanya").classList.contains("hidden")||!!PT_RUANG||!!PT_ST||!!$("pt-cari").value.trim();
+const ptPilih=id=>{PT_SESI=id;PT_RUANG=null;PT_ST=null;const l=$("laci-status");if(l)l.remove();muatPantau()};
 const ptKabarAman=()=>{if(PT.sesi)ptKabar();else $("pt-kabar").classList.add("hidden")};
 function ptPindah(){if(PT_SESI||!PT.sesi||ptSibuk())return false;const kini=Date.now()+PT_OFF,s=PT.sesi;
   const tutup=PT.ruang.length?Math.max(...PT.ruang.map(r=>Date.parse(r.akhir)||0)):Date.parse(s.akhir);
@@ -953,7 +1005,7 @@ function ptKabar(){const n=ptLanjut(),el=$("pt-kabar"),s=PT.sesi,b=[];
   el.classList.toggle("hidden",!b.length);el.innerHTML=b.join("");
   if($("pt-ke"))$("pt-ke").onclick=()=>ptPilih(n.id);if($("pt-otomatis"))$("pt-otomatis").onclick=()=>{PT_SESI=null;PT_AUTO=null;PT_RUANG=null;muatPantau()}}
 async function muatPantau(){const no=++PT_NO,aid=A.asesmen.id;try{const r=await rpc("asm_pantau",{p_pin:PIN,p_asesmen:aid,p_sesi:PT_SESI||PT_AUTO});if(no!==PT_NO||!A||A.asesmen.id!==aid)return;
-  PT=r;if(PT.sesi&&PT_SISA&&PT.sesi.id===PT_SISA.id)PT_SISA=null;PT_OFF=Date.parse(PT.sekarang)-Date.now();gambarPantau();if(PT_RUANG)gambarLaci();if(ptPindah())muatPantau()}
+  PT=r;if(PT.sesi&&PT_SISA&&PT.sesi.id===PT_SISA.id)PT_SISA=null;PT_OFF=Date.parse(PT.sekarang)-Date.now();gambarPantau();if(PT_RUANG)gambarLaci();if(PT_ST)gambarLaciStatus();if(ptPindah())muatPantau()}
   catch(e){$("pt-segar").textContent="Gagal memuat: "+e.message}}
 function hitung(L){const h={};L.forEach(x=>h[x.status]=(h[x.status]||0)+1);return h}
 function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;$("pt-segar").textContent="diperbarui "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -974,9 +1026,11 @@ function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;$("pt-segar")
   const L=P.siswa,h=hitung(L),masalah=(h.terkunci||0)+(h.diam||0);
   const pgw=P.ruang.filter(r=>r.pengawas_kabar&&kini-Date.parse(r.pengawas_kabar)<180000).length;
   $("pt-ubin").innerHTML=[[L.length,"terjadwal",""],[(h.kerja||0)+(h.keluar||0)+(h.terkunci||0)+(h.diam||0),"mengerjakan",""],[(h.selesai||0)+(h.ditutup||0)+(h.kirim||0),"selesai",""],
-    [(h.belum||0)+(h.tunggu||0),"belum mulai",""],[masalah,"terkunci / tidak aktif",masalah?"merah":""],kini<mulai?[`${L.filter(x=>x.status==="tunggu"&&x.siap).length}/${h.tunggu||0}`,"soal siap (terkunci)",""]:[`${pgw}/${P.ruang.length}`,"pengawas terhubung",""]].map(([v,l,k])=>`<div class="${k}"><b>${v}</b><span>${l}</span></div>`).join("")+(h.tidak_hadir?"":"");
+    [(h.belum||0)+(h.tunggu||0),"belum mulai",""],[masalah,"terkunci / tidak aktif",masalah?"merah klik":""],kini<mulai?[`${L.filter(x=>x.status==="tunggu"&&x.siap).length}/${h.tunggu||0}`,"soal siap (terkunci)",""]:[`${pgw}/${P.ruang.length}`,"pengawas terhubung",""]].map(([v,l,k])=>`<div class="${k}"${k.includes("klik")?' data-st="terkunci,diam" title="Lihat daftar siswa dari semua ruang" role="button" tabindex="0"':""}><b>${v}</b><span>${l}</span></div>`).join("")+(h.tidak_hadir?"":"");
   $("pt-batang").innerHTML=URUT_ST.filter(k=>h[k]).map(k=>`<i title="${STS[k]}: ${h[k]}" style="flex:${h[k]};background:${WARNA_ST[k]}"></i>`).join("");
-  $("pt-legenda").innerHTML=URUT_ST.filter(k=>h[k]).map(k=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${WARNA_ST[k]}"></i> ${STS[k]} <b>${h[k]}</b></span>`).join("");
+  // 7 Des 2026: label status bisa diklik → daftar siswa berstatus itu dari semua ruang
+  $("pt-legenda").innerHTML=URUT_ST.filter(k=>h[k]).map(k=>`<button type="button" class="pt-legenda-btn" data-st="${k}" title="Lihat daftar siswa ${STS[k].toLowerCase()} dari semua ruang"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${WARNA_ST[k]}"></i> ${STS[k]} <b>${h[k]}</b></button>`).join("");
+  document.querySelectorAll("#pt-legenda [data-st],#pt-ubin [data-st]").forEach(b=>{b.onclick=()=>bukaLaciStatus(b.dataset.st.split(","));b.onkeydown=e=>{if(e.key==="Enter")b.click()}});
   const per={};L.forEach(x=>(per[x.ruang]=per[x.ruang]||[]).push(x));
   $("pt-ruang").innerHTML=P.ruang.map(r=>{const LS=per[r.ruang]||[],hr=hitung(LS),mp={},siapN=LS.filter(x=>x.status==="tunggu"&&x.siap).length;LS.forEach(x=>mp[x.mapel]=(mp[x.mapel]||0)+1);
     const pgOk=r.pengawas_kabar&&kini-Date.parse(r.pengawas_kabar)<180000;const kls=hr.terkunci?"merah":(hr.diam||hr.keluar)?"kuning":"";
@@ -1016,6 +1070,9 @@ const JUDUL_AKSI={buka_kunci:"Buka kunci",lepas:"Lepas",tambah:"Tambah waktu",iz
 // Sebelum Lepas: berapa jawaban yang sudah sampai di server
 function ketLepas(x){if(!x)return"";const putus=x.kabar&&Date.now()+PT_OFF-Date.parse(x.kabar)>90000;return`<b>${x.terjawab||0} dari ${x.n_soal??"?"} jawaban sudah ada di server</b> dan ikut ke HP baru.<br>`+(putus?`<b class="rk-kurang">HP ini tidak terhubung sejak ${laluTeks(x.kabar)} lalu.</b> Jawaban terbarunya mungkin belum terkirim. Cocokkan dulu dengan siswa.<br>`:"Bila siswa baru saja menjawab, tunggu sekitar 1 menit dulu.<br>")}
 async function aksiSiswa(a,nisn,ruang,menit){const sid=PT.sesi.id,x=PT.siswa.find(s=>s.nisn===nisn);
+  if(x&&a==="hasil")return lihatHasil(x);
+  if(x&&a==="tidak_hadir")return tidakHadir(x);
+  if(x&&a==="hadir"&&x.status==="tidak_hadir")return batalTidakHadir(x);
   if(a==="menit"){const v=prompt("Tambah waktu "+(x?x.nama:nisn)+" berapa menit? (1–120)","10");if(v===null)return;if(!/^[0-9]+$/.test(v.trim())||+v<1||+v>120)return toast("Isi angka 1 sampai 120");a="tambah";menit=+v}
   if(["lepas","tutup","tidak_hadir","tahan"].includes(a)&&!await tanya(JUDUL_AKSI[a]+" — "+(x?x.nama:nisn)+(x&&x.mapel?" ("+x.mapel+")":"")+"?",a==="tahan"?"Siswa tidak bisa mengerjakan ujian pelajaran ini sampai tugasnya diselesaikan; bila sedang mengerjakan, langsung dilepas (jawaban tersimpan tetap ada). Mapel lain tidak terpengaruh. Tekan Batalkan untuk membuka kembali; bila sesi sudah lewat, siswa masuk daftar Susulan.":a==="tutup"?"Ujian siswa ini diakhiri; jawaban tersimpan dinilai.":a==="lepas"?ketLepas(x)+"Siswa bisa masuk lagi dari HP lain dengan nomor peserta dan kode ruang.":"Siswa masuk daftar susulan.",JUDUL_AKSI[a]))return;
   try{await rpc("asm_aksi",{p_pin:PIN,p_sesi:sid,p_ruang:ruang,p_aksi:a,p_nisn:nisn,p_menit:menit||null,p_teks:null});toast(JUDUL_AKSI[a]+": "+(x?x.nama:nisn));muatPantau()}catch(e){toast(e.message,6000)}}
@@ -1030,13 +1087,43 @@ const tombolSiswa=x=>{const ak=[];if(x.status==="terkunci")ak.push(`<button clas
       if(["kerja","keluar","terkunci","diam","tunggu"].includes(x.status))ak.push(`<button class="ghost mini" data-la="lepas" data-n="${x.nisn}">Lepas</button>`,`<button class="ghost mini" data-la="tambah" data-n="${x.nisn}">+5</button>`,`<button class="ghost mini" data-la="menit" data-n="${x.nisn}" title="Tambah waktu dengan jumlah menit pilihan">+…</button>`,`<button class="ghost mini" data-la="tutup" data-n="${x.nisn}">Tutup</button>`,`<button class="ghost mini" data-la="tahan" data-n="${x.nisn}">Tahan</button>`);
       if(x.status==="belum"){ak.push(`<button class="ghost mini" data-la="izin" data-n="${x.nisn}">Izinkan</button>`,...(x.dilepas?[]:[`<button class="ghost mini" data-la="tidak_hadir" data-n="${x.nisn}">Tidak hadir</button>`]),`<button class="ghost mini" data-la="tahan" data-n="${x.nisn}">Tahan</button>`)}
       if(x.status==="tidak_hadir"||x.status==="ditahan")ak.push(`<button class="ghost mini" data-la="hadir" data-n="${x.nisn}">Batalkan</button>`);
+      if(["selesai","ditutup"].includes(x.status))ak.push(`<button class="ghost mini" data-la="hasil" data-n="${x.nisn}" title="Buka Hasil Siswa paket milik siswa ini (untuk Reset)">Lihat hasil</button>`);
   return ak.join("")};
+/* 7 Des 2026 (kasus layar kosong ASAS Senin): Lihat hasil → tab Hasil Siswa pada paket milik siswa (mapel/tingkatnya), baris siswa disorot */
+let H_SOROT=null;
+function lihatHasil(x){const n=NASKAH(x.naskah);if(!n.paket)return toast("Naskah siswa ini belum punya paket soal");
+  H_SOROT={paket:n.paket,nisn:x.nisn};PT_RUANG=null;PT_ST=null;["laci-ruang","laci-status"].forEach(id=>{const l=$(id);if(l)l.remove()});
+  TAB="hasil";gambar();window.scrollTo(0,0)}
+/* 7 Des 2026: Tidak hadir dengan alasan, sekali tandai untuk sesi berikutnya (asm_tidak_hadir). Susulan tetap diputuskan operator. */
+async function tidakHadir(x){const s=PT.sesi,besok=new Date(Date.parse(s.hari+"T12:00:00+07:00")+864e5).toLocaleDateString("sv-SE",WIB);
+  const p=tanya("Tidak hadir — "+x.nama+(x.mapel?" ("+x.mapel+")":""),`<div class="pilih-al"><b>Alasan</b>
+      <label><input type="radio" name="th-al" value="Sakit" checked> Sakit</label><label><input type="radio" name="th-al" value="Izin"> Izin</label><label><input type="radio" name="th-al" value="Tanpa keterangan"> Tanpa keterangan</label></div>
+    <div class="pilih-al"><b>Berlaku untuk</b>
+      <label><input type="radio" name="th-ck" value="sesi"> Sesi ini saja</label>
+      <label><input type="radio" name="th-ck" value="hari" checked> Sesi ini dan semua sesi sisa hari ini</label>
+      <label><input type="radio" name="th-ck" value="sampai"> Sampai tanggal <input type="date" id="th-sampai" value="${besok}" min="${s.hari}" style="width:auto;padding:4px 6px"></label></div>
+    <span class="small">Sesi yang sudah dikerjakan, sudah bernilai, atau ditahan tidak diubah. Siswa masuk daftar <b>Susulan</b>; sesi susulan tetap Anda buat sendiri.</span>`,"Tandai tidak hadir");
+  document.querySelectorAll('input[name="th-al"]').forEach(r=>r.onchange=()=>{const c=document.querySelector(`input[name="th-ck"][value="${r.value==="Tanpa keterangan"?"sesi":"hari"}"]`);if(c)c.checked=true});
+  $("th-sampai").onfocus=()=>{document.querySelector('input[name="th-ck"][value="sampai"]').checked=true};
+  if(!await p)return;
+  const al=document.querySelector('input[name="th-al"]:checked').value,ck=document.querySelector('input[name="th-ck"]:checked').value,sampai=$("th-sampai").value||null;
+  try{const r=await rpc("asm_tidak_hadir",{p_pin:PIN,p_sesi:s.id,p_nisn:x.nisn,p_alasan:al,p_cakupan:ck,p_sampai:ck==="sampai"?sampai:null,p_batal:false});
+    toast(`Tidak hadir (${r.alasan}): ${x.nama} · ${r.n} sesi${r.dilewati?` · ${r.dilewati} sesi dilewati (sudah masuk/bernilai/ditahan)`:""}`,6000);muatPantau()}catch(e){toast(e.message,6000)}}
+async function batalTidakHadir(x){const s=PT.sesi,akhir=new Date(Date.parse(s.hari+"T12:00:00+07:00")+14*864e5).toLocaleDateString("sv-SE",WIB);
+  const p=tanya("Batalkan tidak hadir — "+x.nama,`Siswa ternyata datang. Ia bisa masuk dengan nomor peserta dan kode ruang.<div class="pilih-al">
+      <label><input type="radio" name="th-bt" value="sesi"> Sesi ini saja</label>
+      <label><input type="radio" name="th-bt" value="hari" checked> Sesi ini dan sesi berikutnya <b>hari ini</b></label>
+      <label><input type="radio" name="th-bt" value="lanjut"> Sesi ini dan semua sesi berikutnya (termasuk hari lain) yang ditandai tidak hadir</label></div>
+    <span class="small">Sesi sebelumnya yang memang tidak dihadiri tetap tercatat tidak hadir dan masuk daftar Susulan.</span>`,"Batalkan tanda");
+  if(!await p)return;const ck=document.querySelector('input[name="th-bt"]:checked').value,lanjut=ck==="lanjut";
+  try{const r=await rpc("asm_tidak_hadir",{p_pin:PIN,p_sesi:s.id,p_nisn:x.nisn,p_alasan:null,p_cakupan:lanjut?"sampai":ck,p_sampai:lanjut?akhir:null,p_batal:true});
+    toast(`Dibatalkan: ${x.nama} · ${r.n} sesi`);muatPantau()}catch(e){toast(e.message,6000)}}
 // Cari siswa lintas ruang di sesi yang sedang dilihat (2 Des 2026); memakai data Pantau, tanpa panggilan server tambahan
 function gambarCari(){const el=$("pt-cari-hasil"),q=$("pt-cari").value.trim().toLowerCase();
   if(q.length<2||!PT||!PT.sesi){el.innerHTML="";return}
   const kata=q.split(/\s+/),L=PT.siswa.filter(x=>{const t=[x.nama,x.nisn,x.no,x.kelas].join(" ").toLowerCase();return kata.every(k=>t.includes(k))}).sort((a,b)=>String(a.nama).localeCompare(String(b.nama),"id"));
   if(!L.length){el.innerHTML='<p class="small muted">Tidak ada di sesi ini. Periksa ejaan, atau pilih sesi lain di atas.</p>';return}
-  el.innerHTML=`<div class="gulir" style="max-height:360px;overflow:auto"><table><thead><tr><th>Siswa</th><th>Ruang</th><th>Mapel</th><th>Status</th><th>Terjawab</th><th>Aksi</th></tr></thead><tbody>
+  el.innerHTML=`<div class="gulir" style="max-height:360px;overflow:auto"><table class="beku1"><thead><tr><th>Siswa</th><th>Ruang</th><th>Mapel</th><th>Status</th><th>Terjawab</th><th>Aksi</th></tr></thead><tbody>
     ${L.slice(0,20).map(x=>`<tr><td><b>${esc(x.nama)}</b><div class="small muted">${esc(x.kelas||"")} · no. ${esc(x.no||"—")}</div></td><td><button class="ghost mini" data-cr="${esc(x.ruang)}">${esc(x.ruang)}</button></td><td>${esc(x.mapel)}</td><td><span class="st st-${x.status}">${ketSts(x)}</span></td><td>${["belum","tidak_hadir","ditahan"].includes(x.status)?"—":x.terjawab+"/"+(x.n_soal??"?")}</td><td><div class="row" style="gap:4px">${tombolSiswa(x)}</div></td></tr>`).join("")}
     </tbody></table></div>${L.length>20?`<p class="small muted">Menampilkan 20 dari ${L.length}. Ketik lebih lengkap.</p>`:""}`;
   el.querySelectorAll("[data-la]").forEach(b=>b.onclick=()=>{const x=PT.siswa.find(y=>y.nisn===b.dataset.n);if(x)aksiSiswa(b.dataset.la,x.nisn,x.ruang,b.dataset.la==="tambah"?5:null)});
@@ -1049,7 +1136,7 @@ function gambarLaci(){let el=$("laci-ruang");if(!el){el=document.createElement("
     <div class="row"><span>Kode <b class="kode">${esc(r.kode)}</b></span>${r.jeda?'<span class="pill bad">DIJEDA</span>':""}${r.tambah?`<span class="pill info">+${r.tambah} mnt</span>`:""}<span class="small muted">${r.pengawas_kabar?"pengawas terakhir "+laluTeks(r.pengawas_kabar):"layar pengawas belum dibuka"}</span></div>
     <div class="row"><button class="ghost mini" id="lr-jeda">${r.jeda?"Lanjutkan ruang":"Jeda ruang"}</button><button class="ghost mini" id="lr-5">Perpanjang ruang +5</button><button class="ghost mini" id="lr-10">+10</button>
       <input type="text" id="lr-pesan" placeholder="Pesan ke layar ruang ini" style="flex:1;min-width:180px"><button class="ghost mini" id="lr-kirim">Kirim</button><a class="small" href="ruang.html?a=${A.asesmen.id}&ruang=${encodeURIComponent(r.ruang)}" target="_blank">Buka layar ruang ↗</a></div>
-    <div class="gulir tinggi"><table><thead><tr><th>No</th><th>Siswa</th><th>Mapel</th><th>Status</th><th>Terjawab</th><th>Sisa</th><th>Keluar</th><th>Kabar</th><th>Aksi</th><th>Pindah ruang</th></tr></thead><tbody>
+    <div class="gulir tinggi"><table class="beku2" style="--bk1:74px"><thead><tr><th>No</th><th>Siswa</th><th>Mapel</th><th>Status</th><th>Terjawab</th><th>Sisa</th><th>Keluar</th><th>Kabar</th><th>Aksi</th><th>Pindah ruang</th></tr></thead><tbody>
     ${LS.map(x=>{const ak=tombolSiswa(x);
       const sisa=x.batas&&!["selesai","ditutup","belum","tidak_hadir","ditahan"].includes(x.status)?durasiTeks(Date.parse(x.batas)-kini):"—";
       return`<tr><td>${esc(x.no||"")}</td><td><b>${esc(x.nama)}</b><div class="small muted">${esc(x.kelas||"")}${x.tambah?" · +"+x.tambah+" mnt":""}</div></td><td>${esc(x.mapel)}</td><td><span class="st st-${x.status}">${ketSts(x)}</span></td>
@@ -1063,6 +1150,36 @@ function gambarLaci(){let el=$("laci-ruang");if(!el){el=document.createElement("
   el.querySelectorAll("[data-la]").forEach(b=>b.onclick=()=>aksiSiswa(b.dataset.la,b.dataset.n,r.ruang,b.dataset.la==="tambah"?5:null));
   el.querySelectorAll("[data-pr]").forEach(sl=>sl.onchange=async()=>{if(!sl.value)return;try{const j=await rpc("asm_pindah_ruang",{p_pin:PIN,p_sesi:PT.sesi.id,p_nisn:sl.dataset.pr,p_ruang:sl.value});toast(`Dipindah ke ${sl.value} (kode ${j.kode})`);muatPantau()}catch(e){toast(e.message,6000);sl.value=""}});
 }
+/* 7 Des 2026: daftar siswa berstatus tertentu dari SEMUA ruang (klik label status / ubin terkunci-tidak aktif).
+   Menyaring data Pantau yang sudah dimuat (tanpa panggilan server baru); ikut diperbarui tiap 15 detik. */
+const ST_URUT_LACI=(a,b)=>String(a.ruang).localeCompare(String(b.ruang),"id",{numeric:true})||String(a.nama).localeCompare(String(b.nama),"id");
+function bukaLaciStatus(st){PT_ST=st;const l=$("laci-status");if(l)l.remove();gambarLaciStatus()}
+function tutupLaciStatus(){PT_ST=null;const l=$("laci-status");if(l)l.remove()}
+function ketJamSiswa(x){return x.status==="belum"&&x.dilepas?"dilepas "+jam(x.dilepas):x.status==="selesai"||x.status==="ditutup"?(x.selesai_pada?"selesai "+jam(x.selesai_pada):""):x.masuk?"masuk "+jam(x.masuk):""}
+function teksGrup(L){const per={};L.forEach(x=>(per[x.ruang]=per[x.ruang]||[]).push(x));const kini=Date.now()+PT_OFF;
+  return `${PT_ST.map(k=>STS[k]).join(" / ")} — ${ptNama(PT.sesi)} ${tglPendek(PT.sesi.hari)} (${jam(new Date(kini).toISOString())})\n`+
+    Object.keys(per).sort((a,b)=>a.localeCompare(b,"id",{numeric:true})).map(r=>per[r].map(x=>`${r} – ${x.nama} (${x.kelas||"?"}, ${x.mapel}): ${ketSts(x).replace(/&amp;/g,"&")}${["diam","kerja","keluar","terkunci"].includes(x.status)&&x.kabar?" "+laluTeks(x.kabar):""}`).join("\n")).join("\n")}
+function gambarLaciStatus(){if(!PT_ST||!PT||!PT.sesi)return tutupLaciStatus();
+  let el=$("laci-status");
+  if(!el){el=document.createElement("div");el.id="laci-status";el.className="laci";document.body.appendChild(el);el.onclick=e=>{if(e.target===el)tutupLaciStatus()};
+    el.innerHTML=`<div><div class="kepala"><div><div class="alis">${esc(ptNama(PT.sesi))} · ${tglPendek(PT.sesi.hari)} · semua ruang</div><h2 id="ls-judul"></h2></div><button class="ghost" id="ls-tutup">Tutup daftar</button></div>
+      <div class="row"><input type="search" id="ls-cari" placeholder="Cari nama, no. peserta, kelas, atau ruang" autocomplete="off" style="flex:1;min-width:200px"><button class="ghost mini" id="ls-salin" title="Salin teks ringkas per ruang untuk dikirim ke grup pengawas">Salin untuk grup</button><span class="small muted" id="ls-segar"></span></div>
+      <div class="gulir tinggi"><table class="beku2" style="--bk1:84px"><thead><tr><th>No. peserta</th><th>Nama</th><th>Kelas</th><th>Mapel</th><th>Ruang</th><th>Status</th><th>Terjawab</th><th>Sisa</th><th>Keluar</th><th>Kabar terakhir</th><th>Aksi</th></tr></thead><tbody id="ls-isi"></tbody></table></div></div>`;
+    $("ls-tutup").onclick=tutupLaciStatus;$("ls-cari").oninput=()=>isiLaciStatus();
+    $("ls-salin").onclick=async()=>{const t=teksGrup(saringLaciStatus());try{await navigator.clipboard.writeText(t);toast("Disalin. Tempel di grup pengawas.")}catch(e){prompt("Salin teks ini:",t)}}}
+  isiLaciStatus()}
+function saringLaciStatus(){const q=($("ls-cari")||{value:""}).value.trim().toLowerCase(),kata=q?q.split(/\s+/):[];
+  return PT.siswa.filter(x=>PT_ST.includes(x.status)&&(!kata.length||kata.every(k=>[x.nama,x.no,x.kelas,x.ruang,x.mapel,x.nisn].join(" ").toLowerCase().includes(k)))).sort(ST_URUT_LACI)}
+function isiLaciStatus(){const L=saringLaciStatus(),semua=PT.siswa.filter(x=>PT_ST.includes(x.status)).length,kini=Date.now()+PT_OFF;
+  $("ls-judul").textContent=`${PT_ST.map(k=>STS[k]).join(" / ")}: ${semua} siswa`;$("ls-segar").textContent=(L.length!==semua?`menampilkan ${L.length} · `:"")+"diperbarui "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  const blm=["belum","tidak_hadir","ditahan"];
+  $("ls-isi").innerHTML=L.map(x=>{const sisa=x.batas&&!["selesai","ditutup",...blm].includes(x.status)?durasiTeks(Date.parse(x.batas)-kini):"—",kj=ketJamSiswa(x);
+    return`<tr><td class="kl">${esc(x.no||"")}</td><td><b>${esc(x.nama)}</b></td><td class="kl">${esc(x.kelas||"")}</td><td>${esc(x.mapel)}</td><td><button class="ghost mini" data-lr="${esc(x.ruang)}">${esc(x.ruang)}</button></td>
+      <td><span class="st st-${x.status}">${ketSts(x)}</span>${kj?`<div class="small muted">${kj}</div>`:""}</td><td>${blm.includes(x.status)?"—":x.terjawab+"/"+(x.n_soal??"?")}</td><td>${sisa}</td><td>${x.keluar||0}</td>
+      <td class="small">${blm.includes(x.status)?"—":x.status==="selesai"?jam(x.selesai_pada):laluTeks(x.kabar)}</td><td><div class="row" style="gap:4px">${tombolSiswa(x)}</div></td></tr>`}).join("")||
+    `<tr><td colspan="11" class="muted">${semua?"Tidak ada yang cocok dengan pencarian.":"Tidak ada siswa berstatus ini sekarang."}</td></tr>`;
+  $("ls-isi").querySelectorAll("[data-la]").forEach(b=>b.onclick=()=>{const x=PT.siswa.find(y=>y.nisn===b.dataset.n);if(x)aksiSiswa(b.dataset.la,x.nisn,x.ruang,b.dataset.la==="tambah"?5:null)});
+  $("ls-isi").querySelectorAll("[data-lr]").forEach(b=>b.onclick=()=>{tutupLaciStatus();PT_RUANG=b.dataset.lr;gambarLaci()})}
 let SL_AWAL=null;
 $("btn-susulan-muat").onclick=async()=>{if(SL_AWAL===null)SL_AWAL=$("pt-susulan").innerHTML;   // teks petunjuk semula, dipakai lagi saat daftar ditutup
   try{const L=await rpc("asm_belum",{p_pin:PIN,p_asesmen:A.asesmen.id});
@@ -1071,24 +1188,103 @@ $("btn-susulan-muat").onclick=async()=>{if(SL_AWAL===null)SL_AWAL=$("pt-susulan"
   // 7 Des 2026 (permintaan user): urut per kelas, lalu mapel, lalu nama; jumlah siswa di atas tabel
   const urut=(a,b)=>String(a||"").localeCompare(String(b||""),"id",{numeric:true,sensitivity:"base"});
   L.sort((a,b)=>urut(a.kelas,b.kelas)||urut(a.mapel+" "+a.tingkat,b.mapel+" "+b.tingkat)||urut(a.nama,b.nama));
-  const ket=x=>x.hadir==="tidak"?"tidak hadir":x.hadir==="ditahan"?"ditahan (tugas menunggak)":"tidak ada hasil";
-  const nKet=k=>L.filter(x=>ket(x)===k).length,nSiswa=new Set(L.map(x=>x.nisn||x.nama+"|"+x.kelas)).size;
-  const ringkas=`<b>${nSiswa} siswa</b>${nSiswa!==L.length?` (${L.length} mapel)`:""} · tidak ada hasil ${nKet("tidak ada hasil")} · tidak hadir ${nKet("tidak hadir")} · ditahan ${nKet("ditahan (tugas menunggak)")} · <span id="sl-n-pilih">dipilih 0</span>`;
-  $("pt-susulan").innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;margin:0 0 6px"><p class="small" style="margin:0">${ringkas}</p><button class="ghost mini" id="sl-tutup">Tutup daftar</button></div><div class="gulir" style="max-height:360px;overflow:auto"><table><thead><tr><th><input type="checkbox" id="sl-semua"></th><th>Siswa</th><th>Kelas</th><th>Mapel</th><th>Sesi asal</th><th>Keterangan</th></tr></thead><tbody>
-    ${L.map((x,i)=>`<tr><td><input type="checkbox" data-i="${i}"></td><td>${esc(x.nama)}</td><td>${esc(x.kelas)}</td><td>${esc(x.mapel)} ${esc(x.tingkat)}</td><td>${tglPendek(x.hari)} S${x.ke} · ${esc(x.ruang)}</td><td>${ket(x)}</td></tr>`).join("")}</tbody></table></div>
+  // 7 Des 2026: keterangan memuat alasan (tidak hadir – sakit / izin; ditahan – alasan: keterangan guru)
+  const kat=x=>x.hadir==="tidak"?"th":x.hadir==="ditahan"?"dt":"nh";
+  const ket=x=>x.hadir==="tidak"?"tidak hadir"+(x.alasan?" – "+String(x.alasan).toLowerCase():""):x.hadir==="ditahan"?"ditahan ("+String(x.alasan||"tugas menunggak").toLowerCase()+(x.ket?": "+x.ket:"")+")":"tidak ada hasil";
+  const kunciSesi=x=>x.hari+"|"+x.ke+"|"+(x.jenis||"jadwal"),sesiAsal=[...new Map(L.map(x=>[kunciSesi(x),x])).values()].sort((a,b)=>a.hari.localeCompare(b.hari)||a.ke-b.ke);
+  $("pt-susulan").innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;margin:0 0 6px"><p class="small" style="margin:0" id="sl-ringkas"></p>
+      <div class="row" style="gap:8px;align-items:center"><label class="small">Sesi asal <select id="sl-sesi"><option value="">Semua sesi</option>${sesiAsal.map(x=>`<option value="${esc(kunciSesi(x))}">${tglPendek(x.hari)} · S${x.ke}${x.jenis&&x.jenis!=="jadwal"?" ("+esc(x.jenis)+")":""}</option>`).join("")}</select></label><button class="ghost mini" id="sl-tutup">Tutup daftar</button></div></div>
+    <div class="gulir" style="max-height:360px;overflow:auto"><table class="beku2"><thead><tr><th><input type="checkbox" id="sl-semua" title="Pilih semua yang tampil"></th><th>Siswa</th><th>Kelas</th><th>Mapel</th><th>Sesi asal</th><th>Keterangan</th></tr></thead><tbody>
+    ${L.map((x,i)=>`<tr data-ss="${esc(kunciSesi(x))}"><td><input type="checkbox" data-i="${i}"></td><td>${esc(x.nama)}</td><td class="kl">${esc(x.kelas)}</td><td>${esc(x.mapel)} ${esc(x.tingkat)}</td><td>${tglPendek(x.hari)} S${x.ke} · ${esc(x.ruang)}</td><td>${esc(ket(x))}</td></tr>`).join("")}</tbody></table></div>
     <div class="row" style="align-items:flex-end"><label class="f">Tanggal<input type="text" id="sl-hari" value="${besok}" style="width:120px"></label><label class="f">Jam mulai<input type="text" id="sl-jam" value="07:30" style="width:80px"></label>
       <label class="f">Durasi (menit)<input type="number" id="sl-dur" value="90" style="width:90px"></label><label class="f">Ruang<select id="sl-ruang">${A.ruang.map(r=>`<option>${esc(r.kode)}</option>`).join("")}</select></label>
       <button id="btn-sl-buat">Buat sesi susulan</button></div>
     <p class="small muted">Satu sesi susulan boleh berisi mapel berbeda (setiap siswa mengerjakan naskah jadwal aslinya). Bila durasi mapel berbeda, buat sesi terpisah.</p>`;
   $("sl-tutup").onclick=()=>{$("pt-susulan").innerHTML=SL_AWAL};
-  const nPilih=()=>{$("sl-n-pilih").textContent="dipilih "+document.querySelectorAll("#pt-susulan [data-i]:checked").length};
-  $("sl-semua").onchange=e=>{document.querySelectorAll("#pt-susulan [data-i]").forEach(c=>c.checked=e.target.checked);nPilih()};
-  document.querySelectorAll("#pt-susulan [data-i]").forEach(c=>c.onchange=nPilih);
+  // ringkasan & Pilih semua mengikuti saringan Sesi asal; baris yang disembunyikan otomatis tidak dipilih
+  const tampil=()=>{const v=$("sl-sesi").value;return L.filter(x=>!v||kunciSesi(x)===v)};
+  const nPilih=()=>{const T=tampil(),nS=new Set(T.map(x=>x.nisn||x.nama+"|"+x.kelas)).size,nK=k=>T.filter(x=>kat(x)===k).length;
+    $("sl-ringkas").innerHTML=`<b>${nS} siswa</b>${nS!==T.length?` (${T.length} mapel)`:""} · tidak ada hasil ${nK("nh")} · tidak hadir ${nK("th")} · ditahan ${nK("dt")} · dipilih ${document.querySelectorAll("#pt-susulan [data-i]:checked").length}`};
+  $("sl-sesi").onchange=()=>{const v=$("sl-sesi").value;document.querySelectorAll("#pt-susulan tr[data-ss]").forEach(tr=>{const ok=!v||tr.dataset.ss===v;tr.classList.toggle("hidden",!ok);if(!ok)tr.querySelector("[data-i]").checked=false});$("sl-semua").checked=false;nPilih()};
+  $("sl-semua").onchange=e=>{document.querySelectorAll("#pt-susulan tr[data-ss]:not(.hidden) [data-i]").forEach(c=>c.checked=e.target.checked);nPilih()};
+  document.querySelectorAll("#pt-susulan [data-i]").forEach(c=>c.onchange=nPilih);nPilih();
   $("btn-sl-buat").onclick=async()=>{const pilih=[...document.querySelectorAll("#pt-susulan [data-i]:checked")].map(c=>L[+c.dataset.i]);if(!pilih.length)return toast("Pilih siswa dulu");
     const dobel=pilih.map(x=>x.nisn).filter((n,i,a)=>a.indexOf(n)!==i);if(dobel.length)return toast("Satu siswa hanya boleh satu mapel per sesi susulan; buat sesi terpisah untuk mapel lainnya.",6000);
     try{const r=await rpc("asm_sesi_tambah",{p_pin:PIN,p_asesmen:A.asesmen.id,p_hari:$("sl-hari").value.trim(),p_mulai:$("sl-jam").value.trim().replace(".",":"),p_durasi:+$("sl-dur").value,p_ruang:$("sl-ruang").value,p_tugas:pilih.map(x=>({nisn:x.nisn,naskah:x.naskah})),p_jenis:"susulan"});
       toast(`Sesi susulan dibuat: ${r.siswa} siswa, kode ${r.kode}`,6000);await muatUlang();TAB="pantau";PT_SESI=r.sesi;gambar()}catch(e){toast(e.message,6000)}}
 }catch(e){toast(e.message)}};
+
+/* ---------------- Daftar DITAHAN dari Excel (7 Des 2026) ----------------
+   Berkas dari guru: Nama, Kelas, Mapel (+ Alasan, Keterangan, Tanggal, Sesi ke- opsional), TANPA NISN/no. peserta.
+   Nama+Kelas dicocokkan dengan peserta (dinormalkan); yang tidak sama persis harus dipilih operator. Mapel dicocokkan
+   dengan mapel jadwal siswa (PAI = PAIBP, dsb.). asm_tahan_daftar: pratinjau (p_terapkan=false) lalu terapkan. */
+const normNama=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z\s]/g," ").replace(/\s+/g," ").trim();
+const normKelas=s=>{const t=String(s||"").trim().toUpperCase().replace(/\s+/g," "),m=t.match(/^(XII|XI|X|10|11|12)\s*[-./ ]?\s*(.*)$/);
+  return m?({X:"10",XI:"11",XII:"12"}[m[1]]||m[1])+"-"+m[2].replace(/[^A-Z0-9]/g,""):t.replace(/[^A-Z0-9]/g,"")};
+function miripNama(a,b){if(a===b)return 1;const bg=s=>{const t=" "+s+" ",r=[];for(let i=0;i<t.length-1;i++)r.push(t.slice(i,i+2));return r};
+  const A2=bg(a),B2=bg(b),m=new Map();let n=0;B2.forEach(x=>m.set(x,(m.get(x)||0)+1));A2.forEach(x=>{const c=m.get(x);if(c){n++;m.set(x,c-1)}});return 2*n/(A2.length+B2.length)}
+function normMapel(s){let t=" "+String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ";
+  if(/ (pai|paibp|pabp|agama|pendidikan agama)\b/.test(t))return"paibp";
+  if(/ (ppkn|pkn|pancasila|pend pancasila)\b/.test(t))return"pancasila";
+  [[/ (b|bhs|bhsa|bah) /g," bahasa "],[/ indo /g," indonesia "],[/ (ing|ingg|eng|english) /g," inggris "],[/ (mtk|mat|math) /g," matematika "],[/ tingkat lanjut | lanjutan | lanjut /g," tl "],
+   [/ (jpn|jpg) /g," jepang "],[/ lit /g," literasi "],[/ bio /g," biologi "],[/ fis /g," fisika "],[/ kim /g," kimia "],[/ eko /g," ekonomi "],[/ geo /g," geografi "],[/ sos /g," sosiologi "],[/ (inf|tik) /g," informatika "],[/ sej /g," sejarah "]]
+    .forEach(([r,g])=>{t=t.replace(r,g).replace(r,g)});
+  return t.replace(/\s+/g,"")}
+const mapelSemua=()=>[...new Set(A.naskah.map(n=>n.mapel).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
+function mapelSiswa(p){const M=new Set();A.sesi.filter(s=>!s.batal&&s.jadwal).forEach(s=>{const n=s.jadwal[p.kelompok];if(n&&NASKAH(n).mapel)M.add(NASKAH(n).mapel)});return [...M].sort((a,b)=>a.localeCompare(b,"id"))}
+function cocokMapel(isi,p){const n=normMapel(isi),C=p?mapelSiswa(p):mapelSemua();if(!n)return null;
+  let k=C.filter(m=>normMapel(m)===n);if(k.length===1)return k[0];
+  k=C.filter(m=>{const x=normMapel(m);return x.startsWith(n)||n.startsWith(x)});if(k.length===1)return k[0];
+  k=mapelSemua().filter(m=>normMapel(m)===n);return k.length===1?k[0]:null}
+let TH=null;   // {rows:[…], hasil:{i:{st,sesi}}}
+$("btn-tahan-tpl").onclick=e=>jalankanUnduh(e.target,async()=>{
+  const nama=`Templat_Daftar_Ditahan_${potongNama(A.asesmen.nama)}.xlsx`;
+  await unduhBukuXLSX({namaBerkas:nama,judulBuku:"Daftar ditahan",lembar:[{nama:"Ditahan",judul:"Daftar siswa ditahan — "+A.asesmen.nama,sub:"diisi dari daftar guru mapel",
+    info:[["Wajib","Nama, Kelas (mis. 10-6 atau X-6), Mapel — satu baris satu siswa satu mapel"],["Mapel di jadwal",mapelSemua().join(", ")],
+      ["Boleh kosong","Alasan (kosong = Tugas menunggak), Keterangan, Tanggal (YYYY-MM-DD) dan Sesi ke- (hanya bila menahan satu sesi tertentu)"]],
+    kolom:[{t:"Nama",w:34},{t:"Kelas",w:9},{t:"Mapel",w:24},{t:"Alasan",w:20},{t:"Keterangan",w:30},{t:"Tanggal",w:12},{t:"Sesi ke-",w:9}],baris:[["","","","","","",""]],beku:1,melintang:false}]});return nama});
+siapkanDrop($("drop-tahan"),$("file-tahan"),unggahTahan);
+async function unggahTahan(file){
+  try{const rows=await bacaLembar(file),pk=petaKolom(rows,["nama","kelas","mapel"]);
+    if(!pk)return toast("Kolom Nama, Kelas, dan Mapel tidak ditemukan. Pakai templat daftar ditahan.",6000);
+    const c={nama:pk.ke("nama"),kelas:pk.ke("kelas"),mapel:pk.ke("mapel"),alasan:pk.ke("alasan"),ket:pk.ke("keterangan"),tgl:pk.ke("tanggal"),sesi:pk.ke("sesi")};
+    const ambil=(r,k)=>c[k]>=0?String(r[c[k]]??"").trim():"";
+    const R=[];rows.slice(pk.i+1).forEach(r=>{const nama=ambil(r,"nama"),kelas=ambil(r,"kelas"),mapel=ambil(r,"mapel");if(!nama&&!kelas&&!mapel)return;
+      const kN=normKelas(kelas),nN=normNama(nama),PK=A.peserta.filter(p=>normKelas(p.kelas)===kN),persis=PK.filter(p=>normNama(p.nama)===nN);
+      const kand=(PK.length?PK:A.peserta).map(p=>({p,s:miripNama(nN,normNama(p.nama))})).filter(x=>x.s>=0.35).sort((a,b)=>b.s-a.s).slice(0,6).map(x=>x.p);
+      const p=persis.length===1?persis[0]:null;
+      R.push({i:R.length+1,nama,kelas,mapelIsi:mapel,alasan:ambil(r,"alasan"),ket:ambil(r,"ket"),hari:c.tgl>=0&&r[c.tgl]!==""?keTanggal(r[c.tgl]):null,ke:c.sesi>=0&&/^\d+$/.test(ambil(r,"sesi"))?+ambil(r,"sesi"):null,
+        kelasAda:PK.length>0,nisn:p?p.nisn:"",kand:p?[]:kand,mapel:cocokMapel(mapel,p)})});
+    if(!R.length)return toast("Berkas tidak berisi baris siswa.");
+    TH={rows:R,hasil:{},berkas:file.name};await pratinjauTahan()}
+  catch(e){toast("Gagal membaca berkas: "+e.message,6000)}}
+async function pratinjauTahan(terapkan){
+  const kirim=TH.rows.filter(r=>r.nisn&&r.mapel).map(r=>({i:r.i,nisn:r.nisn,mapel:r.mapel,alasan:r.alasan,ket:r.ket,hari:r.hari,ke:r.ke}));
+  try{const j=kirim.length?await rpc("asm_tahan_daftar",{p_pin:PIN,p_asesmen:A.asesmen.id,p_rows:kirim,p_terapkan:!!terapkan}):{baris:[]};
+    TH.hasil={};j.baris.forEach(b=>TH.hasil[b.i]=b);
+    if(terapkan){toast(`Diterapkan: ${j.n_tahan} siswa-mapel ditahan${j.n_lepas?`, ${j.n_lepas} yang sedang mengerjakan dilepas`:""}.`,7000);muatPantau()}
+    gambarTahan(terapkan?j:null)}
+  catch(e){toast(e.message,6000)}}
+function gambarTahan(sudah){const P=TH.rows,H=TH.hasil,ST={cocok:["td-ok",sudah?"ditahan":"akan ditahan"],selesai:["td-lewat","sudah selesai mengerjakan — dilewati"],sudah:["td-lewat","sudah ditahan"],lewat:["td-lewat","sesi sudah lewat — dilewati (masuk Susulan bila belum mengerjakan)"],tidak_ada:["td-x","mapel ini tidak ada di jadwal siswa"+" (atau tanggal/sesi tidak cocok)"]};
+  const st=r=>!r.nisn?"siswa":!r.mapel?"mapel":(H[r.i]||{}).st||"?";
+  const n=k=>P.filter(r=>st(r)===k).length,nPilih=n("siswa")+n("mapel");
+  const sesiTeks=r=>((H[r.i]||{}).sesi||[]).filter(s=>s.st==="cocok").map(s=>`${tglPendek(s.hari)} S${s.ke}`).join(", ");
+  const opsSiswa=r=>`<select data-ts="${r.i}"><option value="">— pilih siswa —</option>${r.kand.map(p=>`<option value="${esc(p.nisn)}"${p.nisn===r.nisn?" selected":""}>${esc(p.nama)} · ${esc(p.kelas||"")}</option>`).join("")}</select>`;
+  const p=nisn=>A.peserta.find(x=>x.nisn===nisn);
+  $("th-pratinjau").innerHTML=`<p class="small" style="margin:8px 0">${esc(TH.berkas)} · <b>${P.length} baris</b> · ${sudah?"ditahan":"akan ditahan"} <b class="td-ok">${n("cocok")}</b> · perlu dipilih <b class="${nPilih?"td-x":""}">${nPilih}</b> · sudah selesai ${n("selesai")} · sudah ditahan ${n("sudah")} · sesi lewat ${n("lewat")} · mapel tidak ada ${n("tidak_ada")}</p>
+    <div class="gulir" style="max-height:420px;overflow:auto"><table class="beku2 th-st"><thead><tr><th>No</th><th>Nama (berkas)</th><th>Kelas</th><th>Mapel (berkas)</th><th>Siswa</th><th>Mapel jadwal</th><th>Hasil pratinjau</th><th>Alasan · keterangan</th></tr></thead><tbody>
+    ${P.map(r=>{const s=st(r),x=r.nisn&&p(r.nisn);
+      return`<tr><td>${r.i}</td><td><b>${esc(r.nama)}</b></td><td class="kl">${esc(r.kelas)}${r.kelasAda?"":' <span class="td-x" title="Kelas ini tidak ada di peserta">?</span>'}</td><td>${esc(r.mapelIsi)}${r.hari?`<div class="small muted">${tglPendek(r.hari)}${r.ke?" S"+r.ke:""}</div>`:""}</td>
+        <td>${r.kand.length?opsSiswa(r):x?`${esc(x.nama)} <span class="small muted">${esc(x.kelas||"")}</span>`:'<span class="td-x">tidak ditemukan</span>'}</td>
+        <td>${x?`<select data-tm="${r.i}"><option value="">— pilih mapel —</option>${mapelSiswa(x).map(m=>`<option${m===r.mapel?" selected":""}>${esc(m)}</option>`).join("")}</select>`:esc(r.mapel||"—")}</td>
+        <td>${s==="siswa"?'<span class="td-x">pilih siswanya</span>':s==="mapel"?'<span class="td-x">pilih mapelnya</span>':ST[s]?`<span class="${ST[s][0]}">${ST[s][1]}</span>${s==="cocok"?`<div class="small muted">${sesiTeks(r)}</div>`:""}`:"—"}</td>
+        <td class="small">${esc(r.alasan||"Tugas menunggak")}${r.ket?" · "+esc(r.ket):""}</td></tr>`}).join("")}</tbody></table></div>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="ghost" id="th-batal">${sudah?"Tutup":"Batal"}</button>${sudah?"":`<button id="th-terapkan"${n("cocok")?"":" disabled"}>Terapkan: tahan ${n("cocok")} siswa-mapel</button>`}</div>`;
+  $("th-batal").onclick=()=>{TH=null;$("th-pratinjau").innerHTML=""};
+  if(sudah)return;
+  $("th-pratinjau").querySelectorAll("[data-ts]").forEach(sl=>sl.onchange=()=>{const r=P.find(x=>x.i===+sl.dataset.ts);r.nisn=sl.value;const x=sl.value&&p(sl.value);r.mapel=x?cocokMapel(r.mapelIsi,x):null;pratinjauTahan()});
+  $("th-pratinjau").querySelectorAll("[data-tm]").forEach(sl=>sl.onchange=()=>{const r=P.find(x=>x.i===+sl.dataset.tm);r.mapel=sl.value||null;pratinjauTahan()});
+  $("th-terapkan").onclick=async()=>{if(!await tanya(`Tahan ${n("cocok")} siswa-mapel?`,`Siswa tidak bisa mengerjakan ujian mapel itu sampai Anda menekan <b>Batalkan</b> pada siswa tersebut di Pantau. Yang sedang mengerjakan langsung dilepas (jawaban tersimpan tetap ada).${nPilih?`<br><b>${nPilih} baris belum dipilih siswanya/mapelnya</b> dan tidak ikut diterapkan.`:""}`,"Terapkan"))return;pratinjauTahan(true)}}
 
 /* ---------------- Cetak ---------------- */
 function gCetak(){

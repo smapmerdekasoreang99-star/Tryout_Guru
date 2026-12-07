@@ -444,6 +444,9 @@ button.ns-salin.ok{background:var(--good-soft);color:var(--good);border-color:va
 @media(max-width:560px){.ns-kisi{grid-template-columns:1fr}.ns-judul h2{font-size:20px}}
 .se-kel{margin:18px 0 8px}.se-kel h3{margin:0}.se-kel p{margin:2px 0 0;font-size:13px;color:var(--muted)}
 /* mode tanam: dasbor di dalam Asesmen Bersama */
+/* 7 Des 2026: di dalam bingkai (iframe memanjang mengikuti isi) tinggi tabel dibatasi tinggi jendela induk (--tg) agar tabel bergulir sendiri; judul & kolom identitas beku */
+.tanam .fz-wadah,.tanam .tbl-beku{max-height:var(--tg,600px)}
+.tanam table.rekap tr.sorot td{background:#FFF1C2!important;box-shadow:inset 0 2px 0 #C29433,inset 0 -2px 0 #C29433}
 .tanam header.top,.tanam .ds-atur,.tanam #btn-guru-out,.tanam #btn-g-sesi-baru,.tanam .ds-catatan,.tanam #hd-aksi,.tanam .staf{display:none!important}
 .pantau-to #v-sesi>.card.form h2,.pantau-to #v-sesi>.card.form>p,.pantau-to #btn-se-back,.pantau-to #btn-se-baru,.pantau-to #se-form{display:none!important}
 .tanam body{background:transparent}.tanam main,.tanam .wrap{padding-top:0!important;margin-top:0!important}
@@ -1118,8 +1121,13 @@ if(PANTAU_TO){document.documentElement.classList.add("pantau-to");
   // Bantu siswa khusus Tryout Umum (2 Des 2026): keterangan & isian cari tanpa kelas Matdas
   const sb=document.querySelector("#bantu .bt-kepala .sub");if(sb)sb.textContent="Semua sesi Tryout Umum yang berjalan · diperbarui tiap 20 detik";
   const ic=$("bt-cari");if(ic){ic.placeholder="Cari nama atau NISN siswa…";ic.setAttribute("aria-label","Cari nama atau NISN di semua sesi Tryout Umum")}}
+// ?sorot=NISN (7 Des 2026, hanya mode tanam): Lihat hasil dari Pantau Asesmen Bersama — tab Rekap siswa dibuka dan baris siswa disorot.
+const SOROT=TANAM?String(qs.get("sorot")||"").trim():"";let SOROT_SUDAH=false;
 const saringHanya=L=>HANYA.length?(L||[]).filter(p=>HANYA.includes(String(p.kode).toUpperCase())):L;
 if(TANAM){document.documentElement.classList.add("tanam");
+  {const tg=()=>{try{document.documentElement.style.setProperty("--tg",Math.max(360,(window.parent!==window?parent.innerHeight:innerHeight)-170)+"px")}catch(e){}};tg();try{parent.addEventListener("resize",tg)}catch(e){}}
+  // kolom identitas (#, Nama, NISN, Kelas) beku di Rekap siswa & Belum mengerjakan
+  addEventListener("DOMContentLoaded",()=>{const t=$("g-tabel");if(t)t.dataset.beku="4"});
   addEventListener("DOMContentLoaded",()=>document.querySelectorAll("#v-guru h2").forEach(h=>{if(h.textContent.trim()==="Dasbor guru")h.textContent="Dasbor hasil"}))}
 async function masukMenu(pin){$("m-msg").textContent="Memeriksa…";
   try{const j=await rpc("tka_masuk_guru",{p_pin:pin});
@@ -1348,7 +1356,10 @@ function renderRekap(){const rows=filtered().sort((a,b)=>(a.kelas||"").localeCom
   t.innerHTML=`<tr><th class="beku">#</th><th class="beku">Nama</th><th>NISN</th><th>Kelas</th><th>Nilai</th><th>Benar</th>${levels.map(L=>`<th>${L}</th>`).join("")}<th>Terlemah</th><th>Waktu</th><th>Keluar</th><th></th></tr>`+rows.map((r,k)=>{const it=rowItems(r),ls=levelSummary(it);const subs=[...new Set(it.map(x=>x.sub).filter(Boolean))].map(sb=>{const s=it.filter(x=>x.sub===sb);return [sb,pct(s.reduce((a,x)=>a+x.benar,0),s.length)]}).sort((a,b)=>a[1]-b[1]);
     return `<tr><td class="beku">${k+1}</td><td class="beku">${esc(r.nama)}${r.tamu?' <span class="pill warn">tamu</span>':""}${tandaHasil(r)}</td><td>${esc(r.nisn||"–")}</td><td>${esc(r.kelas)}</td><td class="n"><span class="nilai ${r.nilai>=75?"t":r.nilai>=60?"s":"r"}">${r.nilai}</span></td><td class="n">${r.benar}</td>${levels.map(L=>`<td class="n" style="white-space:nowrap"><span class="lv"><i style="width:${ls[L]??0}%"></i></span>${ls[L]??"–"}%</td>`).join("")}<td>${esc(subs[0]?subs[0][0]:"")}</td><td>${fmtT(r.durasi)}</td><td class="n">${(r.keluar||(r.log_keluar||[]).length)?`<span class="pill ${r.keluar>=5?"bad":r.keluar?"warn":""}" title="${esc((r.log_keluar||[]).map(x=>`${new Date(x.t).toLocaleTimeString("id-ID")} ${x.d} dtk${x.hitung===false?" (sekejap)":""}`).join("\n"))}">${r.keluar||0}× <span class="muted">/${(r.log_keluar||[]).length}</span></span>`:"–"}</td><td>${r.nisn?`<button class="soft kelola-only" style="padding:3px 8px;font-size:12px" data-reset="${esc(r.nisn)}" title="Hapus hasil agar siswa bisa mengulang">reset</button> `:""}<button class="danger kelola-only" style="padding:3px 8px;font-size:12px" data-del="${esc(r.id)}">hapus</button></td></tr>`}).join("");bekukan(t);
   t.querySelectorAll("[data-reset]").forEach(b=>b.onclick=async()=>{if(!confirm("Reset: hasil siswa ini dihapus dan ia boleh mengerjakan ulang. Lanjutkan?"))return;try{await rpc("tka_reset_siswa",{p_pin:PIN,p_ujian:$("g-ujian").value,p_nisn:b.dataset.reset});toast("Direset");loadGuru()}catch(e){toast("Gagal: "+e.message)}});
-  t.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Hapus hasil ini?"))return;try{await rpc("tka_delete",{p_pin:PIN,p_id:b.dataset.del});toast("Dihapus");loadGuru()}catch(e){toast("Gagal: "+e.message)}})}
+  t.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Hapus hasil ini?"))return;try{await rpc("tka_delete",{p_pin:PIN,p_id:b.dataset.del});toast("Dihapus");loadGuru()}catch(e){toast("Gagal: "+e.message)}})
+  if(SOROT){const b=[...t.querySelectorAll("[data-reset]")].find(x=>x.dataset.reset===SOROT),tr=b&&b.closest("tr");if(tr)tr.classList.add("sorot");
+    if(!SOROT_SUDAH){SOROT_SUDAH=true;const tb=document.querySelector('#v-guru .tabs [data-tab="rekap"]');if(tb&&!tb.classList.contains("on"))tb.click();
+      if(tr)setTimeout(()=>tr.scrollIntoView({block:"center"}),300);else toast("Siswa ini belum punya hasil di paket ini.")}}}
 function renderButir(){const rows=filtered(),t=$("g-butir-tabel");if(!rows.length){t.innerHTML="<tr><td class='muted'>Belum ada data.</td></tr>";return}
   const allV=[...new Set(rows.flatMap(r=>(r.varian||"").split("")))].filter(v=>v!=="?").sort();
   let h=`<tr><th>No</th><th>Sub-materi</th><th>Level</th><th>Bentuk</th><th>n</th><th>% benar</th><th>Kesukaran</th>${allV.map(v=>`<th>Var. ${v}</th>`).join("")}</tr>`;
