@@ -385,7 +385,7 @@ tr.sorot td{background:var(--emas-muda)!important}
     <div class="card kolom"><div class="kepala"><h3>Rata-rata per kelas</h3><span class="small muted">semua kelas, tidak mengikuti pilihan Kelas di atas</span></div><div class="gulir tinggi"><table id="rk-perkelas" class="beku1"></table></div></div>
     <div class="card kolom">
       <div class="kepala"><h3>Nilai per siswa <span class="small muted" id="rk-n"></span></h3><span class="rk-segar kecil" id="rk-segar2"></span>
-        <div class="row small muted rk-legenda"><span><b class="rk-kurang">68</b> di bawah batas</span><span><i class="rk-st">S</i> sakit</span><span><i class="rk-st">I</i> izin</span><span><i class="rk-st">TH</i> tidak hadir</span><span><i class="rk-st">DT</i> ditahan (tugas menunggak)</span><span><i class="rk-st">BL</i> belum mengerjakan</span><span><i class="rk-st">JD</i> terjadwal</span><span>· tidak punya mapel ini</span><span><sup>s</sup> susulan</span></div></div>
+        <div class="row small muted rk-legenda"><span><b class="rk-kurang">68</b> di bawah batas</span><span><i class="rk-st">S</i> sakit</span><span><i class="rk-st">I</i> izin</span><span><i class="rk-st">T</i> terlambat</span><span><i class="rk-st">K</i> tidak membawa kartu</span><span><i class="rk-st">TH</i> tidak hadir</span><span><i class="rk-st">DT</i> ditahan (tugas menunggak)</span><span><i class="rk-st">BL</i> belum mengerjakan</span><span><i class="rk-st">JD</i> terjadwal</span><span>· tidak punya mapel ini</span><span><sup>s</sup> susulan</span></div></div>
       <div class="rk-saring small">
         <label class="f">Keterangan<select id="rk-st-saring"><option value="">Semua siswa</option><option value="kurang">Di bawah batas tuntas</option><option value="perlu">Perlu susulan (S, I, TH, DT, BL)</option><option value="tidak_hadir">Tidak hadir (S, I, TH)</option><option value="ditahan">Ditahan (DT)</option><option value="belum">Belum mengerjakan (BL)</option><option value="sus">Sudah ikut susulan</option></select></label>
         <label class="f">Mapel ditampilkan<select id="rk-mp"></select></label>
@@ -548,7 +548,7 @@ async function gRekap(paksa){
   catch(e){$("rk-angka").innerHTML=`<p class="small"><span class="pill bad">${esc(e.message)}</span></p>`;return false}}
 // 7 Des 2026: tingkat dari nama kelas (10-6, X-6, XII IPA 1 …); kode tidak hadir menurut alasan (S sakit, I izin, TH lainnya)
 const tingkatKelas=k=>{const m=String(k||"").trim().toUpperCase().match(/^(XII|XI|X|10|11|12)(?![0-9])/);return m?({X:"10",XI:"11",XII:"12"}[m[1]]||m[1]):""};
-const kodeRK=c=>c.st==="tidak_hadir"?(/^sakit/i.test(c.al||"")?"S":/^izin/i.test(c.al||"")?"I":"TH"):RK_KODE[c.st];
+const kodeRK=c=>c.st==="tidak_hadir"?(/^sakit/i.test(c.al||"")?"S":/^izin/i.test(c.al||"")?"I":/^terlambat/i.test(c.al||"")?"T":/^tidak membawa kartu/i.test(c.al||"")?"K":"TH"):RK_KODE[c.st];   // 8 Des 2026: T = terlambat, K = tidak membawa kartu
 const RK_SARING={kurang:"di bawah batas tuntas",perlu:"perlu susulan",tidak_hadir:"tidak hadir",ditahan:"ditahan",belum:"belum mengerjakan",sus:"sudah ikut susulan"};
 function rkData(){
   const M=RK.mapel.map(m=>m.mapel),kkm=rkKkm(),ft=$("rk-tingkat").value,fk=$("rk-kelas").value,q=$("rk-cari").value.trim().toLowerCase(),fs=$("rk-st-saring").value,fm=$("rk-mp").value;
@@ -608,7 +608,7 @@ $("rk-xlsx").onclick=e=>jalankanUnduh(e.target,async()=>{
   const nama=`Rekap_Nilai_${potongNama(RK.asesmen.nama)}${ft&&!fk?"_Kelas"+ft:""}${fk?"_"+potongNama(fk):""}${fm?"_"+potongNama(fm):""}${fs?"_"+potongNama(RK_SARING[fs]):""}_${tglBerkas()}.xlsx`;
   const info=[["Asesmen",RK.asesmen.nama],["Kelas",fk||(ft?"Semua kelas "+ft:"Semua kelas")],["Batas tuntas",String(kkm)],
     ...(fs||fm||q?[["Saringan",[fs?"Keterangan: "+RK_SARING[fs]:"",fm?"Mapel: "+fm:"",q?"Cari: "+q:""].filter(Boolean).join(" · ")+` (${S.length} dari ${semua.length} siswa)`]]:[]),
-    ["Keterangan","S = sakit · I = izin · TH = tidak hadir · DT = ditahan (tugas menunggak) · BL = belum mengerjakan · JD = terjadwal · – = tidak punya mapel ini"]];
+    ["Keterangan","S = sakit · I = izin · T = terlambat · K = tidak membawa kartu · TH = tidak hadir · DT = ditahan (tugas menunggak) · BL = belum mengerjakan · JD = terjadwal · – = tidak punya mapel ini"]];
   const merah=v=>typeof v==="number"&&v<kkm?{warna:XL.merah,tebal:true}:null;
   await unduhBukuXLSX({namaBerkas:nama,judulBuku:"Rekap nilai",lembar:[
     {nama:"Nilai per siswa",judul:"Rekap nilai semua mapel",sub:RK.asesmen.nama,info,beku:2,
@@ -1072,7 +1072,7 @@ function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;
   if(pgX.length)u.push([3,`<details data-pg${PG_BUKA?" open":""}><summary>Layar pengawas tidak terhubung: ${pgX.length} dari ${P.ruang.length} ruang</summary><span class="small">${pgX.map(r=>esc(r.ruang)+(r.pengawas_kabar?" (terputus "+laluTeks(r.pengawas_kabar)+")":"")).join(", ")}. Siswa tetap bisa mengerjakan.</span></details>`,null]);
   if(PT_SISA)u.push([0.4,`<b>${esc(PT_SISA.nama)}: ${PT_SISA.n} siswa belum terkirim saat layar pindah</b><div class="row" style="margin-top:4px"><button class="mini" data-ks="${PT_SISA.id}">Lihat ${esc(PT_SISA.nama)}</button></div>`,null]);
   P.ruang.forEach(r=>{
-    const blm=(per[r.ruang]||[]).filter(x=>x.status==="belum"&&!x.dilepas).length;if(blm&&kini>Date.parse(s.tutup_pintu)&&kini<akhir)u.push([2,`<b>${esc(r.ruang)}: ${blm} siswa belum masuk</b><br>Pintu sudah ditutup. Pengawas: tandai tidak hadir atau Izinkan masuk.`,null])});
+    const blm=(per[r.ruang]||[]).filter(x=>x.status==="belum"&&!x.dilepas).length;if(blm&&kini>Date.parse(s.tutup_pintu)&&kini<akhir)u.push([2,`<b>${esc(r.ruang)}: ${blm} siswa belum masuk</b><br>Pintu sudah ditutup. Pengawas: tandai tidak hadir atau Buka akses.`,null])});
   // 6 Des 2026: menjelang soal terbuka, operator menghubungi pengawas ruang yang tertinggal (lewat grup)
   if(kini<mulai&&mulai-kini<=300000)P.ruang.forEach(r=>{const LS=per[r.ruang]||[],b=LS.filter(x=>x.status==="belum").length,t=LS.filter(x=>x.status==="tunggu"&&!x.siap).length;
     if(b||t)u.push([2,`<b>${esc(r.ruang)}: ${[b?b+" siswa belum masuk":"",t?t+" soal belum siap":""].filter(Boolean).join(", ")}</b><br>Soal terbuka ${jam(s.mulai)}. Hubungi pengawas ruang ini.`,null])});
@@ -1090,13 +1090,17 @@ function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;
   gambarCari();
   $("pt-jejak").innerHTML=P.jejak.map(j=>`<tr><td style="white-space:nowrap">${waktuPendek(j.waktu)}</td><td>${esc(j.oleh)}</td><td>${esc(j.aksi)}</td><td class="small muted">${esc(ringkasRinci(j.rinci))}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">Belum ada.</td></tr>';
 }
-const JUDUL_AKSI={buka_kunci:"Buka kunci",lepas:"Lepas",tambah:"Tambah waktu",izin:"Izinkan masuk",tidak_hadir:"Tidak hadir",hadir:"Batalkan",tutup:"Tutup ujian siswa",tahan:"Tahan (tugas menunggak)"};
+const JUDUL_AKSI={buka_kunci:"Buka kunci",lepas:"Lepas",tambah:"Tambah waktu",izin:"Buka akses",tidak_hadir:"Tidak hadir",hadir:"Batalkan",tutup:"Tutup ujian siswa",tahan:"Tahan (tugas menunggak)"};
 // Sebelum Lepas: berapa jawaban yang sudah sampai di server
 function ketLepas(x){if(!x)return"";const putus=x.kabar&&Date.now()+PT_OFF-Date.parse(x.kabar)>90000;return`<b>${x.terjawab||0} dari ${x.n_soal??"?"} jawaban sudah ada di server</b> dan ikut ke HP baru.<br>`+(putus?`<b class="rk-kurang">HP ini tidak terhubung sejak ${laluTeks(x.kabar)} lalu.</b> Jawaban terbarunya mungkin belum terkirim. Cocokkan dulu dengan siswa.<br>`:"Bila siswa baru saja menjawab, tunggu sekitar 1 menit dulu.<br>")}
 async function aksiSiswa(a,nisn,ruang,menit){const sid=PT.sesi.id,x=PT.siswa.find(s=>s.nisn===nisn);
   if(x&&a==="hasil")return lihatHasil(x);
   if(x&&a==="tidak_hadir")return tidakHadir(x);
   if(x&&a==="hadir"&&x.status==="tidak_hadir")return batalTidakHadir(x);
+  if(a==="reset"){const sisa=Date.parse(PT.sesi.akhir)+((x&&x.tambah)||0)*60000-(Date.now()+PT_OFF);
+    if(!await tanya("Reset hasil — "+(x?x.nama:nisn)+(x&&x.mapel?" ("+x.mapel+")":"")+"?",`<b>Nilai siswa ini di sesi ini dihapus</b>, tetapi <b>jawabannya disimpan</b>: saat masuk lagi, jawaban lama dimuat dan siswa tinggal melanjutkan atau memperbaiki, lalu Kumpulkan lagi. Hasil sesi lain tidak tersentuh.<br>
+      Siswa otomatis <b>dibuka aksesnya lagi</b> (walau pintu sudah ditutup) dengan nomor peserta dan kode ruang (bukan tombol "lihat hasil" di layarnya), dengan <b>sisa waktu sesi</b>${sisa>0?" (± "+Math.ceil(sisa/60000)+" menit)":""}; tambah menit bila perlu.${sisa<=0?"<br><b>Sesi ini sudah berakhir</b>: siswa masuk daftar Susulan.":""}`,"Reset hasil"))return;
+    try{const r=await rpc("asm_reset_hasil",{p_pin:PIN,p_sesi:sid,p_nisn:nisn});toast(`Hasil ${x?x.nama:nisn} direset${r.nilai_lama!=null?" (nilai lama "+r.nilai_lama+")":""}${r.sesi_berakhir?"; sesi sudah berakhir → masuk daftar Susulan":"; siswa bisa masuk lagi"+(r.n_jawaban?" ("+r.n_jawaban+" jawaban lama akan dimuat)":"")}`,8000);muatPantau();segarSusulan()}catch(e){toast(e.message,7000)}return}
   if(a==="keluarkan"){const sisa=PT.siswa.length-1;
     if(!await tanya("Keluarkan dari sesi ini — "+(x?x.nama:nisn)+(x&&x.mapel?" ("+x.mapel+")":"")+"?","Siswa dihapus dari sesi "+PT.sesi.jenis+" ini dan <b>kembali ke daftar Susulan</b>, sehingga bisa dijadwalkan di sesi lain."+(sisa<=0?"<br><b>Ini siswa terakhir: sesi otomatis dibatalkan.</b>":""),"Keluarkan"))return;
     try{const r=await rpc("asm_sesi_keluarkan",{p_pin:PIN,p_sesi:sid,p_nisn:nisn});toast((x?x.nama:nisn)+" dikeluarkan"+(r.batal?"; sesi kosong sehingga dibatalkan":""),6000);muatPantau();segarSusulan()}catch(e){toast(e.message,6000)}return}
@@ -1116,10 +1120,10 @@ async function aksiSesi(a){const s=PT.sesi;let menit=null;
   try{const r=await rpc("asm_sesi_ubah",{p_pin:PIN,p_sesi:s.id,p_aksi:a,p_menit:menit});toast(a==="kumpulkan"?`${r.n} simpanan dikumpulkan`:"Tersimpan");muatPantau();if(a==="batal"||a==="aktifkan"){await muatUlang();segarSusulan()}}catch(e){toast(e.message,6000)}}
 const tombolSiswa=x=>{const ak=[];if(x.status==="terkunci")ak.push(`<button class="mini" data-la="buka_kunci" data-n="${x.nisn}">Buka kunci</button>`);
       if(["kerja","keluar","terkunci","diam","tunggu"].includes(x.status))ak.push(`<button class="ghost mini" data-la="lepas" data-n="${x.nisn}">Lepas</button>`,`<button class="ghost mini" data-la="tambah" data-n="${x.nisn}">+5</button>`,`<button class="ghost mini" data-la="menit" data-n="${x.nisn}" title="Tambah waktu dengan jumlah menit pilihan">+…</button>`,`<button class="ghost mini" data-la="tutup" data-n="${x.nisn}">Tutup</button>`,`<button class="ghost mini" data-la="tahan" data-n="${x.nisn}">Tahan</button>`);
-      if(x.status==="belum"){ak.push(`<button class="ghost mini" data-la="izin" data-n="${x.nisn}">Izinkan</button>`,...(x.dilepas?[]:[`<button class="ghost mini" data-la="tidak_hadir" data-n="${x.nisn}">Tidak hadir</button>`]),`<button class="ghost mini" data-la="tahan" data-n="${x.nisn}">Tahan</button>`)}
+      if(x.status==="belum"){ak.push(`<button class="ghost mini" data-la="izin" data-n="${x.nisn}" title="Siswa terlambat boleh masuk walau pintu sudah ditutup (bukan izin tidak hadir)">Buka akses</button>`,...(x.dilepas?[]:[`<button class="ghost mini" data-la="tidak_hadir" data-n="${x.nisn}">Tidak hadir</button>`]),`<button class="ghost mini" data-la="tahan" data-n="${x.nisn}">Tahan</button>`)}
       if(x.status==="tidak_hadir"||x.status==="ditahan")ak.push(`<button class="ghost mini" data-la="hadir" data-n="${x.nisn}">Batalkan</button>`);
       if(PT&&PT.sesi&&PT.sesi.jenis!=="jadwal"&&((x.status==="belum"&&!x.dilepas)||x.status==="tidak_hadir"))ak.push(`<button class="ghost mini" data-la="keluarkan" data-n="${x.nisn}" title="Keluarkan dari sesi susulan ini; siswa kembali ke daftar Susulan">Keluarkan</button>`);
-      if(["selesai","ditutup"].includes(x.status))ak.push(`<button class="ghost mini" data-la="hasil" data-n="${x.nisn}" title="Buka Hasil Siswa paket milik siswa ini (untuk Reset)">Lihat hasil</button>`);
+      if(["selesai","ditutup"].includes(x.status))ak.push(`<button class="ghost mini" data-la="hasil" data-n="${x.nisn}" title="Buka Hasil Siswa paket milik siswa ini">Lihat hasil</button>`,`<button class="ghost mini" data-la="reset" data-n="${x.nisn}" title="Hapus hasil sesi ini agar siswa bisa mengerjakan ulang (misalnya tak sengaja menekan Kumpulkan)">Reset</button>`);
   return ak.join("")};
 /* 7 Des 2026 (kasus layar kosong ASAS Senin): Lihat hasil → tab Hasil Siswa pada paket milik siswa (mapel/tingkatnya), baris siswa disorot */
 let H_SOROT=null;
@@ -1129,13 +1133,13 @@ function lihatHasil(x){const n=NASKAH(x.naskah);if(!n.paket)return toast("Naskah
 /* 7 Des 2026: Tidak hadir dengan alasan, sekali tandai untuk sesi berikutnya (asm_tidak_hadir). Susulan tetap diputuskan operator. */
 async function tidakHadir(x){const s=PT.sesi,besok=new Date(Date.parse(s.hari+"T12:00:00+07:00")+864e5).toLocaleDateString("sv-SE",WIB);
   const p=tanya("Tidak hadir — "+x.nama+(x.mapel?" ("+x.mapel+")":""),`<div class="pilih-al"><b>Alasan</b>
-      <label><input type="radio" name="th-al" value="Sakit" checked> Sakit</label><label><input type="radio" name="th-al" value="Izin"> Izin</label><label><input type="radio" name="th-al" value="Tanpa keterangan"> Tanpa keterangan</label></div>
+      <label><input type="radio" name="th-al" value="Sakit" checked> Sakit</label><label><input type="radio" name="th-al" value="Izin"> Izin</label><label><input type="radio" name="th-al" value="Terlambat"> Terlambat</label><label><input type="radio" name="th-al" value="Tidak membawa kartu"> Tidak membawa kartu</label><label><input type="radio" name="th-al" value="Tanpa keterangan"> Tanpa keterangan</label></div>
     <div class="pilih-al"><b>Berlaku untuk</b>
       <label><input type="radio" name="th-ck" value="sesi"> Sesi ini saja</label>
       <label><input type="radio" name="th-ck" value="hari" checked> Sesi ini dan semua sesi sisa hari ini</label>
       <label><input type="radio" name="th-ck" value="sampai"> Sampai tanggal <input type="date" id="th-sampai" value="${besok}" min="${s.hari}" style="width:auto;padding:4px 6px"></label></div>
     <span class="small">Sesi yang sudah dikerjakan, sudah bernilai, atau ditahan tidak diubah. Siswa masuk daftar <b>Susulan</b>; sesi susulan tetap Anda buat sendiri.</span>`,"Tandai tidak hadir");
-  document.querySelectorAll('input[name="th-al"]').forEach(r=>r.onchange=()=>{const c=document.querySelector(`input[name="th-ck"][value="${r.value==="Tanpa keterangan"?"sesi":"hari"}"]`);if(c)c.checked=true});
+  document.querySelectorAll('input[name="th-al"]').forEach(r=>r.onchange=()=>{const c=document.querySelector(`input[name="th-ck"][value="${r.value==="Tanpa keterangan"||r.value==="Terlambat"||r.value==="Tidak membawa kartu"?"sesi":"hari"}"]`);if(c)c.checked=true});
   $("th-sampai").onfocus=()=>{document.querySelector('input[name="th-ck"][value="sampai"]').checked=true};
   if(!await p)return;
   const al=document.querySelector('input[name="th-al"]:checked').value,ck=document.querySelector('input[name="th-ck"]:checked').value,sampai=$("th-sampai").value||null;
@@ -1197,7 +1201,7 @@ function tutupLaciStatus(){PT_ST=null;const l=$("laci-status");if(l)l.remove()}
 function ketJamSiswa(x){return x.status==="belum"&&x.dilepas?"dilepas "+jam(x.dilepas):x.status==="selesai"||x.status==="ditutup"?(x.selesai_pada?"selesai "+jam(x.selesai_pada):""):x.masuk?"masuk "+jam(x.masuk):""}
 function teksGrup(L){const per={};L.forEach(x=>(per[x.ruang]=per[x.ruang]||[]).push(x));const kini=Date.now()+PT_OFF;
   return `${PT_ST.map(k=>STS[k]).join(" / ")} — ${ptNama(PT.sesi)} ${tglPendek(PT.sesi.hari)} (${jam(new Date(kini).toISOString())})\n`+
-    Object.keys(per).sort((a,b)=>a.localeCompare(b,"id",{numeric:true})).map(r=>per[r].map(x=>`${r} – ${x.nama} (${x.kelas||"?"}, ${x.mapel}): ${ketSts(x).replace(/&amp;/g,"&")}${["diam","kerja","keluar","terkunci"].includes(x.status)&&x.kabar?" "+laluTeks(x.kabar):""}`).join("\n")).join("\n")}
+    Object.keys(per).sort((a,b)=>a.localeCompare(b,"id",{numeric:true})).map(r=>per[r].map(x=>`${/^ruang/i.test(r)?r:"Ruang "+r} – ${x.nama} (${x.kelas||"?"}, ${x.mapel}): ${ketSts(x).replace(/&amp;/g,"&")}${["diam","kerja","keluar","terkunci"].includes(x.status)&&x.kabar?" "+laluTeks(x.kabar):""}`).join("\n")).join("\n")}
 function gambarLaciStatus(){if(!PT_ST||!PT||!PT.sesi)return tutupLaciStatus();
   let el=$("laci-status");
   if(!el){el=document.createElement("div");el.id="laci-status";el.className="laci";document.body.appendChild(el);el.onclick=e=>{if(e.target===el)tutupLaciStatus()};

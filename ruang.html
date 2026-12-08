@@ -241,7 +241,7 @@ function detak(){if(!DATA||!DATA.sesi)return;gambarKabar();cekPindah();const kin
   let tahap,j,ket;
   if(kini<pintu){tahap="Belum dibuka";j=durasi(pintu-kini);ket=`Pintu masuk dibuka pukul ${jam(s.pintu)}, soal terbuka ${jam(s.mulai)}.`}
   else if(kini<mulai){tahap="Pintu dibuka";j=durasi(mulai-kini);ket=`Siswa masuk sekarang. Soal terbuka serentak pukul ${jam(s.mulai)}.`}
-  else if(kini<akhir){tahap=DATA.jeda?"DIJEDA":"Berjalan";j=durasi(akhir-kini);ket=`Sisa waktu (selesai ${jam(DATA.akhir)}).`+(kini<Date.parse(s.tutup_pintu)?` Pintu masuk ditutup ${jam(s.tutup_pintu)}.`:" Pintu masuk sudah ditutup — siswa terlambat perlu Izinkan masuk.")}
+  else if(kini<akhir){tahap=DATA.jeda?"DIJEDA":"Berjalan";j=durasi(akhir-kini);ket=`Sisa waktu (selesai ${jam(DATA.akhir)}).`+(kini<Date.parse(s.tutup_pintu)?` Pintu masuk ditutup ${jam(s.tutup_pintu)}.`:" Pintu masuk sudah ditutup — siswa terlambat perlu Buka akses.")}
   else{tahap="Selesai";j="—";ket="Waktu sesi sudah habis. Jawaban yang belum dikumpulkan terkirim otomatis."}
   $("l-tahap").textContent=tahap;$("l-jam").textContent=j;$("l-ket").textContent=ket;
   if($("penuh").classList.contains("hidden"))return;$("pn-ket").textContent=tahap+" · "+j}
@@ -266,10 +266,10 @@ function gambar(){const r=DATA;$("l-asesmen").textContent=r.asesmen?r.asesmen.na
     const ak=[];
     if(x.status==="terkunci")ak.push(`<button class="mini" data-a="buka_kunci" data-n="${x.nisn}">Buka kunci</button>`);
     if(["kerja","keluar","terkunci","diam","tunggu"].includes(x.status))ak.push(`<button class="ghost mini" data-a="lepas" data-n="${x.nisn}">Lepas</button>`,`<button class="ghost mini" data-a="tambah" data-n="${x.nisn}">+5 mnt</button>`,`<button class="bahaya mini" data-a="tutup" data-n="${x.nisn}">Tutup</button>`,`<button class="ghost mini" data-a="tahan" data-n="${x.nisn}">Tahan</button>`);
-    if(x.status==="belum"){if(kini>Date.parse(r.sesi.tutup_pintu)&&!x.izin&&!x.dilepas)ak.push(`<button class="mini" data-a="izin" data-n="${x.nisn}">Izinkan masuk</button>`);if(!x.dilepas)ak.push(`<button class="ghost mini" data-a="tidak_hadir" data-n="${x.nisn}">Tidak hadir</button>`);ak.push(`<button class="ghost mini" data-a="tahan" data-n="${x.nisn}">Tahan</button>`)}
+    if(x.status==="belum"){if(kini>Date.parse(r.sesi.tutup_pintu)&&!x.izin&&!x.dilepas)ak.push(`<button class="mini" data-a="izin" data-n="${x.nisn}" title="Siswa terlambat boleh masuk walau pintu sudah ditutup (bukan izin tidak hadir)">Buka akses</button>`);if(!x.dilepas)ak.push(`<button class="ghost mini" data-a="tidak_hadir" data-n="${x.nisn}">Tidak hadir</button>`);ak.push(`<button class="ghost mini" data-a="tahan" data-n="${x.nisn}">Tahan</button>`)}
     if(x.status==="tidak_hadir"||x.status==="ditahan")ak.push(`<button class="ghost mini" data-a="hadir" data-n="${x.nisn}">Batalkan</button>`);
     const sisa=x.batas&&!["selesai","ditutup","belum","tidak_hadir","ditahan"].includes(x.status)?durasi(Date.parse(x.batas)-kini):"—";
-    return`<tr class="${perlu?"perlu":""}"><td>${esc(x.no||"")}</td><td><b>${esc(x.nama)}</b><div class="small muted">${esc(x.kelas||"")}${x.izin?" · diizinkan terlambat":""}${x.tambah?` · +${x.tambah} mnt`:""}</div></td>
+    return`<tr class="${perlu?"perlu":""}"><td>${esc(x.no||"")}</td><td><b>${esc(x.nama)}</b><div class="small muted">${esc(x.kelas||"")}${x.izin?" · akses dibuka (terlambat)":""}${x.tambah?` · +${x.tambah} mnt`:""}</div></td>
       <td>${esc(x.mapel)}</td><td><span class="pill ${x.dilepas?"p-keluar":st[1]}">${x.dilepas?`Dilepas ${jam(x.dilepas)}, belum masuk lagi`:st[0]}</span></td>
       <td>${["belum","tidak_hadir","ditahan"].includes(x.status)?"—":`${x.terjawab}/${x.n_soal??"?"}`}</td><td>${sisa}</td>
       <td>${x.keluar?`<span class="pill ${x.keluar>=3?"p-terkunci":"p-keluar"}">${x.keluar}×</span>`:"0"}</td>
@@ -277,7 +277,7 @@ function gambar(){const r=DATA;$("l-asesmen").textContent=r.asesmen?r.asesmen.na
       <td><div class="aksi">${ak.join("")}</div></td></tr>`}).join("")||'<tr><td colspan="9" class="muted">Tidak ada siswa di ruang ini untuk sesi ini.</td></tr>';
   document.querySelectorAll("#l-siswa [data-a]").forEach(b=>b.onclick=()=>aksi(b.dataset.a,b.dataset.n));
 }
-const JUDUL={buka_kunci:"Buka kunci",lepas:"Lepas",tambah:"Tambah 5 menit",izin:"Izinkan masuk terlambat",tidak_hadir:"Tandai tidak hadir",hadir:"Batalkan",tutup:"Tutup ujian siswa",tahan:"Tahan (tugas menunggak)"};
+const JUDUL={buka_kunci:"Buka kunci",lepas:"Lepas",tambah:"Tambah 5 menit",izin:"Buka akses (terlambat)",tidak_hadir:"Tandai tidak hadir",hadir:"Batalkan",tutup:"Tutup ujian siswa",tahan:"Tahan (tugas menunggak)"};
 const PENJELASAN={lepas:"Siswa bisa masuk lagi dari HP lain dengan nomor peserta dan kode ruang. Waktu tetap berjalan.",
   tutup:"Ujian siswa ini langsung diakhiri dan jawaban yang tersimpan dinilai. Pakai hanya untuk kecurangan yang terbukti.",
   tidak_hadir:"Siswa otomatis masuk daftar susulan. Bila ternyata datang, tekan Batalkan.",
