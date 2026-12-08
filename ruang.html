@@ -215,8 +215,8 @@ const hariWIB=x=>new Date(x).toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"
 async function muatHari(){const ru=RUANG;HARI_T=Date.now();try{const P=await rpc("asm_pantau",{p_pin:PIN,p_asesmen:AS.id,p_sesi:null});if(ru!==RUANG)return;
   const kini=Date.parse(P.sekarang);HARI=(P.hari_ini||[]).filter(x=>!x.batal&&hariWIB(x.mulai)===hariWIB(kini)).sort((a,b)=>Date.parse(a.mulai)-Date.parse(b.mulai));
   if(DATA){gambarSesi();cekPindah()}}catch(e){}}
-const daftarSesi=()=>HARI.filter(x=>!TAK_DIPAKAI.has(x.id));
-const namaSesi=s=>s.jenis&&s.jenis!=="jadwal"?"Sesi "+s.ke+" ("+s.jenis+")":"Sesi "+s.ke;
+const daftarSesi=()=>HARI.filter(x=>!TAK_DIPAKAI.has(x.id)&&!(x.rantai&&x.rantai_ke>1));   // 8 Des malam: susulan berantai = satu pilihan
+const namaSesi=s=>s.rantai?(()=>{const K=HARI.filter(y=>y.rantai===s.rantai).map(y=>y.ke),a=Math.min(s.ke,...K),b=Math.max(s.ke,...K);return "Susulan berantai (Sesi "+a+(b>a?"–"+b:"")+")"})():s.jenis&&s.jenis!=="jadwal"?"Sesi "+s.ke+" ("+s.jenis+")":"Sesi "+s.ke;
 const sesiLanjut=()=>DATA&&DATA.sesi?daftarSesi().find(x=>Date.parse(x.mulai)>Date.parse(DATA.sesi.mulai)&&Date.parse(x.pintu)<=Date.now()+OFF):null;
 const sibuk=()=>!$("tanya").classList.contains("hidden")||!!$("pesan").value.trim();
 function cekPindah(){if(!DATA||!DATA.sesi)return;const kini=Date.now()+OFF,akhir=Date.parse(DATA.akhir);
