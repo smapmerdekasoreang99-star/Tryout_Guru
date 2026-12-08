@@ -209,6 +209,7 @@ h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
 .sl-isian label.f input,.sl-isian label.f select{height:38px;box-sizing:border-box}
 .sl-isian .sl-tuj{flex:1 1 280px}.sl-isian .sl-tuj select{width:100%}
 .sl-rencana{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--info-soft);font-size:13.5px;line-height:1.55}
+.sl-tahan td{background:#FFF6E5}.sl-tahan-t{color:#A35200}
 .sl-rencana:empty{display:none}.sl-rencana:has(.td-x){background:var(--bad-soft)}
 .sl-kaki{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 18px;flex-wrap:wrap;margin-top:12px}
 .sl-kaki p{margin:0;flex:1 1 360px;font-size:12.5px;color:var(--tinta-2)}
@@ -252,6 +253,10 @@ tr.sorot td{background:var(--emas-muda)!important}
 .th-st{font-size:12px}.th-st td{vertical-align:middle}.td-ok{color:var(--good);font-weight:700}.td-x{color:var(--bad);font-weight:700}.td-lewat{color:var(--tinta-2)}
 @media (max-width:1000px){.langkah{grid-template-columns:repeat(2,minmax(0,1fr))}.aturan{grid-template-columns:minmax(0,1fr)}.umpan-wadah{order:-1}}
 @media (max-width:640px){.wrap{padding:12px 12px 56px}.langkah .lk:last-child{grid-column:1/-1}.aksi-sesi>div{width:100%}.aksi-sesi .row button{flex:1 1 130px}.tabs button span{display:inline}.tabs{margin-left:-12px;margin-right:-12px;border-radius:0;border-left:0;border-right:0}.hal-t{flex-basis:200px}.hal-aksi{margin-left:0;width:100%}.hal-aksi button{flex:1}.pt-sisa{text-align:left}.aksi-sesi .akhiri{margin-left:0}header.top .kanan{margin-left:0}header.top .kanan a,header.top .kanan button{padding:6px 9px}.card{padding:15px}.umpan{max-height:340px}}
+/* 8 Des 2026: Lihat hasil dari Pantau — tanda tunggu sampai tabel siswa siap */
+.h-tunggu{display:flex;align-items:center;gap:10px;padding:14px 4px;color:var(--muted,#6b6257);font-size:14px}
+.h-tunggu .putar{width:18px;height:18px;border-radius:50%;border:3px solid #e6dccb;border-top-color:#c29433;animation:h-putar .8s linear infinite}
+@keyframes h-putar{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -428,7 +433,7 @@ tr.sorot td{background:var(--emas-muda)!important}
     </div>
     <div class="card kolom">
       <div class="kepala"><h3>Daftar ditahan dari guru</h3><button class="ghost mini" id="btn-tahan-tpl">Unduh templat</button></div>
-      <details class="bantuan"><summary>Cara memakai</summary><div><ul><li>Kumpulkan daftar dari guru mapel: <b>Nama</b>, <b>Kelas</b>, <b>Mapel</b>. Alasan boleh kosong (dianggap <i>Tugas menunggak</i>); Keterangan boleh diisi.</li><li>Sistem mencari sesi mapel itu untuk setiap siswa. <b>Tanggal</b> dan <b>Sesi ke-</b> hanya perlu diisi bila ingin menahan satu sesi tertentu.</li><li>Unggah, periksa pratinjau, lalu tekan <b>Terapkan</b>. Nama yang tidak sama persis harus dipilih sendiri; tidak ada yang diterapkan diam-diam.</li><li>Siswa yang sudah selesai mengerjakan mapel itu dilewati. Bila tugasnya sudah beres, tekan <b>Batalkan</b> pada siswa itu di Pantau: ia langsung boleh masuk walau pintu sudah ditutup.</li><li>Kasus satu-dua siswa tetap lewat <b>Cari siswa</b> → <b>Tahan</b>.</li></ul></div></details>
+      <details class="bantuan"><summary>Cara memakai</summary><div><ul><li>Kumpulkan daftar dari guru mapel: <b>Nama</b>, <b>Kelas</b>, <b>Mapel</b>. Alasan boleh kosong (dianggap <i>Tugas menunggak</i>); Keterangan boleh diisi.</li><li>Sistem mencari sesi mapel itu untuk setiap siswa. <b>Tanggal</b> dan <b>Sesi ke-</b> hanya perlu diisi bila ingin menahan satu sesi tertentu.</li><li>Unggah, periksa pratinjau, lalu tekan <b>Terapkan</b>. Nama yang tidak sama persis harus dipilih sendiri; tidak ada yang diterapkan diam-diam.</li><li>Siswa yang sudah selesai mengerjakan mapel itu dilewati. Bila tugasnya sudah beres, tekan <b>Batalkan</b> pada siswa itu di Pantau: ia langsung boleh masuk walau pintu sudah ditutup, dan tidak ditahan lagi di sesi-sesi berikutnya.</li><li>Tahan dan Batalkan di Pantau berlaku untuk sesi itu <b>dan sesi-sesi berikutnya</b> (status ditahan siswa dilihat dari sesi terakhirnya).</li><li>Kasus satu-dua siswa tetap lewat <b>Cari siswa</b> → <b>Tahan</b>.</li></ul></div></details>
       <div class="drop" id="drop-tahan"><p><b>Seret berkas Excel daftar ditahan ke sini</b> atau <label>pilih berkas<input type="file" id="file-tahan" accept=".xlsx,.xls,.csv" class="hidden"></label></p></div>
       <div id="th-pratinjau"></div>
     </div>
@@ -634,7 +639,14 @@ function gHasil(){const box=$("h-isi"),kode=[...new Set(A.naskah.map(n=>n.paket)
   const sr=H_SOROT&&kode.includes(H_SOROT.paket)?H_SOROT:null;H_SOROT=null;
   const src=`index.html?guru&tanam=1&hanya=${encodeURIComponent(kode.join(","))}&dasbor=${encodeURIComponent(sr?sr.paket:kode[0])}${sr?"&sorot="+encodeURIComponent(sr.nisn):""}`;
   if(src===H_SRC&&box.querySelector("iframe"))return;   // jangan memuat ulang dasbor setiap ringkasan diperbarui
-  H_SRC=src;box.innerHTML=`<iframe id="h-frame" src="${src}" title="Hasil siswa" style="width:100%;min-height:600px;border:0;display:block"></iframe>`;
+  H_SRC=src;box.innerHTML=(sr?`<div id="h-tunggu" class="h-tunggu"><span class="putar"></span>Membuka hasil <b>${esc(sr.nama||"siswa")}</b>…</div>`:"")+`<iframe id="h-frame" src="${src}" title="Hasil siswa" style="width:100%;min-height:600px;border:0;display:block${sr?";visibility:hidden":""}"></iframe>`;
+  // 8 Des 2026: Lihat hasil dari Pantau — bingkai disembunyikan sampai index.html selesai membuka Rekap siswa & menggulir ke
+  // barisnya (pesan "sorot-siap"), lalu tampil sekaligus dengan tabel tepat di layar. Batas tunggu 10 detik.
+  if(sr){const tampil=m=>{const f=$("h-frame"),w=$("h-tunggu");if(!f||f.style.visibility!=="hidden")return;if(w)w.remove();
+      f.style.height=((m&&m.tinggi)||600)+"px";f.style.visibility="";
+      if(m&&m.atas!=null)window.scrollTo({top:Math.max(0,f.getBoundingClientRect().top+scrollY+m.atas-90)})};
+    const dengar=e=>{if(e.origin!==location.origin||!e.data||e.data.jenis!=="sorot-siap")return;const f=$("h-frame");if(!f||e.source!==f.contentWindow)return;window.removeEventListener("message",dengar);tampil(e.data)};
+    window.addEventListener("message",dengar);setTimeout(()=>{window.removeEventListener("message",dengar);tampil(null)},10000)}
   clearInterval(H_T);H_T=setInterval(()=>{const f=$("h-frame");if(!f){clearInterval(H_T);return}if(TAB!=="hasil")return;
     try{const h=f.contentDocument.documentElement.scrollHeight;if(h&&Math.abs(h-f.offsetHeight)>8)f.style.height=h+"px"}catch(e){}},700)}
 
@@ -679,7 +691,7 @@ async function batalTerbit(){
   try{await rpc("asm_batal_terbit",{p_pin:PIN,p_id:A.asesmen.id});toast("Kembali menjadi draf");muatUlang()}catch(e){toast(e.message,6000)}}
 $("btn-atur").onclick=async()=>{const n=id=>Math.max(0,parseInt($(id).value||"0",10));
   try{await rpc("asm_simpan",{p_pin:PIN,p_id:A.asesmen.id,p_nama:"",p_atur:{pintu_menit:n("at-pintu"),terlambat_menit:n("at-terlambat"),maks_keluar:n("at-maks"),toleransi_keluar:n("at-tol"),kode_buka:$("at-kode").value.trim(),...(draf()?{lingkup_kode:$("at-lingkup").value}:{})}});
-    toast("Aturan tersimpan"+(draf()?"":". Berlaku untuk sesi yang disiapkan sesudah ini."));muatUlang()}catch(e){toast(e.message)}};
+    toast("Aturan tersimpan"+(draf()?"":". Pintu masuk (dibuka/ditutup) langsung berlaku untuk semua sesi; aturan keluar halaman & kode buka berlaku untuk sesi yang disiapkan sesudah ini."),8000);muatUlang()}catch(e){toast(e.message)}};
 
 /* ---------------- Excel: baca ---------------- */
 async function bacaLembar(file){
@@ -1001,9 +1013,9 @@ async function gSoal(){
 let PT_AUTO=null,PT_SISA=null,PT_NO=0,PG_BUKA=false;
 let HB_BUKA=false,PT=null,PT_T=null,PT_SESI=null,PT_RUANG=null,PT_OFF=0,PT_ST=null;   // PT_ST: daftar status lintas ruang yang sedang dibuka (7 Des 2026)
 const ketSts=x=>x.status==="belum"&&x.dilepas?`Dilepas ${jam(x.dilepas)}, belum masuk lagi`:x.status==="tidak_hadir"&&x.alasan?"Tidak hadir · "+esc(x.alasan):x.status==="ditahan"&&x.alasan?"Ditahan · "+esc(x.alasan):STS[x.status]||x.status;
-const STS={belum:"Belum masuk",tunggu:"Menunggu mulai",kerja:"Mengerjakan",keluar:"Keluar halaman",terkunci:"Terkunci",diam:"Tidak aktif",kirim:"Waktu habis",selesai:"Selesai",ditutup:"Ditutup",tidak_hadir:"Tidak hadir",ditahan:"Ditahan (tugas)"};
-const WARNA_ST={kerja:"var(--hadir)",keluar:"var(--emas)",terkunci:"var(--absen)",diam:"#8B8173",tunggu:"#9DBACD",kirim:"var(--absen-tua)",selesai:"var(--sakit)",ditutup:"var(--tinta-2)",belum:"var(--garis-2)",tidak_hadir:"var(--netral-muda)",ditahan:"var(--emas-teks)"};
-const URUT_ST=["kerja","keluar","terkunci","diam","tunggu","kirim","selesai","ditutup","belum","ditahan","tidak_hadir"];
+const STS={antre:"Antre (mapel berikutnya)",belum:"Belum masuk",tunggu:"Menunggu mulai",kerja:"Mengerjakan",keluar:"Keluar halaman",terkunci:"Terkunci",diam:"Tidak aktif",kirim:"Waktu habis",selesai:"Selesai",ditutup:"Ditutup",tidak_hadir:"Tidak hadir",ditahan:"Ditahan (tugas)"};
+const WARNA_ST={antre:"#C9D6E3",kerja:"var(--hadir)",keluar:"var(--emas)",terkunci:"var(--absen)",diam:"#8B8173",tunggu:"#9DBACD",kirim:"var(--absen-tua)",selesai:"var(--sakit)",ditutup:"var(--tinta-2)",belum:"var(--garis-2)",tidak_hadir:"var(--netral-muda)",ditahan:"var(--emas-teks)"};
+const URUT_ST=["kerja","keluar","terkunci","diam","tunggu","kirim","selesai","ditutup","belum","antre","ditahan","tidak_hadir"];   // 8 Des 2026: antre = mapel berikut susulan berantai
 const durasiTeks=ms=>{let s=Math.max(0,Math.round(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const laluTeks=iso=>{if(!iso)return"—";const d=(Date.now()+PT_OFF-Date.parse(iso))/1000;return d<60?Math.max(0,Math.round(d))+" dtk":Math.round(d/60)+" mnt"};
 async function gPantau(){await muatPantau();clearInterval(PT_T);PT_T=setInterval(()=>{if(TAB==="pantau"&&!document.hidden)muatPantau()},15000)}
@@ -1026,7 +1038,7 @@ function ptKabar(){const n=ptLanjut(),el=$("pt-kabar"),s=PT.sesi,b=[];
   el.classList.toggle("hidden",!b.length);el.innerHTML=b.join("");
   if($("pt-ke"))$("pt-ke").onclick=()=>ptPilih(n.id);if($("pt-otomatis"))$("pt-otomatis").onclick=()=>{PT_SESI=null;PT_AUTO=null;PT_RUANG=null;muatPantau()}}
 async function muatPantau(){const no=++PT_NO,aid=A.asesmen.id;try{const r=await rpc("asm_pantau",{p_pin:PIN,p_asesmen:aid,p_sesi:PT_SESI||PT_AUTO});if(no!==PT_NO||!A||A.asesmen.id!==aid)return;
-  PT=r;if(PT.sesi&&PT_SISA&&PT.sesi.id===PT_SISA.id)PT_SISA=null;PT_OFF=Date.parse(PT.sekarang)-Date.now();gambarPantau();if(PT_RUANG)gambarLaci();if(PT_ST)gambarLaciStatus();if(ptPindah())muatPantau()}
+  PT=r;segarOtomatis(r);if(PT.sesi&&PT_SISA&&PT.sesi.id===PT_SISA.id)PT_SISA=null;PT_OFF=Date.parse(PT.sekarang)-Date.now();gambarPantau();if(PT_RUANG)gambarLaci();if(PT_ST)gambarLaciStatus();if(ptPindah())muatPantau()}
   catch(e){$("pt-segar").textContent="Gagal memuat: "+e.message}}
 function hitung(L){const h={};L.forEach(x=>h[x.status]=(h[x.status]||0)+1);return h}
 function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;
@@ -1039,11 +1051,11 @@ function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;
   $("pt-hari").textContent=tglPanjang(s.hari);$("pt-judul").textContent=`Sesi ${s.ke} · ${jam(s.mulai)}–${jam(s.akhir)}`;$("pt-tahap").textContent=tahap;$("pt-tahap").className="pt-tahap"+(s.batal?" batal":tahap==="Berjalan"?" jalan":"");
   const bd=d=>durasiTeks(d);$("pt-sisa").innerHTML=s.batal?"":kini>=mulai&&kini<akhir?`<b>${bd(akhir-kini)}</b><span>sisa waktu</span>`:kini<mulai?`<b>${bd(mulai-kini)}</b><span>soal terbuka dalam</span>`:"";
   $("pt-lini").innerHTML=P.hari_ini.map(x=>{const ak=Date.parse(x.akhir),mu=Date.parse(x.mulai);const st=x.batal?"batal":kini<mu?"terjadwal":kini<ak?"berjalan":"selesai";
-    return`<button class="${x.id===s.id?"on":""}" data-s="${x.id}">Sesi ${x.ke}${x.jenis!=="jadwal"?" · "+x.jenis:""}<small>${jam(x.mulai)}–${jam(x.akhir)} · ${st}</small></button>`}).join("");
+    return`<button class="${x.id===s.id?"on":""}" data-s="${x.id}">Sesi ${x.ke}${x.jenis!=="jadwal"?" · "+x.jenis:""}${x.rantai?" · berantai mapel ke-"+x.rantai_ke:""}<small>${jam(x.mulai)}–${jam(x.akhir)} · ${st}</small></button>`}).join("");
   document.querySelectorAll("#pt-lini button").forEach(b=>b.onclick=()=>ptPilih(+b.dataset.s));
   $("pt-aksi-sesi").innerHTML=s.batal?`<div class="sesi-batal"><div><b>Sesi ini dibatalkan.</b><p>${s.jenis!=="jadwal"?"Siswanya kembali ke daftar Susulan. Hapus sesi bila tidak diperlukan lagi, atau aktifkan lagi bila keliru membatalkan.":"Aktifkan lagi bila sesi ini keliru dibatalkan."}</p></div>
       <div class="row" style="gap:8px"><button class="ghost" data-sa="aktifkan">Aktifkan lagi</button>${s.jenis!=="jadwal"?'<button class="bahaya" data-sa="hapus" title="Hapus sesi yang dibatalkan ini dari daftar">Hapus sesi</button>':""}</div></div>`:
-    `<div class="aksi-sesi"><div><small>Waktu</small><div class="row"><button class="ghost" data-sa="perpanjang">Perpanjang semua ruang…</button><button class="ghost" data-sa="geser">Geser jam…</button></div></div>
+    (s.rantai?`<p class="small" style="margin:0 0 8px"><b>Susulan berantai</b> (mapel ke-${s.rantai_ke}): satu kode untuk semua mapel; siswa mendapat mapel berikutnya selama waktunya masih muat. Perpanjang, geser, pesan, tutup, dan batal <b>berlaku untuk semua mapel dalam rantai ini</b>.</p>`:"")+`<div class="aksi-sesi"><div><small>Waktu</small><div class="row"><button class="ghost" data-sa="perpanjang">Perpanjang semua ruang…</button><button class="ghost" data-sa="geser">Geser jam…</button></div></div>
      <div><small>Siswa</small><div class="row"><button class="ghost" data-sa="pesan">Pesan ke semua layar…</button><button class="ghost" data-sa="kumpulkan">Kumpulkan simpanan HP</button></div></div>
      <div class="akhiri"><small>Akhiri</small><div class="row"><button class="bahaya" data-sa="tutup">Tutup sekarang</button><button class="bahaya" data-sa="batal">Batalkan sesi</button></div></div></div>`;
   document.querySelectorAll("#pt-aksi-sesi [data-sa]").forEach(b=>b.onclick=()=>aksiSesi(b.dataset.sa));
@@ -1066,13 +1078,13 @@ function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;
   document.querySelectorAll("#pt-ruang .kr").forEach(b=>b.onclick=()=>{PT_RUANG=b.dataset.r;gambarLaci()});
   // umpan masalah
   const u=[];L.forEach(x=>{if(x.status==="terkunci")u.push([0,`<b>${esc(x.nama)} terkunci</b><br>Ruang ${esc(x.ruang)} · Kelas ${esc(x.kelas)} · ${esc(x.mapel)} — keluar halaman ${x.keluar}×`,x]);
-    if(x.status==="diam")u.push([1,`<b>${esc(x.nama)} tidak aktif ${laluTeks(x.kabar)}</b><br>Ruang ${esc(x.ruang)} · Kelas ${esc(x.kelas)} · ${esc(x.mapel)} · terjawab ${x.terjawab}/${x.n_soal??"?"}; jawaban aman di server`,x])});
+    if(x.status==="diam")u.push([1,`<b>${esc(x.nama)} tidak aktif ${laluTeks(x.kabar)}</b><br>Ruang ${esc(x.ruang)} · Kelas ${esc(x.kelas)} · ${esc(x.mapel)} · ${+x.terjawab?`terjawab ${x.terjawab}/${x.n_soal??"?"} (yang sudah sampai di server)`:"<b>belum ada jawaban yang sampai di server</b>"}<br>${+x.terjawab?"Bila HP mati/rusak: Lepas, lalu siswa masuk di HP lain.":"Periksa dulu internet HP siswa (data/Wi-Fi). <b>Jangan Lepas</b> selama HP masih dipakai: jawaban di HP itu belum terkirim."}`,x])});   // 8 Des 2026 (kasus Luthfiah)
   // peringatan layar pengawas diringkas satu baris, paling bawah (3 Des 2026)
   const pgX=kini>=Date.parse(s.pintu)&&kini<akhir?P.ruang.filter(r=>!(r.pengawas_kabar&&kini-Date.parse(r.pengawas_kabar)<180000)):[];
   if(pgX.length)u.push([3,`<details data-pg${PG_BUKA?" open":""}><summary>Layar pengawas tidak terhubung: ${pgX.length} dari ${P.ruang.length} ruang</summary><span class="small">${pgX.map(r=>esc(r.ruang)+(r.pengawas_kabar?" (terputus "+laluTeks(r.pengawas_kabar)+")":"")).join(", ")}. Siswa tetap bisa mengerjakan.</span></details>`,null]);
   if(PT_SISA)u.push([0.4,`<b>${esc(PT_SISA.nama)}: ${PT_SISA.n} siswa belum terkirim saat layar pindah</b><div class="row" style="margin-top:4px"><button class="mini" data-ks="${PT_SISA.id}">Lihat ${esc(PT_SISA.nama)}</button></div>`,null]);
   P.ruang.forEach(r=>{
-    const blm=(per[r.ruang]||[]).filter(x=>x.status==="belum"&&!x.dilepas).length;if(blm&&kini>Date.parse(s.tutup_pintu)&&kini<akhir)u.push([2,`<b>${esc(r.ruang)}: ${blm} siswa belum masuk</b><br>Pintu sudah ditutup. Pengawas: tandai tidak hadir atau Buka akses.`,null])});
+    const blm=(per[r.ruang]||[]).filter(x=>x.status==="belum"&&!x.dilepas).length;if(blm&&!s.rantai&&kini>Date.parse(s.tutup_pintu)&&kini<akhir)u.push([2,`<b>${esc(r.ruang)}: ${blm} siswa belum masuk</b><br>Pintu sudah ditutup. Pengawas: tandai tidak hadir atau Buka akses.`,null])});
   // 6 Des 2026: menjelang soal terbuka, operator menghubungi pengawas ruang yang tertinggal (lewat grup)
   if(kini<mulai&&mulai-kini<=300000)P.ruang.forEach(r=>{const LS=per[r.ruang]||[],b=LS.filter(x=>x.status==="belum").length,t=LS.filter(x=>x.status==="tunggu"&&!x.siap).length;
     if(b||t)u.push([2,`<b>${esc(r.ruang)}: ${[b?b+" siswa belum masuk":"",t?t+" soal belum siap":""].filter(Boolean).join(", ")}</b><br>Soal terbuka ${jam(s.mulai)}. Hubungi pengawas ruang ini.`,null])});
@@ -1081,7 +1093,7 @@ function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;
   const hb=L.filter(x=>x.status==="kirim"&&x.batas&&kini-Date.parse(x.batas)>125000);
   if(hb.length)u.push([0.5,`<b>${hb.length} siswa ${esc(ptNama(s))} (${tglPendek(s.hari)}): waktu habis, belum terkirim</b><br><details data-hb${HB_BUKA?" open":""}><summary>Lihat nama siswa</summary>${hb.map(x=>`${esc(x.nama)} (Ruang ${esc(x.ruang)}, ${esc(x.kelas)}, ${x.terjawab}/${x.n_soal??"?"})`).join("<br>")}</details>Jawaban tersimpan akan dinilai. Siswa tidak bisa melanjutkan lagi.<div class="row" style="margin-top:4px"><button class="mini" data-kumpul="1">Kumpulkan simpanan HP</button></div>`,null]);
   u.sort((a,b)=>a[0]-b[0]);$("pt-n-umpan").textContent=u.filter(x=>x[0]<3).length;
-  $("pt-umpan").innerHTML=u.map(([p,t,x])=>`<div class="bt u${p<1?0:p}">${t}${x?`<div class="row" style="margin-top:4px">${x.status==="terkunci"?`<button class="mini" data-pa="buka_kunci" data-n="${x.nisn}" data-r="${esc(x.ruang)}">Buka kunci</button>`:x.status==="belum"?"":`<button class="ghost mini" data-pa="lepas" data-n="${x.nisn}" data-r="${esc(x.ruang)}">Lepas</button>`}<button class="ghost mini" data-lr="${esc(x.ruang)}">Lihat ruang</button></div>`:""}</div>`).join("")||'<div class="bt muted">Tidak ada yang perlu ditangani.</div>';
+  $("pt-umpan").innerHTML=u.map(([p,t,x])=>`<div class="bt u${p<1?0:p}">${t}${x?`<div class="row" style="margin-top:4px">${x.status==="terkunci"?`<button class="mini" data-pa="buka_kunci" data-n="${x.nisn}" data-r="${esc(x.ruang)}">Buka kunci</button>`:x.status==="belum"||(x.status==="diam"&&!+x.terjawab)?"":`<button class="ghost mini" data-pa="lepas" data-n="${x.nisn}" data-r="${esc(x.ruang)}">Lepas</button>`}<button class="ghost mini" data-lr="${esc(x.ruang)}">Lihat ruang</button></div>`:""}</div>`).join("")||'<div class="bt muted">Tidak ada yang perlu ditangani.</div>';
   document.querySelectorAll("#pt-umpan [data-pg]").forEach(d=>d.ontoggle=()=>PG_BUKA=d.open);document.querySelectorAll("#pt-umpan [data-ks]").forEach(b=>b.onclick=()=>ptPilih(+b.dataset.ks));
   document.querySelectorAll("#pt-umpan [data-hb]").forEach(d=>d.ontoggle=()=>HB_BUKA=d.open);
   document.querySelectorAll("#pt-umpan [data-pa]").forEach(b=>b.onclick=()=>aksiSiswa(b.dataset.pa,b.dataset.n,b.dataset.r));
@@ -1100,13 +1112,16 @@ async function aksiSiswa(a,nisn,ruang,menit){const sid=PT.sesi.id,x=PT.siswa.fin
   if(a==="reset"){const sisa=Date.parse(PT.sesi.akhir)+((x&&x.tambah)||0)*60000-(Date.now()+PT_OFF);
     if(!await tanya("Reset hasil — "+(x?x.nama:nisn)+(x&&x.mapel?" ("+x.mapel+")":"")+"?",`<b>Nilai siswa ini di sesi ini dihapus</b>, tetapi <b>jawabannya disimpan</b>: saat masuk lagi, jawaban lama dimuat dan siswa tinggal melanjutkan atau memperbaiki, lalu Kumpulkan lagi. Hasil sesi lain tidak tersentuh.<br>
       Siswa otomatis <b>dibuka aksesnya lagi</b> (walau pintu sudah ditutup) dengan nomor peserta dan kode ruang (bukan tombol "lihat hasil" di layarnya), dengan <b>sisa waktu sesi</b>${sisa>0?" (± "+Math.ceil(sisa/60000)+" menit)":""}; tambah menit bila perlu.${sisa<=0?"<br><b>Sesi ini sudah berakhir</b>: siswa masuk daftar Susulan.":""}`,"Reset hasil"))return;
-    try{const r=await rpc("asm_reset_hasil",{p_pin:PIN,p_sesi:sid,p_nisn:nisn});toast(`Hasil ${x?x.nama:nisn} direset${r.nilai_lama!=null?" (nilai lama "+r.nilai_lama+")":""}${r.sesi_berakhir?"; sesi sudah berakhir → masuk daftar Susulan":"; siswa bisa masuk lagi"+(r.n_jawaban?" ("+r.n_jawaban+" jawaban lama akan dimuat)":"")}`,8000);muatPantau();segarSusulan()}catch(e){toast(e.message,7000)}return}
+    try{const r=await rpc("asm_reset_hasil",{p_pin:PIN,p_sesi:sid,p_nisn:nisn});toast(`Hasil ${x?x.nama:nisn} direset${r.nilai_lama!=null?" (nilai lama "+r.nilai_lama+")":""}${r.sesi_berakhir?"; sesi sudah berakhir → masuk daftar Susulan":"; siswa bisa masuk lagi"+(r.n_jawaban?" ("+r.n_jawaban+" jawaban lama akan dimuat)":"")}`,8000);muatPantau();segarSusulan();
+      if(r.sesi_berakhir&&await tanya("Jadwalkan susulan untuk "+(x?x.nama:nisn)+"?","Sesi ini sudah berakhir, jadi siswa mengerjakan lagi di sesi susulan"+(r.n_jawaban?" (<b>"+r.n_jawaban+" jawaban lama</b> ikut dimuat)":"")+". Daftar <b>Susulan</b> dibuka dan siswa ini dicentang; pilih <b>Masukkan ke</b> sesi yang sedang berjalan atau buat sesi baru.","Buka daftar Susulan"))bukaSusulanUntuk(nisn,x&&x.naskah)}catch(e){toast(e.message,7000)}return}
   if(a==="keluarkan"){const sisa=PT.siswa.length-1;
     if(!await tanya("Keluarkan dari sesi ini — "+(x?x.nama:nisn)+(x&&x.mapel?" ("+x.mapel+")":"")+"?","Siswa dihapus dari sesi "+PT.sesi.jenis+" ini dan <b>kembali ke daftar Susulan</b>, sehingga bisa dijadwalkan di sesi lain."+(sisa<=0?"<br><b>Ini siswa terakhir: sesi otomatis dibatalkan.</b>":""),"Keluarkan"))return;
     try{const r=await rpc("asm_sesi_keluarkan",{p_pin:PIN,p_sesi:sid,p_nisn:nisn});toast((x?x.nama:nisn)+" dikeluarkan"+(r.batal?"; sesi kosong sehingga dibatalkan":""),6000);muatPantau();segarSusulan()}catch(e){toast(e.message,6000)}return}
   if(a==="menit"){const v=prompt("Tambah waktu "+(x?x.nama:nisn)+" berapa menit? (1–120)","10");if(v===null)return;if(!/^[0-9]+$/.test(v.trim())||+v<1||+v>120)return toast("Isi angka 1 sampai 120");a="tambah";menit=+v}
-  if(["lepas","tutup","tidak_hadir","tahan"].includes(a)&&!await tanya(JUDUL_AKSI[a]+" — "+(x?x.nama:nisn)+(x&&x.mapel?" ("+x.mapel+")":"")+"?",a==="tahan"?"Siswa tidak bisa mengerjakan ujian pelajaran ini sampai tugasnya diselesaikan; bila sedang mengerjakan, langsung dilepas (jawaban tersimpan tetap ada). Mapel lain tidak terpengaruh. Tekan Batalkan untuk membuka kembali; bila sesi sudah lewat, siswa masuk daftar Susulan.":a==="tutup"?"Ujian siswa ini diakhiri; jawaban tersimpan dinilai.":a==="lepas"?ketLepas(x)+"Siswa bisa masuk lagi dari HP lain dengan nomor peserta dan kode ruang.":"Siswa masuk daftar susulan.",JUDUL_AKSI[a]))return;
-  try{await rpc("asm_aksi",{p_pin:PIN,p_sesi:sid,p_ruang:ruang,p_aksi:a,p_nisn:nisn,p_menit:menit||null,p_teks:null});toast(JUDUL_AKSI[a]+": "+(x?x.nama:nisn));muatPantau()}catch(e){toast(e.message,6000)}}
+  // 8 Des 2026 malam (toggle): membuka tahan berlaku untuk sesi-sesi berikutnya
+  if(a==="hadir"&&x&&x.status==="ditahan"&&!await tanya("Buka tahan — "+x.nama+"?","Pastikan tugas siswa sudah diselesaikan. Status ditahan dibuka untuk sesi ini <b>dan sesi-sesi berikutnya</b>, kecuali ditahan lagi.","Buka tahan"))return;
+  if(["lepas","tutup","tidak_hadir","tahan"].includes(a)&&!await tanya(JUDUL_AKSI[a]+" — "+(x?x.nama:nisn)+(x&&x.mapel?" ("+x.mapel+")":"")+"?",a==="tahan"?"Siswa ditahan di sesi ini <b>dan di sesi-sesi berikutnya (semua mapel)</b> sampai operator/kurikulum membukanya dengan <b>Batalkan</b>. Bila sedang mengerjakan, langsung dilepas (jawaban tersimpan tetap ada). Mapel yang sesinya sudah lewat masuk daftar Susulan.":a==="tutup"?"Ujian siswa ini diakhiri; jawaban tersimpan dinilai.":a==="lepas"?ketLepas(x)+"Siswa bisa masuk lagi dari HP lain dengan nomor peserta dan kode ruang.":"Siswa masuk daftar susulan.",JUDUL_AKSI[a]))return;
+  try{const r=await rpc("asm_aksi",{p_pin:PIN,p_sesi:sid,p_ruang:ruang,p_aksi:a,p_nisn:nisn,p_menit:menit||null,p_teks:null});toast(JUDUL_AKSI[a]+": "+(x?x.nama:nisn)+(r&&r.sesi_lain?" · berlaku juga di "+r.sesi_lain+" sesi berikutnya":""),r&&r.sesi_lain?6000:undefined);muatPantau()}catch(e){toast(e.message,6000)}}
 async function aksiRuang(a,ruang,menit,teks){try{await rpc("asm_aksi",{p_pin:PIN,p_sesi:PT.sesi.id,p_ruang:ruang,p_aksi:a,p_nisn:null,p_menit:menit||null,p_teks:teks||null});toast("Tersimpan");muatPantau()}catch(e){toast(e.message,6000)}}
 /* 7 Des 2026: daftar Susulan yang sedang terbuka dimuat ulang sesudah aksi yang mengubah isinya (tambah/buat/keluarkan/batal/hapus) */
 function segarSusulan(){if($("sl-tujuan"))$("btn-susulan-muat").click()}
@@ -1120,7 +1135,8 @@ async function aksiSesi(a){const s=PT.sesi;let menit=null;
   try{const r=await rpc("asm_sesi_ubah",{p_pin:PIN,p_sesi:s.id,p_aksi:a,p_menit:menit});toast(a==="kumpulkan"?`${r.n} simpanan dikumpulkan`:"Tersimpan");muatPantau();if(a==="batal"||a==="aktifkan"){await muatUlang();segarSusulan()}}catch(e){toast(e.message,6000)}}
 const tombolSiswa=x=>{const ak=[];if(x.status==="terkunci")ak.push(`<button class="mini" data-la="buka_kunci" data-n="${x.nisn}">Buka kunci</button>`);
       if(["kerja","keluar","terkunci","diam","tunggu"].includes(x.status))ak.push(`<button class="ghost mini" data-la="lepas" data-n="${x.nisn}">Lepas</button>`,`<button class="ghost mini" data-la="tambah" data-n="${x.nisn}">+5</button>`,`<button class="ghost mini" data-la="menit" data-n="${x.nisn}" title="Tambah waktu dengan jumlah menit pilihan">+…</button>`,`<button class="ghost mini" data-la="tutup" data-n="${x.nisn}">Tutup</button>`,`<button class="ghost mini" data-la="tahan" data-n="${x.nisn}">Tahan</button>`);
-      if(x.status==="belum"){ak.push(`<button class="ghost mini" data-la="izin" data-n="${x.nisn}" title="Buka/izinkan akses bagi siswa yang terlambat untuk masuk ujian, walau pintu sudah ditutup (bukan izin tidak hadir)">Buka akses</button>`,...(x.dilepas?[]:[`<button class="ghost mini" data-la="tidak_hadir" data-n="${x.nisn}">Tidak hadir</button>`]),`<button class="ghost mini" data-la="tahan" data-n="${x.nisn}">Tahan</button>`)}
+      const rrB=PT&&PT.ruang?PT.ruang.find(r=>r.ruang===x.ruang):null,habisB=PT&&PT.sesi&&!!PT.sesi.rantai||PT&&PT.sesi&&Date.now()+PT_OFF>=Date.parse(PT.sesi.akhir)+(((rrB&&rrB.tambah)||0)+(x.tambah||0))*60000;   // 8 Des 2026: sesi berakhir → Buka akses tidak berguna (siswa ke daftar Susulan)
+      if(x.status==="belum"){ak.push(...(habisB?[]:[`<button class="ghost mini" data-la="izin" data-n="${x.nisn}" title="Buka/izinkan akses bagi siswa yang terlambat untuk masuk ujian, walau pintu sudah ditutup (bukan izin tidak hadir)">Buka akses</button>`]),...(x.dilepas?[]:[`<button class="ghost mini" data-la="tidak_hadir" data-n="${x.nisn}">Tidak hadir</button>`]),`<button class="ghost mini" data-la="tahan" data-n="${x.nisn}">Tahan</button>`)}
       if(x.status==="tidak_hadir"||x.status==="ditahan")ak.push(`<button class="ghost mini" data-la="hadir" data-n="${x.nisn}">Batalkan</button>`);
       if(PT&&PT.sesi&&PT.sesi.jenis!=="jadwal"&&((x.status==="belum"&&!x.dilepas)||x.status==="tidak_hadir"))ak.push(`<button class="ghost mini" data-la="keluarkan" data-n="${x.nisn}" title="Keluarkan dari sesi susulan ini; siswa kembali ke daftar Susulan">Keluarkan</button>`);
       if(["selesai","ditutup"].includes(x.status))ak.push(`<button class="ghost mini" data-la="hasil" data-n="${x.nisn}" title="Buka Hasil Siswa paket milik siswa ini">Lihat hasil</button>`,`<button class="ghost mini" data-la="reset" data-n="${x.nisn}" title="Hapus hasil sesi ini agar siswa bisa mengerjakan ulang (misalnya tak sengaja menekan Kumpulkan)">Reset</button>`);
@@ -1128,7 +1144,7 @@ const tombolSiswa=x=>{const ak=[];if(x.status==="terkunci")ak.push(`<button clas
 /* 7 Des 2026 (kasus layar kosong ASAS Senin): Lihat hasil → tab Hasil Siswa pada paket milik siswa (mapel/tingkatnya), baris siswa disorot */
 let H_SOROT=null;
 function lihatHasil(x){const n=NASKAH(x.naskah);if(!n.paket)return toast("Naskah siswa ini belum punya paket soal");
-  H_SOROT={paket:n.paket,nisn:x.nisn};PT_RUANG=null;PT_ST=null;["laci-ruang","laci-status"].forEach(id=>{const l=$(id);if(l)l.remove()});
+  H_SOROT={paket:n.paket,nisn:x.nisn,nama:x.nama};PT_RUANG=null;PT_ST=null;["laci-ruang","laci-status"].forEach(id=>{const l=$(id);if(l)l.remove()});
   TAB="hasil";gambar();window.scrollTo(0,0)}
 /* 7 Des 2026: Tidak hadir dengan alasan, sekali tandai untuk sesi berikutnya (asm_tidak_hadir). Susulan tetap diputuskan operator. */
 async function tidakHadir(x){const s=PT.sesi,besok=new Date(Date.parse(s.hari+"T12:00:00+07:00")+864e5).toLocaleDateString("sv-SE",WIB);
@@ -1223,10 +1239,26 @@ function isiLaciStatus(){const L=saringLaciStatus(),semua=PT.siswa.filter(x=>PT_
     `<tr><td colspan="11" class="muted">${semua?"Tidak ada yang cocok dengan pencarian.":"Tidak ada siswa berstatus ini sekarang."}</td></tr>`;
   $("ls-isi").querySelectorAll("[data-la]").forEach(b=>b.onclick=()=>{const x=PT.siswa.find(y=>y.nisn===b.dataset.n);if(x)aksiSiswa(b.dataset.la,x.nisn,x.ruang,b.dataset.la==="tambah"?5:null)});
   $("ls-isi").querySelectorAll("[data-lr]").forEach(b=>b.onclick=()=>{tutupLaciStatus();PT_RUANG=b.dataset.lr;gambarLaci()})}
-let SL_AWAL=null;
+let SL_AWAL=null,SL_L=[],SL_T=0,SL_SENTUH=0,SL_PILIH=null;
+const SL_ISIAN=["sl-tujuan","sl-hari","sl-jam","sl-selesai","sl-ruang","sl-dur-cara","sl-dur","sl-jeda","sl-sesi"];
+/* 8 Des 2026 (laporan user): pilihan "Masukkan ke" & daftar Susulan ikut diperbarui bila sesi dibuat/diubah dari tab/operator lain.
+   A.sesi dimuat ulang hanya bila daftar sesi di server berubah (dibandingkan dengan semua_sesi dari Pantau, tiap 15 dtk);
+   daftar Susulan yang terbuka disegarkan tiap ±30 dtk, tidak saat operator sedang mengisi/memilih (20 dtk sejak sentuhan terakhir). */
+async function segarOtomatis(P){if(!A||!P||!P.semua_sesi)return;const aid=A.asesmen.id;
+  const kunci=L=>(L||[]).map(s=>s.id+":"+(s.batal?1:0)+":"+Date.parse(s.mulai)).sort().join(",");let ubah=false;
+  if(kunci(P.semua_sesi)!==kunci(A.sesi)){try{const B=await rpc("asm_ambil",{p_pin:PIN,p_id:aid});if(A&&A.asesmen.id===aid&&B.asesmen.id===aid){A.sesi=B.sesi;A.jejak=B.jejak;ubah=true}}catch(e){}}
+  if(!$("sl-tujuan")||!$("tanya").classList.contains("hidden"))return;
+  if(Date.now()-SL_SENTUH<20000||(!ubah&&Date.now()-SL_T<30000))return;
+  segarSusulan()}
+/* 8 Des 2026: sesudah Reset di sesi yang sudah berakhir → daftar Susulan dibuka, siswa itu dicentang */
+function bukaSusulanUntuk(nisn,naskah){SL_PILIH={nisn,naskah};$("btn-susulan-muat").click();setTimeout(()=>{const k=$("pt-susulan");if(k)k.scrollIntoView({block:"start",behavior:"smooth"})},600)}
+$("pt-susulan").addEventListener("input",()=>SL_SENTUH=Date.now());$("pt-susulan").addEventListener("change",()=>SL_SENTUH=Date.now());
+$("pt-susulan").addEventListener("pointerdown",()=>SL_SENTUH=Date.now());$("pt-susulan").addEventListener("keydown",()=>SL_SENTUH=Date.now());
 $("btn-susulan-muat").onclick=async()=>{if(SL_AWAL===null)SL_AWAL=$("pt-susulan").innerHTML;   // teks petunjuk semula, dipakai lagi saat daftar ditutup
+  const SL_LAMA=$("sl-tujuan")?{pilih:new Set([...document.querySelectorAll("#pt-susulan [data-i]:checked")].map(c=>{const y=SL_L[+c.dataset.i];return y?y.nisn+"|"+y.naskah:""})),
+    v:Object.fromEntries(SL_ISIAN.map(id=>[id,$(id)?$(id).value:""])),gul:(document.querySelector("#pt-susulan .gulir")||{}).scrollTop||0}:null;
   try{const L=await rpc("asm_belum",{p_pin:PIN,p_asesmen:A.asesmen.id});
-  if(!L.length){$("pt-susulan").innerHTML='<p class="small muted">Tidak ada siswa yang perlu susulan.</p>';return}
+  if(!L.length){SL_PILIH=null;$("pt-susulan").innerHTML='<p class="small muted">Tidak ada siswa yang perlu susulan.</p>';return}
   const besok=new Date(Date.now()+864e5).toLocaleDateString("sv-SE",{timeZone:"Asia/Jakarta"});
   // 7 Des 2026 (permintaan user): urut per kelas, lalu mapel, lalu nama; jumlah siswa di atas tabel
   const urut=(a,b)=>String(a||"").localeCompare(String(b||""),"id",{numeric:true,sensitivity:"base"});
@@ -1234,16 +1266,19 @@ $("btn-susulan-muat").onclick=async()=>{if(SL_AWAL===null)SL_AWAL=$("pt-susulan"
   // 7 Des 2026: keterangan memuat alasan (tidak hadir – sakit / izin; ditahan – alasan: keterangan guru)
   const kat=x=>x.hadir==="tidak"?"th":x.hadir==="ditahan"?"dt":"nh";
   const ket=x=>x.hadir==="tidak"?"tidak hadir"+(x.alasan?" – "+String(x.alasan).toLowerCase():""):x.hadir==="ditahan"?"ditahan ("+String(x.alasan||"tugas menunggak").toLowerCase()+(x.ket?": "+x.ket:"")+")":"tidak ada hasil";
+  // 8 Des 2026 (keputusan user): status ditahan TERAKHIR — tetap di daftar, tidak bisa dicentang sampai dibuka operator (Buka tahan)
+  const tahan=x=>x.hadir==="ditahan",kali=x=>+x.n_sesi>1?` <span class="small muted">· sudah ${x.n_sesi}× dijadwalkan</span>`:"";
+  const ketSl=x=>tahan(x)?`<b class="sl-tahan-t">Masih ditahan</b> <span class="small">(${esc(String(x.alasan||"tugas menunggak").toLowerCase())}${x.ket?": "+esc(x.ket):""})</span>${kali(x)}<div class="small muted">Tidak bisa dijadwalkan sebelum dibuka. <button class="ghost mini" data-bt="${L.indexOf(x)}" title="Buka status ditahan (tugas sudah diselesaikan siswa). Hanya operator/kurikulum.">Buka tahan</button></div>`:esc(ket(x))+kali(x);
   // 7 Des 2026: siswa bisa dimasukkan ke sesi susulan/tambahan yang sudah ada dan belum berakhir (asm_sesi_tambah_siswa)
-  const TUJ=A.sesi.filter(s=>s.jenis!=="jadwal"&&!s.batal&&Date.parse(s.akhir)>Date.now()).sort((a,b)=>Date.parse(a.mulai)-Date.parse(b.mulai));
+  const TUJ=A.sesi.filter(s=>s.jenis!=="jadwal"&&!s.batal&&!s.rantai&&Date.parse(s.akhir)>Date.now()).sort((a,b)=>Date.parse(a.mulai)-Date.parse(b.mulai));
   const ruangTuj=s=>(s.ruang||[]).map(r=>r.ruang);
   const kunciSesi=x=>x.hari+"|"+x.ke+"|"+(x.jenis||"jadwal"),sesiAsal=[...new Map(L.map(x=>[kunciSesi(x),x])).values()].sort((a,b)=>a.hari.localeCompare(b.hari)||a.ke-b.ke);
   $("pt-susulan").innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;margin:0 0 6px"><p class="small" style="margin:0" id="sl-ringkas"></p>
       <div class="row" style="gap:8px;align-items:center"><label class="small">Sesi asal <select id="sl-sesi"><option value="">Semua sesi</option>${sesiAsal.map(x=>`<option value="${esc(kunciSesi(x))}">${tglPendek(x.hari)} · S${x.ke}${x.jenis&&x.jenis!=="jadwal"?" ("+esc(x.jenis)+")":""}</option>`).join("")}</select></label><button class="ghost mini" id="sl-tutup">Tutup daftar</button></div></div>
-    <div class="gulir" style="max-height:360px;overflow:auto"><table class="beku2"><thead><tr><th><input type="checkbox" id="sl-semua" title="Pilih semua yang tampil"></th><th>Siswa</th><th>Kelas</th><th>Mapel</th><th>Sesi asal</th><th>Keterangan</th></tr></thead><tbody>
-    ${L.map((x,i)=>`<tr data-ss="${esc(kunciSesi(x))}"><td><input type="checkbox" data-i="${i}"></td><td>${esc(x.nama)}</td><td class="kl">${esc(x.kelas)}</td><td>${esc(x.mapel)} ${esc(x.tingkat)}</td><td>${tglPendek(x.hari)} S${x.ke} · ${esc(x.ruang)}</td><td>${esc(ket(x))}</td></tr>`).join("")}</tbody></table></div>
-    <div class="sl-form"><h4>Jadwalkan siswa terpilih</h4><div class="sl-isian"><label class="f sl-tuj">Masukkan ke<select id="sl-tujuan"><option value="">Sesi baru</option>${TUJ.map(s=>`<option value="${s.id}">Sesi ${esc(s.jenis)} ${tglPendek(s.hari)} · S${s.ke} · ${jam(s.mulai)}–${jam(s.akhir)} · ruang ${esc(ruangTuj(s).join(", ")||"—")}</option>`).join("")}</select></label>
-      <label class="f" id="sl-hari-w">Tanggal<input type="text" id="sl-hari" value="${besok}" style="width:120px"></label><label class="f" id="sl-jam-w">Jam mulai<input type="text" id="sl-jam" value="07:30" style="width:80px"></label>
+    <div class="gulir" style="max-height:360px;overflow:auto"><table class="beku2"><thead><tr><th><input type="checkbox" id="sl-semua" title="Pilih semua yang tampil"></th><th>Siswa</th><th>Kelas</th><th>Mapel</th><th>Sesi terakhir</th><th>Keterangan</th></tr></thead><tbody>
+    ${L.map((x,i)=>`<tr data-ss="${esc(kunciSesi(x))}"${tahan(x)?' class="sl-tahan"':""}><td><input type="checkbox" data-i="${i}"${tahan(x)?' disabled title="Masih ditahan: buka dulu (Buka tahan)"':""}></td><td>${esc(x.nama)}</td><td class="kl">${esc(x.kelas)}</td><td>${esc(x.mapel)} ${esc(x.tingkat)}</td><td>${tglPendek(x.hari)} S${x.ke} · ${esc(x.ruang)}</td><td>${ketSl(x)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="sl-form"><h4>Jadwalkan siswa terpilih</h4><div class="sl-isian"><label class="f sl-tuj">Masukkan ke<select id="sl-tujuan"><option value="">Sesi baru</option><option value="berantai">Susulan berantai (satu kode, jendela waktu)</option>${TUJ.map(s=>`<option value="${s.id}">Sesi ${esc(s.jenis)} ${tglPendek(s.hari)} · S${s.ke} · ${jam(s.mulai)}–${jam(s.akhir)} · ruang ${esc(ruangTuj(s).join(", ")||"—")}</option>`).join("")}</select></label>
+      <label class="f" id="sl-hari-w">Tanggal<input type="text" id="sl-hari" value="${besok}" style="width:120px"></label><label class="f" id="sl-jam-w">Jam mulai<input type="text" id="sl-jam" value="07:30" style="width:80px"></label><label class="f hidden" id="sl-selesai-w" title="Jam akhir waktu pengawas tersedia">Jam selesai<input type="text" id="sl-selesai" value="15:00" style="width:80px"></label>
       <label class="f">Ruang<select id="sl-ruang">${A.ruang.map(r=>`<option>${esc(r.kode)}</option>`).join("")}</select></label>
       <label class="f">Durasi<select id="sl-dur-cara"><option value="asli">Ikut jadwal asli tiap mapel</option><option value="sama">Sama untuk semua</option></select></label>
       <label class="f hidden" id="sl-dur-w">Menit<input type="number" id="sl-dur" value="90" min="5" max="300" style="width:80px"></label>
@@ -1255,9 +1290,12 @@ $("btn-susulan-muat").onclick=async()=>{if(SL_AWAL===null)SL_AWAL=$("pt-susulan"
   // ringkasan & Pilih semua mengikuti saringan Sesi asal; baris yang disembunyikan otomatis tidak dipilih
   const tampil=()=>{const v=$("sl-sesi").value;return L.filter(x=>!v||kunciSesi(x)===v)};
   const nPilih=()=>{const T=tampil(),nS=new Set(T.map(x=>x.nisn||x.nama+"|"+x.kelas)).size,nK=k=>T.filter(x=>kat(x)===k).length;
-    $("sl-ringkas").innerHTML=`<b>${nS} siswa</b>${nS!==T.length?` (${T.length} mapel)`:""} · tidak ada hasil ${nK("nh")} · tidak hadir ${nK("th")} · ditahan ${nK("dt")} · dipilih ${document.querySelectorAll("#pt-susulan [data-i]:checked").length}`};
+    $("sl-ringkas").innerHTML=`<b>${nS} siswa</b>${nS!==T.length?` (${T.length} mapel)`:""} · tidak ada hasil ${nK("nh")} · tidak hadir ${nK("th")} · ${nK("dt")?`<b class="sl-tahan-t">masih ditahan ${nK("dt")}</b> (buka dulu)`:"ditahan 0"} · dipilih ${document.querySelectorAll("#pt-susulan [data-i]:checked").length}`};
   $("sl-sesi").onchange=()=>{const v=$("sl-sesi").value;document.querySelectorAll("#pt-susulan tr[data-ss]").forEach(tr=>{const ok=!v||tr.dataset.ss===v;tr.classList.toggle("hidden",!ok);if(!ok)tr.querySelector("[data-i]").checked=false});$("sl-semua").checked=false;nPilih()};
-  $("sl-semua").onchange=e=>{document.querySelectorAll("#pt-susulan tr[data-ss]:not(.hidden) [data-i]").forEach(c=>c.checked=e.target.checked);nPilih()};
+  $("sl-semua").onchange=e=>{document.querySelectorAll("#pt-susulan tr[data-ss]:not(.hidden) [data-i]:not(:disabled)").forEach(c=>c.checked=e.target.checked);nPilih()};
+  document.querySelectorAll("#pt-susulan [data-bt]").forEach(b=>b.onclick=async()=>{const x=L[+b.dataset.bt];
+    if(!await tanya("Buka tahan — "+x.nama+" ("+x.mapel+" "+x.tingkat+")?","Pastikan tugas yang menunggak sudah diselesaikan siswa (alasan: "+esc(x.alasan||"tugas menunggak")+(x.ket?": "+esc(x.ket):"")+").<br>Status ditahan siswa ini dibuka untuk <b>semua mapel dan sesi-sesi berikutnya</b>, kecuali ditahan lagi. Sesudah dibuka, siswa bisa dicentang dan dijadwalkan susulan. Tercatat di jejak.","Buka tahan"))return;
+    try{await rpc("asm_aksi",{p_pin:PIN,p_sesi:x.tahan_sesi||x.sesi,p_ruang:x.tahan_ruang||x.ruang,p_aksi:"hadir",p_nisn:x.nisn,p_menit:null,p_teks:null});toast("Status ditahan "+x.nama+" dibuka (semua mapel)",6000);segarSusulan()}catch(e){toast(e.message,7000)}});
   /* 7 Des 2026 (keputusan user): susulan beragam dalam satu ruang.
      (a) durasi ikut jadwal asli tiap mapel: sesi = durasi terpendek, siswa yang lebih lama mendapat tambahan (asm_sesi_tambah p_tugas[].durasi);
      (b) siswa dengan beberapa mapel → sesi berurutan otomatis di ruang yang sama (putaran 1, 2, …). */
@@ -1271,9 +1309,29 @@ $("btn-susulan-muat").onclick=async()=>{if(SL_AWAL===null)SL_AWAL=$("pt-susulan"
     let t=awal;return {pilih,awal,P:P.map(isi=>{const mulai=t,d0=Math.min(...isi.map(y=>y.d)),d1=Math.max(...isi.map(y=>y.d));t=mulai+d1+jeda;return {mulai,d0,d1,isi}})}}
   const bantuSl=tj=>tj?"Siswa terpilih ditambahkan ke sesi itu dan memakai <b>kode ruang yang sama</b>. Satu mapel per siswa. <b>Durasi ikut jadwal asli</b>: siswa yang mapelnya lebih lama otomatis mendapat tambahan waktu."
     :"Semua siswa terpilih mengerjakan di satu ruang dengan naskah jadwal aslinya. <b>Durasi ikut jadwal asli</b>: siswa yang mapelnya lebih lama otomatis mendapat tambahan waktu. Siswa dengan beberapa mapel dibuatkan <b>sesi berurutan</b>; tiap sesi punya kode ruang sendiri.";
-  const tujuanSl=()=>{const v=$("sl-tujuan").value;return v?TUJ.find(s=>String(s.id)===v):null};
+  const tujuanSl=()=>{const v=$("sl-tujuan").value;return v&&v!=="berantai"?TUJ.find(s=>String(s.id)===v):null};
+  /* 8 Des 2026 (rancangan user): SUSULAN BERANTAI — operator menentukan jendela waktu pengawas; siswa mendapat mapelnya satu per satu
+     (urutan jadwal asli) selama lamanya masih muat sebelum jam selesai. Satu kode ruang. Yang tidak muat kembali ke daftar Susulan. */
+  const brt=()=>$("sl-tujuan").value==="berantai";
+  function susunBerantai(){const pilih=[...document.querySelectorAll("#pt-susulan [data-i]:checked")].map(c=>L[+c.dataset.i]);
+    const sama=$("sl-dur-cara").value==="sama",dur=x=>sama?+$("sl-dur").value:durAsli(x),awal=keMenit($("sl-jam").value),akhir=keMenit($("sl-selesai").value),jendela=awal!=null&&akhir!=null?akhir-awal:null;
+    const per=new Map();pilih.forEach(x=>{if(!per.has(x.nisn))per.set(x.nisn,[]);const a=per.get(x.nisn);if(!a.some(y=>String(y.naskah)===String(x.naskah)))a.push(x)});
+    per.forEach(a=>a.sort((p,q)=>p.hari.localeCompare(q.hari)||p.ke-q.ke||String(p.mapel).localeCompare(String(q.mapel))));
+    const tugas=[],lebih=[],padat=[];let maks=0;
+    per.forEach(a=>{maks=Math.max(maks,a.length);let tot=0;a.forEach(x=>{const d=dur(x);tot+=d;tugas.push({nisn:x.nisn,naskah:x.naskah,durasi:d});if(jendela!=null&&d>jendela)lebih.push(x.nama+" ("+x.mapel+" "+d+" mnt)")});
+      if(jendela!=null&&a.length>1&&tot>jendela)padat.push(a[0].nama+" ("+a.length+" mapel, "+tot+" mnt)")});
+    return {pilih,awal,akhir,jendela,tugas,lebih,padat,maks,nS:per.size}}
   const gandaSl=pilih=>{const n={};pilih.forEach(x=>n[x.nisn]=(n[x.nisn]||0)+1);return [...new Set(pilih.filter(x=>n[x.nisn]>1).map(x=>x.nama))]};
   function gambarRencanaSl(){const {pilih,awal,P}=susunPutaran(),el=$("sl-rencana");$("sl-dur-w").classList.toggle("hidden",$("sl-dur-cara").value!=="sama");
+    $("sl-selesai-w").classList.toggle("hidden",!brt());
+    if(brt()){["sl-hari-w","sl-jam-w"].forEach(id=>$(id).classList.remove("hidden"));$("sl-jeda-w").classList.add("hidden");$("btn-sl-buat").textContent="Buat susulan berantai";
+      $("sl-bantu").innerHTML="Satu ruang, <b>satu kode</b>, satu jendela waktu (jam pengawas tersedia). Siswa mengerjakan mapelnya <b>satu per satu</b> sesuai urutan jadwal asli; selesai satu mapel, layar siswa menawarkan mapel berikutnya <b>bila waktunya masih muat</b>. Lama tiap mapel ikut jadwal asli, dihitung sejak siswa mulai mapel itu. Mapel yang tidak sempat dikerjakan kembali ke daftar Susulan.";
+      if(!pilih.length){el.innerHTML="";return}const B=susunBerantai();
+      if(B.jendela==null){el.innerHTML='<span class="td-x">Jam mulai/selesai tidak terbaca (contoh 12:00 dan 15:00)</span>';return}
+      if(B.jendela<5){el.innerHTML='<span class="td-x">Jam selesai harus sesudah jam mulai</span>';return}
+      el.innerHTML=(B.lebih.length?`<span class="td-x">Lebih lama dari jendela waktu (${B.jendela} mnt): ${esc(B.lebih.join(", "))}. Pilih jam selesai lebih lambat atau jadwalkan mapel itu terpisah.</span><br>`:"")+
+        `Susulan berantai di ruang <b>${esc($("sl-ruang").value)}</b>, ${esc($("sl-hari").value)} <b>${keJamT(B.awal)}–${keJamT(B.akhir)}</b> (${B.jendela} mnt), <b>satu kode</b>: ${B.nS} siswa · ${B.tugas.length} mapel${B.maks>1?" (paling banyak "+B.maks+" mapel per siswa)":""}.`+
+        (B.padat.length?` <span class="muted">Total waktunya lebih dari jendela, mapel terakhir kemungkinan ditunda ke susulan berikutnya: ${esc(B.padat.slice(0,6).join(", "))}${B.padat.length>6?" dan "+(B.padat.length-6)+" lainnya":""}.</span>`:"");return}
     const tj=tujuanSl();["sl-hari-w","sl-jam-w","sl-jeda-w"].forEach(id=>$(id).classList.toggle("hidden",!!tj));$("sl-bantu").innerHTML=bantuSl(tj);$("btn-sl-buat").textContent=tj?"Tambahkan ke sesi itu":"Buat sesi susulan";
     if(tj){if(!pilih.length){el.innerHTML="";return}const g=gandaSl(pilih);
       el.innerHTML=g.length?`<span class="td-x">${esc(g.join(", "))} punya lebih dari satu mapel terpilih; satu sesi hanya satu mapel per siswa. Pilih satu mapel saja atau pakai "Sesi baru".</span>`:
@@ -1282,12 +1340,26 @@ $("btn-susulan-muat").onclick=async()=>{if(SL_AWAL===null)SL_AWAL=$("pt-susulan"
     el.innerHTML=`Akan dibuat <b>${P.length} sesi</b> di ruang <b>${esc($("sl-ruang").value)}</b>: `+P.map((p,i)=>`<b>${keJamT(p.mulai)}</b>–${keJamT(p.mulai+p.d1)} (${p.isi.length} siswa${p.d0===p.d1?", "+p.d0+" mnt":", "+p.d0+"–"+p.d1+" mnt"})`).join(" · ")+
       (P.length>1?` <span class="muted">— sesi ke-2 dst. untuk siswa yang punya lebih dari satu mapel</span>`:"")}
   document.querySelectorAll("#pt-susulan [data-i]").forEach(c=>c.onchange=()=>{nPilih();gambarRencanaSl()});nPilih();$("sl-bantu").innerHTML=bantuSl(null);
-  ["sl-dur-cara","sl-dur","sl-jeda","sl-jam","sl-ruang"].forEach(id=>{$(id).oninput=$(id).onchange=gambarRencanaSl});
+  ["sl-dur-cara","sl-dur","sl-jeda","sl-jam","sl-selesai","sl-hari","sl-ruang"].forEach(id=>{$(id).oninput=$(id).onchange=gambarRencanaSl});
   $("sl-tujuan").onchange=()=>{const tj=tujuanSl();if(tj&&ruangTuj(tj).length)$("sl-ruang").value=ruangTuj(tj)[0];gambarRencanaSl()};
   {const lama=$("sl-semua").onchange,lamaS=$("sl-sesi").onchange;$("sl-semua").onchange=e=>{lama(e);gambarRencanaSl()};$("sl-sesi").onchange=()=>{lamaS();gambarRencanaSl()}}
+  // 8 Des 2026: dimuat ulang (otomatis/tombol) → centang, isian, saringan, dan posisi gulir dipertahankan
+  SL_L=L;SL_T=Date.now();
+  if(SL_LAMA||SL_PILIH){if(SL_LAMA)SL_ISIAN.forEach(id=>{const el=$(id),v=SL_LAMA.v[id];if(el&&(el.tagName!=="SELECT"||[...el.options].some(o=>o.value===v)))el.value=v});
+    document.querySelectorAll("#pt-susulan [data-i]").forEach(c=>{const y=L[+c.dataset.i];if(c.disabled)return;
+      if((SL_LAMA&&SL_LAMA.pilih.has(y.nisn+"|"+y.naskah))||(SL_PILIH&&y.nisn===SL_PILIH.nisn&&(!SL_PILIH.naskah||String(y.naskah)===String(SL_PILIH.naskah))))c.checked=true});
+    $("sl-sesi").onchange();const g=document.querySelector("#pt-susulan .gulir");
+    if(SL_PILIH){const c=document.querySelector("#pt-susulan [data-i]:checked");if(c&&g)g.scrollTop=c.closest("tr").offsetTop-40}else if(g)g.scrollTop=SL_LAMA.gul}
+  SL_PILIH=null;
   const SL_AID=A.asesmen.id;
   $("btn-sl-buat").onclick=async()=>{if(!A||A.asesmen.id!==SL_AID){$("pt-susulan").innerHTML=SL_AWAL;return toast("Daftar ini milik asesmen lain. Muat ulang daftar belum mengerjakan.",7000)}
     const {pilih,awal,P}=susunPutaran();if(!pilih.length)return toast("Pilih siswa dulu");
+    if(brt()){const B=susunBerantai(),hari=$("sl-hari").value.trim(),ruang=$("sl-ruang").value;
+      if(B.jendela==null)return toast("Jam mulai/selesai tidak terbaca (contoh 12:00 dan 15:00)");if(B.jendela<5)return toast("Jam selesai harus sesudah jam mulai");
+      if(B.lebih.length)return toast("Lebih lama dari jendela waktu: "+B.lebih[0],8000);
+      if(!await tanya(`Buat susulan berantai di ruang ${ruang}?`,`${esc(hari)} <b>${keJamT(B.awal)}–${keJamT(B.akhir)}</b> · ${B.nS} siswa · ${B.tugas.length} mapel · <b>satu kode ruang</b>.<br>Siswa masuk dengan nomor peserta dan kode itu kapan saja dalam jendela waktu. Mapel diberikan satu per satu (urutan jadwal asli) selama lamanya masih muat sebelum ${keJamT(B.akhir)}; selesai satu mapel, layar siswa menawarkan mapel berikutnya. Mapel yang tidak sempat dikerjakan kembali ke daftar Susulan.`,"Buat susulan berantai"))return;
+      try{const r=await rpc("asm_sesi_berantai",{p_pin:PIN,p_asesmen:A.asesmen.id,p_hari:hari,p_mulai:keJamT(B.awal),p_selesai:keJamT(B.akhir),p_ruang:ruang,p_tugas:B.tugas});
+        toast(`Susulan berantai dibuat di ruang ${ruang}: ${r.siswa} siswa, ${r.tugas} mapel (kode ${r.kode})`,9000);await muatUlang();TAB="pantau";PT_SESI=r.sesi;gambar();segarSusulan()}catch(e){toast(e.message,9000)}return}
     const tj=tujuanSl();
     if(tj){const g=gandaSl(pilih);if(g.length)return toast(g.join(", ")+" punya lebih dari satu mapel terpilih; pilih satu mapel saja.",7000);
       const ruang=$("sl-ruang").value,sama=$("sl-dur-cara").value==="sama";

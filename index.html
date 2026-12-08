@@ -53,6 +53,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1}
 .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-weight:600;letter-spacing:.02em}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.good{background:var(--good-soft);color:var(--good)}
 .stim{font-size:16px}.stim img{max-width:100%;height:auto;display:block;margin:8px 0}
+/* 8 Des 2026: ketuk gambar (atau tombol kaca pembesar) untuk membuka gambar layar penuh; di dalamnya bisa dicubit
+   dua jari. Halaman ujian sendiri tetap terkunci zoom (maximum-scale=1), jadi zoom dibuat sendiri di sini. */
+.zm-bungkus{position:relative;display:inline-block;max-width:100%;vertical-align:middle}.stim .zm-bungkus{display:block;width:fit-content}
+.zm-bungkus>img{cursor:zoom-in}
+.zm-btn{position:absolute;right:4px;bottom:4px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(21,35,43,.72);color:#fff;font-size:17px;line-height:34px;padding:0;text-align:center;cursor:zoom-in;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#zm{position:fixed;inset:0;z-index:150;background:#0c1218;display:flex;flex-direction:column;color:#fff}
+#zm .zm-atas{position:relative;z-index:1;background:#0c1218;box-shadow:0 2px 8px rgba(0,0,0,.5);display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:13px;line-height:1.35}
+#zm .zm-atas span{flex:1;opacity:.85}
+#zm .zm-tutup{background:#fff;color:#15232b;border:0;border-radius:9px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer}
+#zm .zm-isi{flex:1;min-height:0;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#zm .zm-isi img{width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;will-change:transform;-webkit-user-drag:none;pointer-events:none}
 /* Gambar di pertanyaan, pilihan, pernyataan, dan menjodohkan tidak boleh melebihi layar HP (20 Okt 2026) */
 .q img,.opt img,.tbl img,.jd img{max-width:100%;height:auto;vertical-align:middle}.opt>span:last-child{min-width:0;flex:1}.pec{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;text-align:center;font-size:.92em;line-height:1.2;margin:0 .12em}.pec>span{padding:0 .2em}.pec>span:first-child{border-bottom:1.5px solid currentColor}
 .rumus-lebar{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0 6px}.katex-display{overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
@@ -90,6 +101,10 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break
 /* Tes kemajuan Matdas: kotak lanjut ke Tes ke-2 di layar hasil (1 Des 2026) */
 .km-lanjut{width:100%;display:flex;flex-direction:column;gap:6px;align-items:center;background:var(--hadir-muda);color:var(--hadir-tua);border:1.5px solid var(--hadir);border-radius:12px;padding:14px;text-align:center}
 .km-lanjut b{font-size:17px}.km-lanjut span{font-size:14px;color:var(--tinta-2)}
+/* Susulan berantai (8 Des 2026): tawaran mapel berikutnya di layar hasil */
+.br-lanjut{width:100%;display:flex;flex-direction:column;gap:8px;align-items:stretch;background:var(--hadir-muda);border:1.5px solid var(--hadir);border-radius:12px;padding:14px;text-align:center;margin-bottom:10px}
+.br-lanjut b{font-size:17px;color:var(--hadir-tua)}.br-lanjut span{font-size:14px;color:var(--tinta-2)}.br-lanjut button{min-height:48px;font-size:16px}
+.br-lanjut.br-tunda{background:var(--kertas,#fff);border-color:var(--garis-2,#ccc)}.br-lanjut.br-tunda b{color:var(--tinta)}
 .km-tombol{display:block;width:100%;margin-top:6px;background:var(--gelap);color:var(--kuning);font-weight:700;font-size:17px;text-decoration:none;border-radius:10px;padding:14px 16px;min-height:52px}
 /* Warna per jenis sesi (2 Des 2026, permintaan user): siswa & pengawas langsung melihat sedang di ujian apa.
    Jenis dari server (tka_jenis_sesi): kemajuan = Tes Kemajuan Matdas, pas = Asesmen Bersama, tryout_umum = Tryout Umum,
@@ -823,7 +838,7 @@ function aksiHd(){$("hd-aksi").classList.toggle("hidden",!(PIN&&PERAN&&V_GURU.in
 const JENIS={kemajuan:"TES KEMAJUAN MATEMATIKA DASAR",pas:"ASESMEN BERSAMA",tryout_umum:"TRYOUT UMUM",latihan:"LATIHAN / ULANGAN GURU"};
 function aturJenis(j){j=JENIS[j]?j:"";if(j)document.body.dataset.jenis=j;else delete document.body.dataset.jenis;const p=$("pita-jenis");p.textContent=j?JENIS[j]:"";p.classList.toggle("hidden",!j);
   const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--tinggi-hd",h.offsetHeight+"px")}
-function show(id){V_KINI=id;aksiHd();if(!["v-start","v-tunggu","v-exam","v-result"].includes(id))aturJenis("");["v-start","v-tunggu","v-exam","v-result","v-guru","v-menu","v-siswa","v-sesi"].forEach(v=>$(v).classList.toggle("hidden",v!==id));document.body.classList.toggle("mode-dasbor",id==="v-guru");document.body.classList.toggle("mode-sesi",id==="v-sesi");$("nav").classList.toggle("hidden",id!=="v-exam");$("timer").classList.toggle("hidden",id!=="v-exam");window.scrollTo(0,0)}
+function show(id){tutupGambar();V_KINI=id;aksiHd();if(!["v-start","v-tunggu","v-exam","v-result"].includes(id))aturJenis("");["v-start","v-tunggu","v-exam","v-result","v-guru","v-menu","v-siswa","v-sesi"].forEach(v=>$(v).classList.toggle("hidden",v!==id));document.body.classList.toggle("mode-dasbor",id==="v-guru");document.body.classList.toggle("mode-sesi",id==="v-sesi");$("nav").classList.toggle("hidden",id!=="v-exam");$("timer").classList.toggle("hidden",id!=="v-exam");window.scrollTo(0,0)}
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 function fmtT(s){s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 const pct=(a,b)=>b?Math.round(a/b*100):0;
@@ -962,10 +977,42 @@ function renderQ(){
   else if(q.bentuk==="KATEGORI"){h+=`<div class="tbl-wrap"><table class="tbl kat"><tr><th></th><th>Pernyataan</th><th class="c">${esc(q.label[0])}</th><th class="c">${esc(q.label[1])}</th></tr>`;S.perm[i].forEach((ri,k)=>{const v=a?a[ri]:undefined;h+=`<tr><td>${LETTERS[k]}.</td><td>${safeHtml(q.baris[ri])}</td><td class="c"><input type="radio" name="r${ri}" value="0" ${v===0?"checked":""} aria-label="${esc(q.label[0])}"></td><td class="c"><input type="radio" name="r${ri}" value="1" ${v===1?"checked":""} aria-label="${esc(q.label[1])}"></td></tr>`});h+=`</table></div>`}
   else if(q.bentuk==="JODOH"){const {kiri,kanan}=S.perm[i];h+=`<div class="jd"><p class="small muted">Pilihan:</p><ol class="kanan small" style="list-style:none;padding-left:0">${kanan.map((ki,k)=>`<li><b>${LOW[k]}.</b> ${safeHtml(q.kanan[ki])}</li>`).join("")}</ol>`;kiri.forEach((li,k)=>{const v=a?a[li]:undefined;h+=`<div class="k">${k+1}. ${safeHtml(q.kiri[li])}</div><select data-li="${li}"><option value="">— pilih huruf —</option>${kanan.map((ki,kk)=>`<option value="${ki}" ${v===ki?"selected":""}>${LOW[kk]}</option>`).join("")}</select>`});h+=`</div>`}
   else if(q.bentuk==="ISIAN"){h+=`<input type="text" id="isian" value="${esc(a||"")}" placeholder="Tulis jawaban" autocomplete="off">`}
-  $("q-card").innerHTML=h;mathRender($("q-card"));
+  tutupGambar();$("q-card").innerHTML=h;mathRender($("q-card"));pasangPerbesar($("q-card"));
   $("q-card").querySelectorAll("input,select").forEach(el=>{el.addEventListener("change",()=>collect(i));if(el.type==="text")el.addEventListener("input",()=>collect(i))});
   $("nav-pos").textContent=`${pos+1} / ${S.order.length}`;$("btn-prev").disabled=pos===0;$("btn-next").textContent=pos===S.order.length-1?"Ke daftar ›":"Berikutnya ›";renderGrid();
 }
+/* 8 Des 2026: perbesar gambar soal. Tiap gambar diberi tombol kaca pembesar; gambar di bacaan/pertanyaan juga bisa
+   diketuk langsung (gambar di dalam pilihan jawaban tidak, sebab ketukan di sana memilih jawaban). Di layar penuh:
+   cubit dua jari = perbesar (tetap besar setelah dilepas), geser satu jari, ketuk dua kali = kembali / perbesar 2,5×. */
+function pasangPerbesar(akar){akar.querySelectorAll("img").forEach(im=>{if(im.closest(".zm-bungkus"))return;
+  const pasang=()=>{if(im.closest(".zm-bungkus")||(im.naturalWidth&&im.naturalWidth<60&&im.naturalHeight<60))return;
+    const b=document.createElement("span");b.className="zm-bungkus";im.parentNode.insertBefore(b,im);b.appendChild(im);
+    const t=document.createElement("button");t.type="button";t.className="zm-btn";t.title="Perbesar gambar";t.setAttribute("aria-label","Perbesar gambar");t.textContent="🔍";b.appendChild(t);
+    t.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bukaGambar(im.currentSrc||im.src)});
+    if(!im.closest("label"))im.addEventListener("click",e=>{e.preventDefault();bukaGambar(im.currentSrc||im.src)})};
+  if(im.complete)pasang();else im.addEventListener("load",pasang,{once:true})})}
+function tutupGambar(){const d=document.getElementById("zm");if(d)d.remove();document.removeEventListener("keydown",escGambar)}
+function escGambar(e){if(e.key==="Escape")tutupGambar()}
+function bukaGambar(src){tutupGambar();if(!src)return;const d=document.createElement("div");d.id="zm";
+  d.innerHTML='<div class="zm-atas"><span>Cubit dua jari untuk memperbesar, geser untuk melihat bagian lain. Ketuk dua kali untuk kembali ke ukuran awal.</span><button type="button" class="zm-tutup">✕ Tutup</button></div><div class="zm-isi"><img alt=""></div>';
+  const im=d.querySelector("img"),isi=d.querySelector(".zm-isi");im.src=src;document.body.appendChild(d);
+  d.querySelector(".zm-tutup").onclick=tutupGambar;document.addEventListener("keydown",escGambar);
+  const st={s:1,x:0,y:0},p=new Map();let a=null,gerak=false,ketukAkhir=0;
+  const terap=()=>{im.style.transform="translate("+st.x+"px,"+st.y+"px) scale("+st.s+")"};
+  const pusat=()=>{const r=isi.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+  // perbesar ke skala ns dengan titik layar m tetap di tempat (m0 = titik awal, s0/x0/y0 = keadaan awal)
+  const zoomDi=(ns,m0,m,s0,x0,y0)=>{const c=pusat(),ux=(m0.x-c.x-x0)/s0,uy=(m0.y-c.y-y0)/s0;ns=Math.min(6,Math.max(1,ns));
+    st.s=ns;if(ns<=1.001){st.s=1;st.x=0;st.y=0}else{st.x=m.x-c.x-ux*ns;st.y=m.y-c.y-uy*ns}terap()};
+  const mulai=()=>{const v=[...p.values()];if(v.length>=2){const[q,w]=v;a={n:2,d:Math.hypot(w.x-q.x,w.y-q.y)||1,m:{x:(q.x+w.x)/2,y:(q.y+w.y)/2},s:st.s,x:st.x,y:st.y}}
+    else if(v.length===1)a={n:1,q:{...v[0]},x:st.x,y:st.y};else a=null};
+  isi.addEventListener("pointerdown",e=>{try{isi.setPointerCapture(e.pointerId)}catch(_){}p.set(e.pointerId,{x:e.clientX,y:e.clientY});if(p.size===1)gerak=false;mulai()});
+  isi.addEventListener("pointermove",e=>{if(!p.has(e.pointerId))return;p.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!a)return;
+    if(a.n===2&&p.size>=2){const[q,w]=[...p.values()];const d2=Math.hypot(w.x-q.x,w.y-q.y),m={x:(q.x+w.x)/2,y:(q.y+w.y)/2};gerak=true;zoomDi(a.s*d2/a.d,a.m,m,a.s,a.x,a.y)}
+    else if(a.n===1){const dx=e.clientX-a.q.x,dy=e.clientY-a.q.y;if(Math.abs(dx)+Math.abs(dy)>8)gerak=true;if(st.s>1){st.x=a.x+dx;st.y=a.y+dy;terap()}}});
+  const lepas=e=>{if(!p.has(e.pointerId))return;const pt=p.get(e.pointerId);p.delete(e.pointerId);mulai();
+    if(p.size===0&&!gerak){const kini=Date.now();if(kini-ketukAkhir<320){ketukAkhir=0;if(st.s>1){st.s=1;st.x=0;st.y=0;terap()}else zoomDi(2.5,pt,pt,1,0,0)}else ketukAkhir=kini}};
+  isi.addEventListener("pointerup",lepas);isi.addEventListener("pointercancel",lepas);
+  isi.addEventListener("wheel",e=>{e.preventDefault();const m={x:e.clientX,y:e.clientY};zoomDi(st.s*(e.deltaY<0?1.2:1/1.2),m,m,st.s,st.x,st.y)},{passive:false})}
 function collect(i){const q=Q(i),c=$("q-card");
   if(q.bentuk==="PG"){const e=c.querySelector("input[name=opt]:checked");S.answers[i]=e?+e.value:undefined}
   else if(q.bentuk==="PGK"){const v=[...c.querySelectorAll("input[name=opt]:checked")].map(e=>+e.value);S.answers[i]=v.length?v:undefined}
@@ -1062,8 +1109,24 @@ async function kirim_(){const box=$("r-save");box.innerHTML='<span class="pill w
 const LORD={Knowing:1,Applying:2,Reasoning:3};const lsort=(a,b)=>(LORD[a]||9)-(LORD[b]||9)||String(a).localeCompare(String(b));
 function bar(p){return `<div class="bar"><i class="${p<50?"low":p<75?"mid":""}" style="width:${p}%"></i></div>`}
 const LV={Knowing:"Knowing · pemahaman konsep",Applying:"Applying · penerapan konsep",Reasoning:"Reasoning · penalaran",C1:"C1 · Mengingat",C2:"C2 · Memahami (Knowing)",C3:"C3 · Menerapkan (Applying)",C4:"C4 · Menganalisis (Reasoning)",C5:"C5 · Mengevaluasi (Reasoning)",C6:"C6 · Mencipta/Merancang (Reasoning)"};
+/* Susulan berantai (8 Des 2026): sesudah hasil tersimpan, tanya server mapel berikutnya yang masih muat waktunya.
+   Ya → server memakai nomor peserta + kode ruang siswa sendiri (asm_berantai_lanjut) dan membuka mapel itu. */
+async function tawarBerantai(){if(!S||!S.pas||!S.pas.berantai||!S.token||S.ujicoba||!S.saved)return;const tok=S.token;let b;
+  try{b=await rpc("asm_berantai_berikut",{p_token:tok})}catch(e){return}if(!S||S.token!==tok||!b||!b.berantai)return;
+  const el=document.createElement("div");el.id="br-tawar";const ada=$("br-tawar");if(ada)ada.remove();
+  const tunda=(b.tunda||[]).map(x=>esc(x.mapel)+(x.menit?" ("+x.menit+" menit)":"")),tahan=(b.ditahan||[]).map(esc);
+  const ketLain=(tunda.length?`<span>Belum cukup waktunya hari ini: <b>${tunda.join(", ")}</b>. Dikerjakan pada susulan berikutnya; tanyakan jadwalnya kepada pengawas atau operator.</span>`:"")+
+    (tahan.length?`<span>Masih ditahan: <b>${tahan.join(", ")}</b>. Selesaikan tugasmu dan temui guru mapel.</span>`:"");
+  if(b.berikut){el.className="br-lanjut";el.innerHTML=`<b>Masih ada mapel susulanmu: ${esc(b.berikut.mapel)} (${b.berikut.menit} menit)</b><span>Lanjut sekarang? Waktunya dihitung sejak kamu menekan Ya.</span>
+      <button id="br-ya">Ya, lanjut ke ${esc(b.berikut.mapel)}</button><button class="ghost" id="br-tidak">Tidak, saya selesai</button>${ketLain}`}
+  else if(tunda.length||tahan.length){el.className="br-lanjut br-tunda";el.innerHTML=`<b>Mapel susulan berikutnya belum bisa dikerjakan sekarang</b>${ketLain}`}
+  else{el.className="br-lanjut";el.innerHTML=`<b>Semua mapel susulanmu di sesi ini sudah selesai.</b><span>Terima kasih!</span>`}
+  const r=$("r-aksi");r.parentNode.insertBefore(el,r);
+  if(b.berikut){$("br-ya").onclick=async()=>{const y=$("br-ya");y.disabled=true;y.textContent="Membuka soal…";
+      try{const j=await rpc("asm_berantai_lanjut",{p_token:tok});el.remove();mulaiUjian(j)}catch(e){y.disabled=false;y.textContent="Ya, lanjut ke "+b.berikut.mapel;toast(e.message)}};
+    $("br-tidak").onclick=()=>{el.className="br-lanjut br-tunda";el.innerHTML=`<b>Baik, kamu selesai.</b><span>Bila berubah pikiran selama waktu susulan masih ada, masuk lagi dengan nomor peserta dan kode ruang yang sama.</span>`}}}
 function renderResult(){const r=S.result;show("v-result");$("r-aksi").innerHTML=S.kemajuan&&!S.ujicoba?kemajuanAksi():S.ujicoba?'<button class="soft" id="btn-r-menu">‹ Kembali ke menu utama</button>':'<button class="ghost" id="btn-r-awal">Kembali ke halaman awal</button>';
-  if(S.kemajuan&&!S.ujicoba){}else if(S.ujicoba)$("btn-r-menu").onclick=()=>{try{localStorage.removeItem(CFG.lsKey)}catch(e){}S=null;$("resume-box").classList.add("hidden");bukaMenu()};else $("btn-r-awal").onclick=()=>{location.href=location.pathname};$("r-analisis").classList.remove("hidden");$("r-peta").classList.remove("hidden");
+  if(S.kemajuan&&!S.ujicoba){}else if(S.ujicoba)$("btn-r-menu").onclick=()=>{try{localStorage.removeItem(CFG.lsKey)}catch(e){}S=null;$("resume-box").classList.add("hidden");bukaMenu()};else $("btn-r-awal").onclick=()=>{location.href=location.pathname};tawarBerantai();$("r-analisis").classList.remove("hidden");$("r-peta").classList.remove("hidden");
   $("r-nilai").textContent=r.nilai;$("r-ket").textContent=`${r.benar} dari ${r.n} soal benar · ${fmtT(S.payload.durasi)} · ${S.nama} (${S.kelas})`;
   const det=r.detail;const levels=[...new Set(det.map(x=>x.level).filter(Boolean))].sort(lsort);
   $("r-level").innerHTML=levels.length?levels.map(L=>{const s=det.filter(x=>x.level===L),b=s.filter(x=>x.benar).length;return `<div class="kv"><span>${LV[L]||L}</span><b>${b}/${s.length} (${pct(b,s.length)}%)</b></div>${bar(pct(b,s.length))}`}).join(""):"<p class='muted'>Level tidak diisi pada kisi-kisi.</p>";
@@ -1359,7 +1422,21 @@ function renderRekap(){const rows=filtered().sort((a,b)=>(a.kelas||"").localeCom
   t.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Hapus hasil ini?"))return;try{await rpc("tka_delete",{p_pin:PIN,p_id:b.dataset.del});toast("Dihapus");loadGuru()}catch(e){toast("Gagal: "+e.message)}})
   if(SOROT){const b=[...t.querySelectorAll("[data-reset]")].find(x=>x.dataset.reset===SOROT),tr=b&&b.closest("tr");if(tr)tr.classList.add("sorot");
     if(!SOROT_SUDAH){SOROT_SUDAH=true;const tb=document.querySelector('#v-guru .tabs [data-tab="rekap"]');if(tb&&!tb.classList.contains("on"))tb.click();
-      if(tr)setTimeout(()=>tr.scrollIntoView({block:"center"}),300);else toast("Siswa ini belum punya hasil di paket ini.")}}}
+      if(tr)tungguSorot(t);else{toast("Siswa ini belum punya hasil di paket ini.");kabarSorotSiap(null)}}}}
+/* 8 Des 2026 (siang): tunggu sampai kotak tabel dibekukan & dibatasi tingginya (dicek tiap bingkai, maks. 3 dtk), gulir
+   SEKALI, lalu kabari halaman induk (pas.html) supaya bingkai ditampilkan sekaligus di posisi tabel — tanpa lompatan. */
+function tungguSorot(t){const mulai=performance.now();const cek=()=>{const tr=t.querySelector("tr.sorot"),sc=tr&&penggulungSorot(tr);
+    if(sc||performance.now()-mulai>3000){gulirKeSorot(t);kabarSorotSiap(sc);setTimeout(()=>{const b=t.querySelector("tr.sorot"),s2=b&&penggulungSorot(b);if(s2){const r=b.getBoundingClientRect(),q=s2.getBoundingClientRect();if(r.top<q.top||r.bottom>q.bottom)gulirKeSorot(t)}},1500)}
+    else requestAnimationFrame(cek)};requestAnimationFrame(cek)}
+function penggulungSorot(tr){let sc=tr.parentElement;while(sc&&sc!==document.body){const cs=getComputedStyle(sc);if(/(auto|scroll)/.test(cs.overflowY)&&sc.scrollHeight>sc.clientHeight+2)return sc;sc=sc.parentElement}return null}
+function kabarSorotSiap(sc){if(!TANAM||window.parent===window)return;try{parent.postMessage({jenis:"sorot-siap",atas:sc?Math.round(sc.getBoundingClientRect().top+scrollY):null,tinggi:document.documentElement.scrollHeight},location.origin)}catch(e){}}
+/* 8 Des 2026: baris yang disorot digulir ke tengah KOTAK TABEL (fz-wadah, bergulir sendiri di mode tanam). scrollIntoView
+   saja tidak cukup: saat dipanggil, kotak itu belum dibatasi tingginya sehingga tabel tetap di baris pertama. Diulang
+   beberapa kali karena tabel dibekukan/diukur ulang sesudah tampil; tabel dicari ulang sebab isinya bisa digambar ulang. */
+function gulirKeSorot(t){const tr=t&&t.querySelector("tr.sorot");if(!tr)return;
+  const sc=penggulungSorot(tr);
+  if(sc){const r=tr.getBoundingClientRect(),sr=sc.getBoundingClientRect();sc.scrollTop+=r.top-sr.top-(sc.clientHeight-r.height)/2}
+  if(!TANAM)tr.scrollIntoView({block:"center"})}
 function renderButir(){const rows=filtered(),t=$("g-butir-tabel");if(!rows.length){t.innerHTML="<tr><td class='muted'>Belum ada data.</td></tr>";return}
   const allV=[...new Set(rows.flatMap(r=>(r.varian||"").split("")))].filter(v=>v!=="?").sort();
   let h=`<tr><th>No</th><th>Sub-materi</th><th>Level</th><th>Bentuk</th><th>n</th><th>% benar</th><th>Kesukaran</th>${allV.map(v=>`<th>Var. ${v}</th>`).join("")}</tr>`;
@@ -1880,7 +1957,7 @@ window.addEventListener("DOMContentLoaded",()=>{
         const box=$("login-info");box.classList.remove("hidden");box.style.background="var(--good-soft)";box.style.color="var(--good)";
         aturJenis(c.jenis);box.classList.toggle("jenis-tes",!!JENIS[c.jenis]);const L=c.lanjut;
         box.innerHTML=(JENIS[c.jenis]?`<span class="uj-jenis">${JENIS[c.jenis]}</span><br>`:"")+`<b>Apakah ini kamu?</b><div class="konfirm"><span class="nm">${esc(c.nama)}</span><span>Kelas <b>${esc(c.kelas)}</b> · ${c.pas&&c.pas.no_peserta?`No. peserta <b>${esc(c.pas.no_peserta)}</b>`:`NISN ${esc(c.nisn)}`}</span>`+
-          `<div class="uj"><b>${esc(c.ujian.judul)}</b><br>${c.kemajuan?`Kelompok <b>${esc(c.kelompok_md||"")}</b> · paket dipilih otomatis sesuai kelompokmu<br>`:""}${L?`<b>Kamu melanjutkan tes ini</b> · ${L.n_jawab} jawaban tersimpan · sisa sekitar ${L.menit} menit<br>`:""}${[c.ujian.mapel,c.ujian.n_soal+" soal","waktu "+c.ujian.menit+" menit"].filter(Boolean).map(esc).join(" · ")}${c.pas?`<br>Ruang <b>${esc(c.pas.ruang)}</b> · Sesi ${esc(c.pas.sesi)} · ${esc(c.pas.mapel||"")} · soal terbuka pukul <b>${jamWIB(c.pas.mulai_soal)}</b> WIB`:""}</div></div>`+
+          `<div class="uj"><b>${esc(c.ujian.judul)}</b><br>${c.kemajuan?`Kelompok <b>${esc(c.kelompok_md||"")}</b> · paket dipilih otomatis sesuai kelompokmu<br>`:""}${L?`<b>Kamu melanjutkan tes ini</b> · ${L.n_jawab} jawaban tersimpan · sisa sekitar ${L.menit} menit<br>`:""}${[c.ujian.mapel,c.ujian.n_soal+" soal","waktu "+c.ujian.menit+" menit"].filter(Boolean).map(esc).join(" · ")}${c.pas?`<br>Ruang <b>${esc(c.pas.ruang)}</b> · Sesi ${esc(c.pas.sesi)}${c.pas.berantai?" (susulan berantai)":""} · ${esc(c.pas.mapel||"")} · soal terbuka pukul <b>${jamWIB(c.pas.mulai_soal)}</b> WIB`:""}</div></div>`+
           `<div class="row"><button id="btn-ya" class="grow">Ya, benar — mulai mengerjakan</button><button id="btn-bukan" class="ghost">Bukan saya</button></div>`;
         $("btn-ya").onclick=async()=>{const b=$("btn-ya");b.disabled=true;try{mulaiUjian(await rpc("tka_masuk",{p_nisn:PENDING.nisn,p_kode_akses:PENDING.kode}))}catch(e){galatMasuk(e.message)}finally{b.disabled=false}};
         $("btn-bukan").onclick=()=>{PENDING=null;box.classList.add("hidden");aturJenis("");$("nisn").value="";$("nisn").focus();toast("Periksa kembali NISN atau nomor pesertamu, atau minta bantuan guru")};

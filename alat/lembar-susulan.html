@@ -7,7 +7,7 @@
 <style>
 @page{size:A4;margin:11mm 12mm}
 *{box-sizing:border-box}
-body{font-family:"Segoe UI",Arial,sans-serif;font-size:9.6pt;line-height:1.36;color:#1d2433;margin:0}
+body{font-family:"Segoe UI",Arial,sans-serif;font-size:9.1pt;line-height:1.3;color:#1d2433;margin:0}
 h1{font-size:15pt;margin:0;color:#5b2a86}
 .sub{color:#555;margin:2px 0 8px;font-size:9pt}
 h2{font-size:10.6pt;margin:0 0 4px;padding:3px 8px;border-radius:4px;color:#fff;background:#5b2a86}
@@ -26,17 +26,18 @@ table{border-collapse:collapse;width:100%;font-size:9pt}td{border:1px solid #ddd
 <div class="kotak atur"><b>Aturan yang perlu diingat</b>
 <ul>
 <li>Siswa baru muncul di daftar susulan <b>sesudah sesinya berakhir</b>. Susulan boleh hari itu juga (sesudah sesi terakhir) atau hari/minggu berikutnya.</li>
-<li><b>Satu siswa = satu mapel per sesi susulan.</b> Tertinggal 3 mapel → 3 sesi susulan (boleh berurutan di hari yang sama).</li>
+<li><b>Sesi susulan biasa: satu siswa = satu mapel.</b> Tertinggal 3 mapel → 3 sesi susulan berurutan, <b>atau</b> satu <b>Susulan berantai</b> (lihat kotak D).</li>
 <li><b>Satu sesi susulan = satu ruang + satu durasi.</b> Mapel boleh campur; naskah otomatis ikut jadwal asli tiap siswa.</li>
 <li>Setiap sesi susulan punya <b>kode akses baru</b>. Pintu dibuka 10 menit sebelum dan ditutup 30 menit sesudah jam mulai.</li>
-<li>Siswa yang tidak datang di sesi susulan akan <b>muncul lagi</b> di daftar sesudah sesi itu berakhir.</li>
+<li>Siswa yang tidak datang di sesi susulan akan <b>muncul lagi</b> di daftar sesudah sesi itu berakhir (keterangan “sudah n× dijadwalkan”).</li>
+<li><b>Masih ditahan</b> (berwarna): tetap di daftar tetapi <b>tidak bisa dicentang</b> sampai operator/kurikulum menekan <b>Buka tahan</b>. Status ditahan dilihat dari sesi terakhir siswa; Tahan/Buka berlaku untuk sesi-sesi berikutnya.</li>
 </ul></div>
 
 <div class="kotak"><h2>A. Operator — Asesmen Bersama → tab Pantau</h2>
 <ol>
 <li>Untuk setiap sesi yang sudah selesai, tekan <b>Kumpulkan simpanan HP</b> lebih dulu. Kalau dilewati, siswa yang sebenarnya sudah mengerjakan ikut masuk daftar susulan.</li>
-<li>Bagian <b>Susulan</b> → <b>Muat daftar belum mengerjakan</b>. Keterangan: <i>tidak hadir</i> · <i>ditahan</i> · <i>tidak ada hasil</i>.</li>
-<li>Centang siswanya. Siswa <b>Ditahan</b> hanya bila guru mapel sudah mengizinkan.</li>
+<li>Bagian <b>Susulan</b> → <b>Muat daftar belum mengerjakan</b>. Keterangan: <i>tidak hadir</i> · <i>masih ditahan</i> · <i>tidak ada hasil</i>. Daftar diperbarui sendiri.</li>
+<li>Centang siswanya. <b>Masih ditahan</b>: bila tugasnya sudah beres, tekan <b>Buka tahan</b> dulu.</li>
 <li>Isi formulir:
 <table>
 <tr><td>Tanggal</td><td>Bawaannya <b>besok</b>. Susulan hari ini → ubah ke tanggal hari ini (format <b>2026-12-07</b>).</td></tr>
@@ -57,7 +58,7 @@ table{border-collapse:collapse;width:100%;font-size:9pt}td{border:1px solid #ddd
 <li>Masuk guru/pengawas → PIN pengawas → <b>Kontrol Pelaksanaan</b> → pilih <b>ruang susulan</b>.</li>
 <li>Layar pindah sendiri ke sesi berikutnya. Bila belum, ketuk tombol <b>Sesi N (susulan)</b>.</li>
 <li>Saat pintu dibuka, tampilkan kode/QR (layar penuh) atau tulis di papan.</li>
-<li>Pantau seperti sesi biasa: <b>Buka kunci</b>, <b>Lepas</b> (ganti HP), <b>Izinkan masuk</b> (terlambat).</li>
+<li>Pantau seperti sesi biasa: <b>Buka kunci</b>, <b>Lepas</b> (ganti HP), <b>Buka akses</b> (terlambat). Siswa <b>Ditahan</b>: minta operator membuka.</li>
 <li>Siswa yang tidak datang ditandai <b>Tidak hadir</b>, supaya masuk daftar susulan berikutnya.</li>
 </ol></div>
 <div class="kotak"><h2 class="s">C. Siswa susulan</h2>
@@ -71,6 +72,9 @@ table{border-collapse:collapse;width:100%;font-size:9pt}td{border:1px solid #ddd
 </ol></div>
 </div>
 
+<div class="kotak"><h2>D. Susulan berantai — beberapa mapel, satu kode, satu jendela waktu</h2>
+<p style="margin:2px 0">Operator: centang siswa &amp; mapelnya → <b>Masukkan ke: Susulan berantai</b> → tanggal, <b>jam mulai–jam selesai</b> (jam pengawas tersedia), ruang → <b>Buat susulan berantai</b> (hanya cakupan kode per ruang). Siswa masuk kapan saja dalam jendela dengan nomor peserta + <b>satu kode</b>; mapel diberikan satu per satu (urutan jadwal asli) selama lamanya <b>masih muat</b>. Selesai satu mapel, layar siswa bertanya <b>“Lanjut ke mapel X?”</b>. Yang tidak muat: “dikerjakan pada susulan berikutnya” dan kembali ke daftar Susulan. Perpanjang/geser/tutup/batal berlaku untuk semua mapel rantai itu.</p></div>
+
 <div class="kotak"><b>Sesudahnya:</b> hasil susulan otomatis masuk <b>Rekap Nilai</b> dengan tanda <b>s</b> kecil. Jangan menekan <b>Ringkas &amp; bersihkan</b> sebelum semua susulan selesai, termasuk susulan minggu berikutnya.</div>
-<p class="kaki">Asesmen Bersama · Lembar ringkas susulan · diperbarui 5 Desember 2026</p>
+<p class="kaki">Asesmen Bersama · Lembar ringkas susulan · diperbarui 8 Desember 2026</p>
 </body>
