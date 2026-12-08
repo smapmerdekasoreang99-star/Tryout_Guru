@@ -31,7 +31,7 @@ button:disabled{opacity:.5;cursor:default}
 input[type=password],input[type=text]{padding:8px 10px;font-size:15px;border:1px solid var(--line);border-radius:8px;font-family:inherit}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--netral-muda);color:var(--tinta-2);white-space:nowrap}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.p-kerja{background:var(--good-soft);color:var(--good)}.p-selesai{background:var(--info-soft);color:var(--info)}.p-terkunci,.p-ditutup{background:var(--bad-soft);color:var(--bad)}
+.p-ist{background:#F6EBD3;color:#7A5A1E;margin-left:4px}.p-kerja{background:var(--good-soft);color:var(--good)}.p-selesai{background:var(--info-soft);color:var(--info)}.p-terkunci,.p-ditutup{background:var(--bad-soft);color:var(--bad)}
 .p-keluar{background:var(--warn-soft);color:var(--warn)}.p-tunggu{background:var(--info-soft);color:var(--info)}.p-diam{background:#e9e5dc;color:#5E5548}.p-kirim{background:var(--info-soft);color:var(--info)}
 /* Kotak ruang di layar Pilih ruang (27 Nov 2026): angka belum masuk / mengerjakan / terkunci per ruang dari asm_pantau */
 .pilih{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:12px}
@@ -271,7 +271,7 @@ function gambar(){const r=DATA;$("l-asesmen").textContent=r.asesmen?r.asesmen.na
     if(x.status==="ditahan")ak.push(`<span class="small muted" title="Status ditahan hanya dapat dibuka operator/kurikulum setelah tugas siswa diselesaikan">Minta operator membuka</span>`);   // 8 Des 2026: pilihan A
     const sisa=x.batas&&!["selesai","ditutup","belum","tidak_hadir","ditahan"].includes(x.status)?durasi(Date.parse(x.batas)-kini):"—";
     return`<tr class="${perlu?"perlu":""}"><td>${esc(x.no||"")}</td><td><b>${esc(x.nama)}</b><div class="small muted">${esc(x.kelas||"")}${x.izin?" · akses dibuka (terlambat)":""}${x.tambah?` · +${x.tambah} mnt`:""}</div></td>
-      <td>${esc(x.mapel)}${x.lapis?`<div class="small muted">mapel ke-${x.lapis}${x.menit?" · "+x.menit+" mnt":""}</div>`:""}</td><td><span class="pill ${x.dilepas?"p-keluar":st[1]}">${x.dilepas?`Dilepas ${jam(x.dilepas)}, belum masuk lagi`:st[0]}</span></td>
+      <td>${esc(x.mapel)}${x.lapis?`<div class="small muted">mapel ke-${x.lapis}${x.menit?" · "+x.menit+" mnt":""}</div>`:""}</td><td><span class="pill ${x.dilepas?"p-keluar":st[1]}">${x.dilepas?`Dilepas ${jam(x.dilepas)}, belum masuk lagi`:st[0]}</span>${x.istirahat_sampai&&Date.parse(x.istirahat_sampai)>Date.now()+(OFF||0)?`<span class="pill p-ist" title="Siswa istirahat sesudah mengumpulkan mapel ini; mapel berikutnya dibuka bila ia menekan Lanjutkan">Istirahat s.d. ${jam(x.istirahat_sampai)}</span>`:""}</td>
       <td>${["belum","tidak_hadir","ditahan"].includes(x.status)?"—":`${x.terjawab}/${x.n_soal??"?"}`}</td><td>${sisa}</td>
       <td>${x.keluar?`<span class="pill ${x.keluar>=3?"p-terkunci":"p-keluar"}">${x.keluar}×</span>`:"0"}</td>
       <td class="small">${["belum","tidak_hadir","ditahan"].includes(x.status)?"—":x.status==="selesai"?jam(x.selesai_pada):lalu(x.kabar)}</td>

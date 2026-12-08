@@ -105,6 +105,9 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break
 .br-lanjut{width:100%;display:flex;flex-direction:column;gap:8px;align-items:stretch;background:var(--hadir-muda);border:1.5px solid var(--hadir);border-radius:12px;padding:14px;text-align:center;margin-bottom:10px}
 .br-lanjut b{font-size:17px;color:var(--hadir-tua)}.br-lanjut span{font-size:14px;color:var(--tinta-2)}.br-lanjut button{min-height:48px;font-size:16px}
 .br-lanjut.br-tunda{background:var(--kertas,#fff);border-color:var(--garis-2,#ccc)}.br-lanjut.br-tunda b{color:var(--tinta)}
+.br-lanjut.br-ist{background:#FBF5E8;border-color:#D9B66A}.br-lanjut.br-ist>b{color:#7A5A1E}
+.br-hitung{font-size:44px;font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#7A5A1E;line-height:1.1;margin:2px 0}.br-hitung.br-hampir{color:var(--absen,#B3261E)}
+.br-lanjut .br-catat{font-size:12.5px;color:var(--tinta-3,#777)}
 .km-tombol{display:block;width:100%;margin-top:6px;background:var(--gelap);color:var(--kuning);font-weight:700;font-size:17px;text-decoration:none;border-radius:10px;padding:14px 16px;min-height:52px}
 /* Warna per jenis sesi (2 Des 2026, permintaan user): siswa & pengawas langsung melihat sedang di ujian apa.
    Jenis dari server (tka_jenis_sesi): kemajuan = Tes Kemajuan Matdas, pas = Asesmen Bersama, tryout_umum = Tryout Umum,
@@ -1113,18 +1116,38 @@ const LV={Knowing:"Knowing · pemahaman konsep",Applying:"Applying · penerapan 
    Ya → server memakai nomor peserta + kode ruang siswa sendiri (asm_berantai_lanjut) dan membuka mapel itu. */
 async function tawarBerantai(){if(!S||!S.pas||!S.pas.berantai||!S.token||S.ujicoba||!S.saved)return;const tok=S.token;let b;
   try{b=await rpc("asm_berantai_berikut",{p_token:tok})}catch(e){return}if(!S||S.token!==tok||!b||!b.berantai)return;
-  const el=document.createElement("div");el.id="br-tawar";const ada=$("br-tawar");if(ada)ada.remove();
+  clearInterval(window.BR_T);const el=document.createElement("div");el.id="br-tawar";const ada=$("br-tawar");if(ada)ada.remove();
   const tunda=(b.tunda||[]).map(x=>esc(x.mapel)+(x.menit?" ("+x.menit+" menit)":"")),tahan=(b.ditahan||[]).map(esc);
   const ketLain=(tunda.length?`<span>Belum cukup waktunya hari ini: <b>${tunda.join(", ")}</b>. Dikerjakan pada susulan berikutnya; tanyakan jadwalnya kepada pengawas atau operator.</span>`:"")+
     (tahan.length?`<span>Masih ditahan: <b>${tahan.join(", ")}</b>. Selesaikan tugasmu dan temui guru mapel.</span>`:"");
-  if(b.berikut){el.className="br-lanjut";el.innerHTML=`<b>Masih ada mapel susulanmu: ${esc(b.berikut.mapel)} (${b.berikut.menit} menit)</b><span>Lanjut sekarang? Waktunya dihitung sejak kamu menekan Ya.</span>
-      <button id="br-ya">Ya, lanjut ke ${esc(b.berikut.mapel)}</button><button class="ghost" id="br-tidak">Tidak, saya selesai</button>${ketLain}`}
-  else if(tunda.length||tahan.length){el.className="br-lanjut br-tunda";el.innerHTML=`<b>Mapel susulan berikutnya belum bisa dikerjakan sekarang</b>${ketLain}`}
-  else{el.className="br-lanjut";el.innerHTML=`<b>Semua mapel susulanmu di sesi ini sudah selesai.</b><span>Terima kasih!</span>`}
   const r=$("r-aksi");r.parentNode.insertBefore(el,r);
-  if(b.berikut){$("br-ya").onclick=async()=>{const y=$("br-ya");y.disabled=true;y.textContent="Membuka soal…";
-      try{const j=await rpc("asm_berantai_lanjut",{p_token:tok});el.remove();mulaiUjian(j)}catch(e){y.disabled=false;y.textContent="Ya, lanjut ke "+b.berikut.mapel;toast(e.message)}};
-    $("br-tidak").onclick=()=>{el.className="br-lanjut br-tunda";el.innerHTML=`<b>Baik, kamu selesai.</b><span>Bila berubah pikiran selama waktu susulan masih ada, masuk lagi dengan nomor peserta dan kode ruang yang sama.</span>`}}}
+  if(!b.berikut){if(tunda.length||tahan.length){el.className="br-lanjut br-tunda";el.innerHTML=`<b>Mapel susulan berikutnya belum bisa dikerjakan sekarang</b>${ketLain}`}
+    else{el.className="br-lanjut";el.innerHTML=`<b>Semua mapel susulanmu di sesi ini sudah selesai.</b><span>Terima kasih!</span>`}return}
+  const M=b.berikut,nm=esc(M.mapel),off=b.sekarang?Date.parse(b.sekarang)-Date.now():0;
+  /* 8 Des 2026 malam (rancangan user): Lanjutkan / Istirahat dulu / Selesai. Istirahat → hitung mundur dari server;
+     selama itu Lanjutkan atau Selesai; habis tanpa Lanjutkan → selesai (tetap boleh masuk lagi dengan kode yang sama). */
+  const lanjut=async btn=>{clearInterval(window.BR_T);btn.disabled=true;const t0=btn.textContent;btn.textContent="Membuka soal…";
+    try{const j=await rpc("asm_berantai_lanjut",{p_token:tok});el.remove();mulaiUjian(j)}catch(e){btn.disabled=false;btn.textContent=t0;toast(e.message)}};
+  const selesai=(habis)=>{clearInterval(window.BR_T);if(!habis)rpc("asm_berantai_istirahat",{p_token:tok,p_aksi:"selesai"}).catch(()=>{});
+    el.className="br-lanjut br-tunda";el.innerHTML=`<b>${habis?"Waktu istirahat habis — kamu selesai.":"Baik, kamu selesai."}</b><span>Bila masih ingin mengerjakan ${nm} selama waktu susulan masih ada, masuk lagi dengan nomor peserta dan kode ruang yang sama.</span>`};
+  const hitung=(sampai,offS)=>{el.className="br-lanjut br-ist";
+    el.innerHTML=`<b>Istirahat</b><div class="br-hitung" id="br-hitung" role="timer" aria-live="off">–:––</div>
+      <span>Mapel berikutnya: <b>${nm} (${M.menit} menit)</b>. Tekan <b>Lanjutkan</b> bila sudah siap; waktunya dihitung sejak itu.</span>
+      <button id="br-ya">Lanjutkan ke ${nm}</button><button class="ghost" id="br-tidak">Selesai</button>
+      <span class="br-catat">Bila waktu istirahat habis sebelum kamu menekan Lanjutkan, kamu dianggap selesai.</span>${ketLain}`;
+    $("br-ya").onclick=()=>lanjut($("br-ya"));$("br-tidak").onclick=()=>selesai(false);
+    const T=Date.parse(sampai),jalan=()=>{const d=T-(Date.now()+offS),h=$("br-hitung");if(!h){clearInterval(window.BR_T);return}
+      if(d<=0){selesai(true);return}const dt=Math.ceil(d/1000);h.textContent=Math.floor(dt/60)+":"+String(dt%60).padStart(2,"0");h.classList.toggle("br-hampir",dt<=60)};
+    jalan();window.BR_T=setInterval(jalan,250)};
+  const buka=b.istirahat_mulai&&!b.istirahat_selesai&&Date.parse(b.istirahat_sampai)>Date.now()+off;
+  if(buka)return hitung(b.istirahat_sampai,off);
+  const bisaIst=b.istirahat>0&&!b.istirahat_mulai;
+  el.className="br-lanjut";el.innerHTML=`<b>Masih ada mapel susulanmu: ${nm} (${M.menit} menit)</b><span>Lanjut sekarang? Waktunya dihitung sejak kamu menekan Lanjutkan.</span>
+      <button id="br-ya">Lanjutkan ke ${nm}</button>${bisaIst?`<button class="soft" id="br-ist">Istirahat dulu (paling lama ${b.istirahat} menit)</button>`:""}<button class="ghost" id="br-tidak">Selesai</button>${ketLain}`;
+  $("br-ya").onclick=()=>lanjut($("br-ya"));$("br-tidak").onclick=()=>selesai(false);
+  if(bisaIst)$("br-ist").onclick=async()=>{const y=$("br-ist");y.disabled=true;y.textContent="Memulai istirahat…";
+    try{const i=await rpc("asm_berantai_istirahat",{p_token:tok,p_aksi:"mulai"});hitung(i.sampai,Date.parse(i.sekarang)-Date.now())}
+    catch(e){y.disabled=false;y.textContent=`Istirahat dulu (paling lama ${b.istirahat} menit)`;toast(e.message)}}}
 function renderResult(){const r=S.result;show("v-result");$("r-aksi").innerHTML=S.kemajuan&&!S.ujicoba?kemajuanAksi():S.ujicoba?'<button class="soft" id="btn-r-menu">‹ Kembali ke menu utama</button>':'<button class="ghost" id="btn-r-awal">Kembali ke halaman awal</button>';
   if(S.kemajuan&&!S.ujicoba){}else if(S.ujicoba)$("btn-r-menu").onclick=()=>{try{localStorage.removeItem(CFG.lsKey)}catch(e){}S=null;$("resume-box").classList.add("hidden");bukaMenu()};else $("btn-r-awal").onclick=()=>{location.href=location.pathname};tawarBerantai();$("r-analisis").classList.remove("hidden");$("r-peta").classList.remove("hidden");
   $("r-nilai").textContent=r.nilai;$("r-ket").textContent=`${r.benar} dari ${r.n} soal benar · ${fmtT(S.payload.durasi)} · ${S.nama} (${S.kelas})`;
