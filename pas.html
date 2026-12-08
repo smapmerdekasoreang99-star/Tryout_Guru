@@ -638,17 +638,25 @@ $("rk-xlsx").onclick=e=>jalankanUnduh(e.target,async()=>{
   if(!RK)throw new Error("Rekap belum dimuat");
   // 7 Des 2026: lembar Nilai per siswa mengikuti semua saringan (tingkat, kelas, cari, keterangan, mapel ditampilkan)
   const {M,MT,kkm,ft,fk,fs,fm,SK,S,semua}=rkData(),PM=rkPerMapel(M,SK,kkm),PK=rkPerKelas(M,semua),pos=4,q=$("rk-cari").value.trim();
-  const nama=`Rekap_Nilai_${potongNama(RK.asesmen.nama)}${ft&&!fk?"_Kelas"+ft:""}${fk?"_"+potongNama(fk):""}${fm?"_"+potongNama(fm):""}${fs?"_"+potongNama(RK_SARING[fs]):""}_${tglBerkas()}.xlsx`;
+  // 9 Des 2026 (permintaan user): Semua tingkat + Semua kelas → satu lembar per kelas, urut tingkat lalu nomor kelas
+  const perKelas=!ft&&!fk;
+  const nama=`Rekap_Nilai_${potongNama(RK.asesmen.nama)}${perKelas?"_per_kelas":""}${ft&&!fk?"_Kelas"+ft:""}${fk?"_"+potongNama(fk):""}${fm?"_"+potongNama(fm):""}${fs?"_"+potongNama(RK_SARING[fs]):""}_${tglBerkas()}.xlsx`;
   const info=[["Asesmen",RK.asesmen.nama],["Kelas",fk||(ft?"Semua kelas "+ft:"Semua kelas")],["Batas tuntas",String(kkm)],
     ...(fs||fm||q?[["Saringan",[fs?"Keterangan: "+RK_SARING[fs]:"",fm?"Mapel: "+fm:"",q?"Cari: "+q:""].filter(Boolean).join(" · ")+` (${S.length} dari ${semua.length} siswa)`]]:[]),
     ["Keterangan","S = sakit · I = izin · T = terlambat · K = tidak membawa kartu · TH = tidak hadir · DT = ditahan (tugas menunggak) · BL = belum mengerjakan · JD = terjadwal · – = tidak punya mapel ini"]];
   const merah=v=>typeof v==="number"&&v<kkm?{warna:XL.merah,tebal:true}:null;
-  await unduhBukuXLSX({namaBerkas:nama,judulBuku:"Rekap nilai",lembar:[
-    {nama:"Nilai per siswa",judul:"Rekap nilai semua mapel",sub:RK.asesmen.nama,info,beku:2,
+  const kolomNilai=MM=>[{t:"No",w:5},{t:"Nama",w:30},{t:"Kelas",w:9},{t:"NISN",w:13},...MM.map(m=>({t:m,w:Math.max(9,Math.min(16,m.length+2)),rata:"center"})),{t:"Rata-rata",w:10,fmt:"0.0",tebal:true,rata:"center"},{t:"Dinilai",w:8,rata:"center"},{t:"Susulan",w:18}];
+  const barisNilai=(L,MM)=>L.map((s,i)=>[i+1,s.nama||"",s.kelas,s.nisn,...MM.map(m=>{const c=s.nilai[m];return !c?"":c.st==="nilai"?c.n:kodeRK(c)}),s.rata==null?"":Math.round(s.rata*10)/10,`${s.dinilai}/${s.ditugaskan}`,M.filter(m=>s.nilai[m]&&s.nilai[m].sus).join(", ")]);
+  const lembarKelas=perKelas?[...new Set(S.map(x=>x.kelas))].sort(urutKelas).map(k=>{const L=S.filter(x=>x.kelas===k).sort((a,b)=>String(a.nama||"").localeCompare(String(b.nama||""),"id")),MM=MT.filter(m=>L.some(x=>x.nilai[m]));
+      const V=L.flatMap(x=>MM.map(m=>x.nilai[m]).filter(c=>c&&c.st==="nilai").map(c=>c.n));
+      return {nama:k,judul:"Rekap nilai kelas "+k,sub:RK.asesmen.nama,info:[info[0],["Kelas",k],["Siswa · rata-rata",`${L.length} siswa · rata-rata ${angkaID(rataRK(V))}`],...info.slice(2)],beku:2,
+        kolom:kolomNilai(MM),baris:barisNilai(L,MM),warnaSel:(b,j)=>j>=pos&&j<=pos+MM.length?merah(b[j]):null}}):[];
+  await unduhBukuXLSX({namaBerkas:nama,judulBuku:"Rekap nilai",lembar:[...lembarKelas,
+    ...(perKelas?[]:[{nama:"Nilai per siswa",judul:"Rekap nilai semua mapel",sub:RK.asesmen.nama,info,beku:2,
      kolom:[{t:"No",w:5},{t:"Nama",w:30},{t:"Kelas",w:9},{t:"NISN",w:13},...MT.map(m=>({t:m,w:Math.max(9,Math.min(16,m.length+2)),rata:"center"})),{t:"Rata-rata",w:10,fmt:"0.0",tebal:true,rata:"center"},{t:"Dinilai",w:8,rata:"center"},{t:"Susulan",w:18}],
      baris:S.map((s,i)=>[i+1,s.nama||"",s.kelas,s.nisn,...MT.map(m=>{const c=s.nilai[m];return !c?"":c.st==="nilai"?c.n:kodeRK(c)}),s.rata==null?"":Math.round(s.rata*10)/10,`${s.dinilai}/${s.ditugaskan}`,M.filter(m=>s.nilai[m]&&s.nilai[m].sus).join(", ")]),
      warnaSel:(b,j)=>j>=pos&&j<=pos+MT.length?merah(b[j]):null,
-     catatan:["Hanya hasil dari sesi asesmen ini (termasuk susulan) yang dihitung. Rata-rata siswa = rata-rata mapel yang sudah dinilai."]},
+     catatan:["Hanya hasil dari sesi asesmen ini (termasuk susulan) yang dihitung. Rata-rata siswa = rata-rata mapel yang sudah dinilai."]}]),
     {nama:"Per mapel",judul:"Ringkasan per mapel",sub:RK.asesmen.nama,info:info.slice(0,3),beku:1,melintang:false,
      kolom:[{t:"Mapel",w:24,tebal:true},{t:"Peserta",w:9},{t:"Sudah",w:8},{t:"Belum",w:8},{t:"Tidak hadir",w:9},{t:"Ditahan",w:9},{t:"Terjadwal",w:10},{t:"Rata-rata",w:10,fmt:"0.0",tebal:true},{t:"Tertinggi",w:10},{t:"Terendah",w:10},{t:"Di bawah "+kkm,w:10}],
      baris:PM.map(p=>[p.m,p.peserta,p.sudah,p.belum,p.th,p.dt,p.jd,p.rata==null?"":Math.round(p.rata*10)/10,p.maks??"",p.min??"",p.sudah?p.kurang:""])},
