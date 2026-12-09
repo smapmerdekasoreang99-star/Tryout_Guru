@@ -87,10 +87,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 table.rekap{width:100%;border-collapse:collapse;font-size:13px}table.rekap th,table.rekap td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;white-space:nowrap}table.rekap th{background:var(--gelap);color:#fff;position:sticky;top:0;z-index:2;font-weight:600}table.rekap tr:nth-child(even) td{background:var(--kertas-3)}table.rekap tr:hover td{background:var(--emas-muda)}table.rekap td{font-size:14px}table.rekap td.n{text-align:right;font-variant-numeric:tabular-nums}
 /* kolom beku (nomor & nama tetap terlihat saat tabel digulir ke kanan) */table.rekap .beku{position:sticky;left:0;z-index:1;background:var(--card)}table.rekap th.beku{z-index:3;background:var(--gelap)}/* area gulir dua arah: header baris tetap di atas, kolom beku tetap di kiri */.tbl-beku{overflow:auto;max-height:calc(100vh - 130px)}table.rekap .beku-akhir{box-shadow:2px 0 0 var(--line)}
 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
-/* Tanda air nama/NISN (9 Des 2026, khusus Asesmen Bersama): samar agar soal tetap terbaca, tidak bisa diklik */
+/* Tanda air nama/NISN (9 Des 2026, khusus Asesmen Bersama): samar agar soal tetap terbaca, tidak bisa diklik.
+   9 Des sore (permintaan user): diturunkan — opasitas .08→.045, huruf 13→11px, jarak lebih renggang */
 #tanda-air{position:fixed;inset:0;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:45}
-#tanda-air .ta-isi{position:absolute;left:-50%;top:-50%;width:200%;height:200%;transform:rotate(-28deg);display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));grid-auto-rows:96px;align-content:start;opacity:.08;color:#111}
-#tanda-air .ta-isi div{font-size:13px;font-weight:600;line-height:1.35;white-space:nowrap}
+#tanda-air .ta-isi{position:absolute;left:-50%;top:-50%;width:200%;height:200%;transform:rotate(-28deg);display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));grid-auto-rows:150px;align-content:start;opacity:.045;color:#111}
+#tanda-air .ta-isi div{font-size:11px;font-weight:500;line-height:1.3;white-space:nowrap}
 #tanda-air .ta-isi div:nth-child(odd){padding-left:110px}
 @media print{#tanda-air{display:none}}
 #kunci{position:fixed;inset:0;background:rgba(21,35,43,.96);color:#fff;z-index:var(--lapis-tirai);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -1079,6 +1080,38 @@ let LOG_KIRIM=false;
 async function kirimLogKeluar(){if(!S||!S.pas||!S.token||S.ujicoba||LOG_KIRIM)return;const n=(S.logKeluar||[]).length;if(n<=(S.logTerkirim||0))return;
   LOG_KIRIM=true;try{const tok=S.token;await rpc("tka_catat_keluar",{p_token:tok,p_log:S.logKeluar.slice(0,300).map(x=>({t:x.t,d:x.d,j:x.j||(x.hitung?"hitung":"singkat")}))});
     if(S&&S.token===tok){S.logTerkirim=n;save()}}catch(e){}finally{LOG_KIRIM=false}}
+/* LAYAR TETAP MENYALA — Asesmen Bersama saja (9 Des 2026, keputusan user): banyak "keluar halaman" ternyata layar HP
+   mati sendiri karena kunci layar singkat. Selama ruang tunggu & layar soal tampil: Screen Wake Lock; bila tidak ada
+   (iPhone < iOS 16.4, peramban lama) → video senyap berulang (assets/layar-nyala.js, dimuat saat masih ada sinyal).
+   Dilepas begitu tampilan berganti (dikumpulkan, waktu habis → kumpul otomatis, ditutup/dilepas pengawas).
+   Tidak butuh internet setelah menyala. Status dicatat ke server sekali per perubahan (tka_catat_klien 'layar'). */
+let WL=null,WL_VID=null,WL_SEDANG=false,LAYAR_CATAT="";
+const perluLayar=()=>!document.hidden&&(V_KINI==="v-tunggu"||!!(S&&S.pas&&!S.submitted&&!S.ujicoba&&V_KINI==="v-exam"));
+function tokenLayar(){return (S&&S.token)||((lsGet(KUNCI_TUNGGU,null)||{}).token)||""}
+function catatLayar(st){const tok=tokenLayar();if(!tok||LAYAR_CATAT===tok+st)return;LAYAR_CATAT=tok+st;catatKlien(tok,"layar",st)}
+function muatVideoLayar(){if(window.LAYAR_NYALA_MEDIA)return Promise.resolve();
+  return new Promise((ok,no)=>{const s=document.createElement("script");s.src="assets/layar-nyala.js?v=1";s.onload=ok;s.onerror=()=>{s.remove();no(new Error("muat"))};document.head.appendChild(s)})}
+async function aturLayar(){
+  if(!perluLayar()){lepasLayar();return}
+  if(WL_SEDANG)return;WL_SEDANG=true;
+  try{
+    if(navigator.wakeLock&&navigator.wakeLock.request){if(WL&&!WL.released)return;
+      try{WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null});catatLayar("wakelock");
+        if(!perluLayar())lepasLayar();return}catch(e){/* mis. mode hemat baterai → cadangan video */}}
+    if(WL_VID&&!WL_VID.paused)return;
+    try{await muatVideoLayar();
+      if(!WL_VID){const v=document.createElement("video");v.setAttribute("playsinline","");v.setAttribute("muted","");v.muted=true;v.loop=true;v.setAttribute("title","Layar tetap menyala");
+        v.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+        [["webm",LAYAR_NYALA_MEDIA.webm],["mp4",LAYAR_NYALA_MEDIA.mp4]].forEach(([t,u])=>{const so=document.createElement("source");so.src=u;so.type="video/"+t;v.appendChild(so)});
+        document.body.appendChild(v);WL_VID=v}
+      await WL_VID.play();catatLayar("video");if(!perluLayar())lepasLayar()}
+    catch(e){if(!perluLayar()||(e&&e.name==="AbortError"))return;   // dihentikan sendiri karena ujian selesai — bukan gagal
+      catatLayar("gagal:"+(e&&e.name||e&&e.message||"?"))}   // NotAllowedError → dicoba lagi saat siswa menyentuh layar
+  }finally{WL_SEDANG=false}}
+function lepasLayar(){if(WL){try{WL.release()}catch(e){}WL=null}if(WL_VID&&!WL_VID.paused){try{WL_VID.pause()}catch(e){}}}
+document.addEventListener("visibilitychange",()=>{aturLayar()});   // wake lock dilepas peramban saat halaman ditinggal; minta lagi saat kembali
+["pointerdown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(perluLayar()&&!(WL&&!WL.released)&&!(WL_VID&&!WL_VID.paused))aturLayar()},{passive:true}));
+{const showAsli=show;show=function(id){showAsli(id);aturLayar()}}
 function pantauKeluar(){
   const aktif=()=>S&&!S.submitted&&!S.ujicoba&&!$("v-exam").classList.contains("hidden");
   // Asesmen Bersama (9 Des 2026): saat keluar dicatat di HP, agar menutup peramban lalu membuka lagi tetap terhitung

@@ -1065,8 +1065,10 @@ const ketSts=x=>x.status==="belum"&&x.dilepas?`Dilepas ${jam(x.dilepas)}, belum 
    mis. lembar Sesi 2 dikumpulkan sesudah siswa dimasukkan ke susulan → kolom Terjawab menulis asal nilainya, bukan 0/35 */
 // 9 Des 2026: catatan keluar halaman dari server (jumlah dihitung, total lama, terlama)
 const fmtDtk=d=>{d=+d||0;return d>=60?Math.floor(d/60)+"m "+String(d%60).padStart(2,"0")+"d":d+" dtk"};
-const ptKeluar=x=>{const r=x.keluar_rinci;if(!r)return String(x.keluar||0);
-  return `${x.keluar||0}<div class="small muted" title="${r.n} catatan keluar (${r.singkat} singkat) · total ${fmtDtk(r.detik)} · terlama ${fmtDtk(r.lama)}">${fmtDtk(r.detik)} · maks ${fmtDtk(r.lama)}</div>`};
+// 9 Des 2026: HP yang layarnya tidak bisa dijaga menyala (wake lock & video gagal) — keluar bisa karena layar mati sendiri
+const ptLayar=x=>x.layar&&/^gagal/.test(x.layar)?`<div class="small" style="color:var(--warn,#9a6700)" title="HP ini tidak bisa menjaga layar tetap menyala (${esc(x.layar)}). Keluar halaman bisa karena layar mati sendiri; minta siswa mematikan mode hemat baterai dan menyentuh layar.">⚠ layar bisa mati</div>`:"";
+const ptKeluar=x=>{const r=x.keluar_rinci;if(!r)return String(x.keluar||0)+ptLayar(x);
+  return `${x.keluar||0}<div class="small muted" title="${r.n} catatan keluar (${r.singkat} singkat) · total ${fmtDtk(r.detik)} · terlama ${fmtDtk(r.lama)}">${fmtDtk(r.detik)} · maks ${fmtDtk(r.lama)}</div>`+ptLayar(x)};
 const ptLain=x=>{const h=x&&x.hasil_lain;if(!h)return"";if(h.ke==null)return"sesi lain";
   return "Sesi "+h.ke+(h.jenis&&h.jenis!=="jadwal"?" ("+h.jenis+")":"")+(h.hari&&PT&&PT.sesi&&h.hari!==PT.sesi.hari?" "+tglPendek(h.hari):"")};
 const ptJawab=x=>["belum","tidak_hadir","ditahan"].includes(x.status)?"—":x.hasil_lain?`<span class="small" title="Nilai ${esc(x.nilai)} berasal dari ${esc(ptLain(x))}; lembar di sesi ini tidak dibuka. Bila tidak perlu, keluarkan siswa dari sesi ini.">nilai dari ${esc(ptLain(x))}</span>`:x.terjawab+"/"+(x.n_soal??"?");
