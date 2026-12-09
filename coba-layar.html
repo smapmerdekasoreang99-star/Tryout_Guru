@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Coba layar tetap menyala</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f3ee;color:#2b2620;line-height:1.45}
+  main{max-width:520px;margin:0 auto;padding:16px}
+  h1{font-size:20px;margin:4px 0 6px}
+  .kartu{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .status{font-size:22px;font-weight:700;padding:14px;border-radius:12px;text-align:center}
+  .nyala{background:#dff3e4;color:#17602f}.mati{background:#eee;color:#555}.gagal{background:#fde2e1;color:#9b1c1c}
+  .angka{font-size:40px;font-weight:800;text-align:center;margin:6px 0 0}
+  .kecil{font-size:13px;color:#6b6357}
+  button{font-size:17px;padding:14px;border-radius:10px;border:0;width:100%;margin:6px 0;font-weight:600}
+  .b1{background:#5b3fa0;color:#fff}.b2{background:#e8e1f5;color:#3d2a70}.b3{background:#b42318;color:#fff}
+  ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
+  #log{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;max-height:220px;overflow:auto}
+</style>
+</head>
+<body>
+<main>
+  <h1>Coba: layar HP tetap menyala</h1>
+  <div class="kecil">Halaman uji untuk Asesmen Bersama. Tidak memakai nomor peserta atau kode akses dan tidak mengirim apa pun ke database.
+    Kode yang dijalankan diambil langsung dari halaman ujian siswa (index.html) di server ini.</div>
+
+  <div class="kartu">
+    <div id="st" class="status mati">Memuat…</div>
+    <div class="angka" id="diam">0 dtk</div>
+    <div class="kecil" style="text-align:center">tanpa disentuh</div>
+    <div class="kecil" id="info" style="margin-top:8px"></div>
+  </div>
+
+  <div class="kartu">
+    <button class="b2" id="b-tunggu">1. Masuk ruang tunggu</button>
+    <button class="b1" id="b-ujian">2. Mulai mengerjakan</button>
+    <button class="b3" id="b-kumpul">3. Kumpulkan (selesai)</button>
+    <button class="b2" id="b-ulang">Ulangi dari awal</button>
+  </div>
+
+  <div class="kartu">
+    <b>Cara mencoba</b>
+    <ol>
+      <li>Di Pengaturan HP, setel <b>layar mati otomatis</b> sesingkat mungkin (15 atau 30 detik).</li>
+      <li>Tekan <b>1</b> atau <b>2</b>, lalu letakkan HP <b>tanpa disentuh</b>. Layar harus tetap menyala lebih lama dari setelan itu (lihat angka detik).</li>
+      <li>Tekan tombol Home / pindah aplikasi, lalu buka halaman ini lagi. Status harus kembali hijau.</li>
+      <li>Tekan <b>3. Kumpulkan</b> lalu letakkan HP. Kali ini layar <b>harus mati sendiri</b> sesuai setelan HP.</li>
+      <li>Coba juga dengan mode hemat baterai menyala, dan tanpa sinyal (mode pesawat sesudah halaman terbuka).</li>
+    </ol>
+    <div class="kecil">Kembalikan setelan layar HP seperti semula setelah selesai.</div>
+  </div>
+
+  <div class="kartu"><b>Catatan</b><div id="log"></div></div>
+</main>
+
+<script>
+// Pengganti bagian lain halaman ujian (tidak ada sesi, tidak ada database).
+var S=null,V_KINI="v-start",KUNCI_TUNGGU="coba-layar";
+function lsGet(){return null}
+function show(id){V_KINI=id}
+function catatKlien(tok,langkah,pesan){tulis("dicatat (tidak dikirim): "+langkah+" = "+pesan)}
+function tulis(t){const el=document.getElementById("log");const j=new Date().toLocaleTimeString("id-ID");el.textContent=j+"  "+t+"\n"+el.textContent}
+</script>
+<script>
+(async function(){
+  const st=document.getElementById("st");
+  try{
+    const r=await fetch("index.html?coba="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
+    const h=await r.text();const a=h.indexOf("let WL=null"),b=h.indexOf("function pantauKeluar(){");
+    if(a<0||b<a)throw new Error("bagian layar tidak ditemukan di index.html");
+    const s=document.createElement("script");s.textContent=h.slice(a,b)+"\n;window.__LAYAR_SIAP=true;";document.body.appendChild(s);
+    if(!window.__LAYAR_SIAP)throw new Error("kode layar gagal dijalankan");
+    tulis("kode layar dimuat dari index.html ("+(b-a)+" huruf)");
+  }catch(e){st.className="status gagal";st.textContent="Gagal memuat: "+e.message;return}
+
+  let diamSejak=Date.now(),lepas=0;
+  ["pointerdown","touchstart","keydown"].forEach(ev=>document.addEventListener(ev,()=>{diamSejak=Date.now()},{passive:true}));
+  document.addEventListener("visibilitychange",()=>{tulis(document.hidden?"halaman ditinggal":"halaman dibuka lagi");diamSejak=Date.now()});
+  const info=document.getElementById("info");
+  info.innerHTML="Wake lock di peramban ini: <b>"+(navigator.wakeLock?"tersedia":"tidak ada → memakai video senyap")+"</b><br>"+
+    navigator.userAgent.replace(/[<>&]/g,"");
+  const bagian=()=>({"v-start":"belum mulai","v-tunggu":"ruang tunggu","v-exam":"mengerjakan","v-result":"sudah dikumpulkan"}[V_KINI]||V_KINI);
+  let akhir="";
+  setInterval(()=>{
+    const wl=typeof WL!=="undefined"&&WL&&!WL.released,vid=typeof WL_VID!=="undefined"&&WL_VID&&!WL_VID.paused;
+    let t,k;
+    if(wl){t="✓ Layar dijaga menyala (wake lock)";k="nyala"}
+    else if(vid){t="✓ Layar dijaga menyala (video senyap)";k="nyala"}
+    else if(perluLayar()){t="⚠ Belum berhasil — sentuh layar sekali";k="gagal"}
+    else{t="Tidak dijaga — layar boleh mati ("+bagian()+")";k="mati"}
+    st.className="status "+k;st.textContent=t;
+    if(t!==akhir){tulis(t);akhir=t}
+    document.getElementById("diam").textContent=Math.round((Date.now()-diamSejak)/1000)+" dtk";
+  },1000);
+  document.getElementById("b-tunggu").onclick=()=>{S=null;try{localStorage.removeItem(KUNCI_TUNGGU)}catch(e){};S={token:"coba"};show("v-tunggu");tulis("tombol: ruang tunggu")};
+  document.getElementById("b-ujian").onclick=()=>{S={token:"coba",pas:{},submitted:false,ujicoba:false};show("v-exam");tulis("tombol: mulai mengerjakan")};
+  document.getElementById("b-kumpul").onclick=()=>{if(S)S.submitted=true;show("v-result");tulis("tombol: kumpulkan")};
+  document.getElementById("b-ulang").onclick=()=>{S=null;show("v-start");tulis("tombol: ulangi")};
+})();
+</script>
+</body>
+</html>
