@@ -138,8 +138,10 @@ const jam=iso=>new Date(iso).toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta"
 const durasi=ms=>{let s=Math.max(0,Math.round(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const lalu=iso=>{if(!iso)return"—";const d=(Date.now()+OFF-Date.parse(iso))/1000;return d<60?Math.max(0,Math.round(d))+" dtk":Math.round(d/60)+" mnt"};
 const ST={belum:["Belum masuk",""],tunggu:["Menunggu mulai","p-tunggu"],kerja:["Mengerjakan","p-kerja"],keluar:["Keluar halaman","p-keluar"],terkunci:["Terkunci","p-terkunci"],
-  diam:["Tidak aktif","p-diam"],kirim:["Waktu habis","p-kirim"],selesai:["Selesai","p-selesai"],ditutup:["Ditutup","p-ditutup"],tidak_hadir:["Tidak hadir",""],ditahan:["Ditahan (tugas)","p-keluar"],antre:["Antre (mapel berikutnya)",""]};   // 8 Des 2026: antre = lapis berikut susulan berantai
-const URUT_ST=["terkunci","diam","keluar","belum","tunggu","kerja","kirim","selesai","antre","ditutup","ditahan","tidak_hadir"];
+  diam:["Tidak aktif","p-diam"],kirim:["Waktu habis","p-kirim"],selesai:["Selesai","p-selesai"],ditutup:["Ditutup","p-ditutup"],tidak_hadir:["Tidak hadir",""],ditahan:["Ditahan (tugas)","p-keluar"],antre:["Antre (mapel berikutnya)",""],kurang_waktu:["Tidak cukup waktu hari ini",""]};   // 8 Des 2026: antre = lapis berikut susulan berantai
+// 9 Des 2026: lama keluar halaman (catatan dari HP siswa)
+const dtkR=d=>{d=+d||0;return d>=60?Math.floor(d/60)+"m "+String(d%60).padStart(2,"0")+"d":d+" dtk"};
+const URUT_ST=["terkunci","diam","keluar","belum","tunggu","kerja","kirim","selesai","antre","kurang_waktu","ditutup","ditahan","tidak_hadir"];
 
 let PIN="",PERAN="",AS=null,RUANG="",DATA=null,OFF=0,T=null,DETIK=null,QR_KODE="";
 const sp=new URLSearchParams(location.search);
@@ -165,8 +167,8 @@ $("btn-ganti").onclick=pilihRuang;
 let PILIH=null;
 async function muatPilih(){try{const P=await rpc("asm_pantau",{p_pin:PIN,p_asesmen:AS.id,p_sesi:null});OFF=Date.parse(P.sekarang)-Date.now();PILIH=P}catch(e){PILIH={gagal:e.message}}
   if(!$("v-pilih").classList.contains("hidden"))gambarPilih()}
-const WARNA_ST={antre:"#C9D6E3",kerja:"var(--hadir)",keluar:"var(--emas)",terkunci:"var(--absen)",diam:"#8B8173",tunggu:"#9DBBD0",kirim:"var(--sakit)",selesai:"var(--sakit)",ditutup:"var(--absen-tua)",belum:"var(--garis-2)",tidak_hadir:"var(--netral-muda)",ditahan:"var(--emas)"};
-const URUT_BT=["selesai","kirim","ditutup","kerja","tunggu","keluar","diam","terkunci","belum","antre","ditahan","tidak_hadir"];
+const WARNA_ST={antre:"#C9D6E3",kurang_waktu:"#D9D2C5",kerja:"var(--hadir)",keluar:"var(--emas)",terkunci:"var(--absen)",diam:"#8B8173",tunggu:"#9DBBD0",kirim:"var(--sakit)",selesai:"var(--sakit)",ditutup:"var(--absen-tua)",belum:"var(--garis-2)",tidak_hadir:"var(--netral-muda)",ditahan:"var(--emas)"};
+const URUT_BT=["selesai","kirim","ditutup","kerja","tunggu","keluar","diam","terkunci","belum","antre","kurang_waktu","ditahan","tidak_hadir"];
 function gambarPilih(){const P=PILIH,s=P&&P.sesi,kini=Date.now()+OFF;
   const tahap=!s?"":s.batal?"Dibatalkan":kini<Date.parse(s.pintu)?"Belum dibuka":kini<Date.parse(s.mulai)?"Pintu dibuka":kini<Date.parse(s.akhir)?"Berjalan":"Selesai";
   const sebelum=s&&kini<Date.parse(s.mulai),berjalan=tahap==="Berjalan"||tahap==="Pintu dibuka";
@@ -271,9 +273,9 @@ function gambar(){const r=DATA;$("l-asesmen").textContent=r.asesmen?r.asesmen.na
     if(x.status==="ditahan")ak.push(`<span class="small muted" title="Status ditahan hanya dapat dibuka operator/kurikulum setelah tugas siswa diselesaikan">Minta operator membuka</span>`);   // 8 Des 2026: pilihan A
     const sisa=x.batas&&!["selesai","ditutup","belum","tidak_hadir","ditahan"].includes(x.status)?durasi(Date.parse(x.batas)-kini):"—";
     return`<tr class="${perlu?"perlu":""}"><td>${esc(x.no||"")}</td><td><b>${esc(x.nama)}</b><div class="small muted">${esc(x.kelas||"")}${x.izin?" · akses dibuka (terlambat)":""}${x.tambah?` · +${x.tambah} mnt`:""}</div></td>
-      <td>${esc(x.mapel)}${x.lapis?`<div class="small muted">mapel ke-${x.lapis}${x.menit?" · "+x.menit+" mnt":""}</div>`:""}</td><td><span class="pill ${x.dilepas?"p-keluar":st[1]}">${x.dilepas?`Dilepas ${jam(x.dilepas)}, belum masuk lagi`:st[0]}</span>${x.istirahat_sampai&&Date.parse(x.istirahat_sampai)>Date.now()+(OFF||0)?`<span class="pill p-ist" title="Siswa istirahat sesudah mengumpulkan mapel ini; mapel berikutnya dibuka bila ia menekan Lanjutkan">Istirahat s.d. ${jam(x.istirahat_sampai)}</span>`:""}</td>
-      <td>${["belum","tidak_hadir","ditahan"].includes(x.status)?"—":`${x.terjawab}/${x.n_soal??"?"}`}</td><td>${sisa}</td>
-      <td>${x.keluar?`<span class="pill ${x.keluar>=3?"p-terkunci":"p-keluar"}">${x.keluar}×</span>`:"0"}</td>
+      <td>${esc(x.mapel)}${x.lapis?`<div class="small muted">mapel ke-${x.lapis}${x.menit?" · "+x.menit+" mnt":""}</div>`:""}</td><td><span class="pill ${x.dilepas?"p-keluar":st[1]}">${x.dilepas?`Dilepas ${jam(x.dilepas)}, belum masuk lagi`:st[0]}</span>${x.istirahat_sampai&&Date.parse(x.istirahat_sampai)>Date.now()+(OFF||0)?`<span class="pill p-ist" title="Hitung mundur sesudah mapel ini; mapel berikutnya dibuka bila siswa menekan Ya. Sampai 0 tanpa Ya = selesai">Hitung mundur s.d. ${jam(x.istirahat_sampai)}</span>`:""}</td>
+      <td>${["belum","tidak_hadir","ditahan"].includes(x.status)?"—":x.hasil_lain?`<span class="small" title="Nilai berasal dari sesi lain; siswa tidak perlu mengerjakan mapel ini di sini">nilai dari ${x.hasil_lain.ke!=null?"Sesi "+esc(x.hasil_lain.ke):"sesi lain"}</span>`:`${x.terjawab}/${x.n_soal??"?"}`}</td><td>${sisa}</td>
+      <td>${x.keluar?`<span class="pill ${x.keluar>=3?"p-terkunci":"p-keluar"}">${x.keluar}×</span>`:"0"}${x.keluar_rinci?`<div class="small" style="color:var(--muted,#6b6357)" title="${x.keluar_rinci.n} catatan keluar (${x.keluar_rinci.singkat} singkat)">total ${dtkR(x.keluar_rinci.detik)} · maks ${dtkR(x.keluar_rinci.lama)}</div>`:""}</td>
       <td class="small">${["belum","tidak_hadir","ditahan"].includes(x.status)?"—":x.status==="selesai"?jam(x.selesai_pada):lalu(x.kabar)}</td>
       <td><div class="aksi">${ak.join("").split('data-n="').join(`data-s="${x.sesi||""}" data-n="`)}</div></td></tr>`}).join("")||'<tr><td colspan="9" class="muted">Tidak ada siswa di ruang ini untuk sesi ini.</td></tr>';
   document.querySelectorAll("#l-siswa [data-a]").forEach(b=>b.onclick=()=>aksi(b.dataset.a,b.dataset.n,+b.dataset.s||null));
