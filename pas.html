@@ -1072,9 +1072,9 @@ const ptKeluar=x=>{const r=x.keluar_rinci;if(!r)return String(x.keluar||0)+ptLay
 const ptLain=x=>{const h=x&&x.hasil_lain;if(!h)return"";if(h.ke==null)return"sesi lain";
   return "Sesi "+h.ke+(h.jenis&&h.jenis!=="jadwal"?" ("+h.jenis+")":"")+(h.hari&&PT&&PT.sesi&&h.hari!==PT.sesi.hari?" "+tglPendek(h.hari):"")};
 const ptJawab=x=>["belum","tidak_hadir","ditahan"].includes(x.status)?"—":x.hasil_lain?`<span class="small" title="Nilai ${esc(x.nilai)} berasal dari ${esc(ptLain(x))}; lembar di sesi ini tidak dibuka. Bila tidak perlu, keluarkan siswa dari sesi ini.">nilai dari ${esc(ptLain(x))}</span>`:x.terjawab+"/"+(x.n_soal??"?");
-const STS={istirahat:"Hitung mundur (menunggu Ya)",antre:"Antre (mapel berikutnya)",kurang_waktu:"Tidak cukup waktu hari ini",belum:"Belum masuk",tunggu:"Menunggu mulai",kerja:"Mengerjakan",keluar:"Keluar halaman",terkunci:"Terkunci",diam:"Tidak aktif",kirim:"Waktu habis",selesai:"Selesai",ditutup:"Ditutup",tidak_hadir:"Tidak hadir",ditahan:"Ditahan (tugas)"};
-const WARNA_ST={istirahat:"#E3C98F",antre:"#C9D6E3",kurang_waktu:"#D9D2C5",kerja:"var(--hadir)",keluar:"var(--emas)",terkunci:"var(--absen)",diam:"#8B8173",tunggu:"#9DBACD",kirim:"var(--absen-tua)",selesai:"var(--sakit)",ditutup:"var(--tinta-2)",belum:"var(--garis-2)",tidak_hadir:"var(--netral-muda)",ditahan:"var(--emas-teks)"};
-const URUT_ST=["kerja","istirahat","keluar","terkunci","diam","tunggu","kirim","selesai","ditutup","belum","antre","kurang_waktu","ditahan","tidak_hadir"];   // 8 Des 2026: antre = mapel berikut susulan berantai
+const STS={istirahat:"Hitung mundur (menunggu Ya)",antre:"Antre (mapel berikutnya)",berhenti:"Selesai, belum melanjutkan",kurang_waktu:"Tidak cukup waktu hari ini",belum:"Belum masuk",tunggu:"Menunggu mulai",kerja:"Mengerjakan",keluar:"Keluar halaman",terkunci:"Terkunci",diam:"Tidak aktif",kirim:"Waktu habis",selesai:"Selesai",ditutup:"Ditutup",tidak_hadir:"Tidak hadir",ditahan:"Ditahan (tugas)"};
+const WARNA_ST={istirahat:"#E3C98F",antre:"#C9D6E3",berhenti:"#8FB0C8",kurang_waktu:"#D9D2C5",kerja:"var(--hadir)",keluar:"var(--emas)",terkunci:"var(--absen)",diam:"#8B8173",tunggu:"#9DBACD",kirim:"var(--absen-tua)",selesai:"var(--sakit)",ditutup:"var(--tinta-2)",belum:"var(--garis-2)",tidak_hadir:"var(--netral-muda)",ditahan:"var(--emas-teks)"};
+const URUT_ST=["kerja","istirahat","keluar","terkunci","diam","tunggu","kirim","selesai","berhenti","ditutup","belum","antre","kurang_waktu","ditahan","tidak_hadir"];   // 8 Des 2026: antre = mapel berikut susulan berantai
 const durasiTeks=ms=>{let s=Math.max(0,Math.round(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const laluTeks=iso=>{if(!iso)return"—";const d=(Date.now()+PT_OFF-Date.parse(iso))/1000;return d<60?Math.max(0,Math.round(d))+" dtk":Math.round(d/60)+" mnt"};
 async function gPantau(){await muatPantau();clearInterval(PT_T);PT_T=setInterval(()=>{if(TAB==="pantau"&&!document.hidden)muatPantau()},15000)}
@@ -1092,12 +1092,16 @@ function gabungRantai(r){if(!r||!r.sesi||!r.sesi.rantai)return r;const per=new M
     // 8 Des malam: sedang istirahat sesudah mengumpulkan → status Istirahat (mapel = mapel berikutnya)
     const ist=B.find(x=>x.istirahat_sampai&&Date.parse(x.istirahat_sampai)>Date.now()+(PT_OFF||0));
     if(!aktif&&ist&&!BR_AKHIR.includes(y.status)){z.status="istirahat";z.ist_sampai=ist.istirahat_sampai}
+    // 10 Des 2026 (permintaan user): tidak menekan "Ya, lanjutkan" (tekan Selesai / hitung mundur habis) = dianggap selesai →
+    //   status "Selesai, belum melanjutkan" (dihitung di ubin Selesai) + jam selesainya; boleh masuk lagi untuk mapel berikutnya
+    //   (status "berhenti" hanya di baris gabungan; per mapel tetap "antre" karena di layar pengawas juga berarti menunggu mapel sebelumnya)
+    if(!aktif&&z.status==="antre"){z.status="berhenti";const t=B.map(x=>Date.parse(x.selesai_pada)||0).reduce((a,b)=>Math.max(a,b),0);if(t)z.berhenti=new Date(t).toISOString()}
     rep.push(z)});
   r.siswa_semua=r.siswa;r.siswa=rep;return r}
 // 9 Des 2026 (permintaan user): mapel berantai yang masih bisa dikeluarkan = belum dimasuki (belum/tidak hadir)
 // 9 Des 2026 siang: juga yang bernilai dari sesi lain (lembar susulannya tidak pernah dibuka)
 const brBisaKeluar=x=>x&&x.br?x.br.daftar.filter(d=>(d.status==="belum"&&!d.dilepas)||d.status==="tidak_hadir"||!!d.lain):[];
-const ptMapelSel=x=>esc(x.mapel)+(x.br?`<div class="small muted br-mp" title="${esc(x.br.daftar.map((d,i)=>(i+1)+". "+d.mapel+(d.menit?" ("+d.menit+" mnt)":"")+" — "+(STS[d.status]||d.status)+(d.lain?" (nilai dari "+d.lain+")":"")).join("\n"))}">mapel ${x.br.ke}/${x.br.m} · ${x.br.sel} selesai${x.ist_sampai?" · hitung mundur s.d. "+jam(x.ist_sampai):""}</div>`:"");
+const ptMapelSel=x=>esc(x.mapel)+(x.br?`<div class="small muted br-mp" title="${esc(x.br.daftar.map((d,i)=>(i+1)+". "+d.mapel+(d.menit?" ("+d.menit+" mnt)":"")+" — "+(STS[d.status]||d.status)+(d.lain?" (nilai dari "+d.lain+")":"")).join("\n"))}">mapel ${x.br.ke}/${x.br.m} · ${x.br.sel} selesai${x.ist_sampai?" · hitung mundur s.d. "+jam(x.ist_sampai):""}${x.berhenti?" · <b>selesai "+jam(x.berhenti)+"</b>; bila ingin melanjutkan, masuk lagi dengan nomor peserta & kode ruang":""}</div>`:"");
 const ptLanjut=()=>PT&&PT.sesi?PT.hari_ini.filter(x=>!x.batal&&!(x.rantai&&x.rantai_ke>1)&&Date.parse(x.mulai)>Date.parse(PT.sesi.mulai)&&Date.parse(x.pintu)<=Date.now()+PT_OFF&&Date.now()+PT_OFF<Date.parse(x.akhir)).sort((a,b)=>Date.parse(a.mulai)-Date.parse(b.mulai))[0]:null;
 const ptSibuk=()=>!$("tanya").classList.contains("hidden")||!!PT_RUANG||!!PT_ST||!!$("pt-cari").value.trim();
 const ptPilih=id=>{PT_SESI=id;PT_RUANG=null;PT_ST=null;const l=$("laci-status");if(l)l.remove();muatPantau()};
@@ -1141,7 +1145,7 @@ function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;
   document.querySelectorAll("#pt-aksi-sesi [data-sa]").forEach(b=>b.onclick=()=>aksiSesi(b.dataset.sa));
   const L=P.siswa,h=hitung(L),masalah=(h.terkunci||0)+(h.diam||0);
   const pgw=P.ruang.filter(r=>r.pengawas_kabar&&kini-Date.parse(r.pengawas_kabar)<180000).length;
-  $("pt-ubin").innerHTML=[[L.length,"terjadwal",""],[(h.kerja||0)+(h.istirahat||0)+(h.keluar||0)+(h.terkunci||0)+(h.diam||0),"mengerjakan",""],[(h.selesai||0)+(h.ditutup||0)+(h.kirim||0),"selesai",""],
+  $("pt-ubin").innerHTML=[[L.length,"terjadwal",""],[(h.kerja||0)+(h.istirahat||0)+(h.keluar||0)+(h.terkunci||0)+(h.diam||0),"mengerjakan",""],[(h.selesai||0)+(h.berhenti||0)+(h.ditutup||0)+(h.kirim||0),"selesai",""],
     [(h.belum||0)+(h.tunggu||0),"belum mulai",""],[masalah,"terkunci / tidak aktif",masalah?"merah klik":""],kini<mulai?[`${L.filter(x=>x.status==="tunggu"&&x.siap).length}/${h.tunggu||0}`,"soal siap (terkunci)",""]:[`${pgw}/${P.ruang.length}`,"pengawas terhubung",""]].map(([v,l,k])=>`<div class="${k}"${k.includes("klik")?' data-st="terkunci,diam" title="Lihat daftar siswa dari semua ruang" role="button" tabindex="0"':""}><b>${v}</b><span>${l}</span></div>`).join("")+(h.tidak_hadir?"":"");
   $("pt-batang").innerHTML=URUT_ST.filter(k=>h[k]).map(k=>`<i title="${STS[k]}: ${h[k]}" style="flex:${h[k]};background:${WARNA_ST[k]}"></i>`).join("");
   // 7 Des 2026: label status bisa diklik → daftar siswa berstatus itu dari semua ruang
@@ -1507,7 +1511,14 @@ $("btn-susulan-muat").onclick=async()=>{if(SL_AWAL===null)SL_AWAL=$("pt-susulan"
       if(B.jendela==null)return toast("Jam mulai/selesai tidak terbaca (contoh 12:00 dan 15:00)");if(B.jendela<5)return toast("Jam selesai harus sesudah jam mulai");
       if(B.lebih.length)return toast("Lebih lama dari jendela waktu: "+B.lebih[0],8000);
       {const v=parseInt($("sl-ist").value,10);if(isNaN(v)||v<0||v>30)return toast("Hitung mundur antar mapel: isi 0–30 menit")}
-      if(!await tanya(`Buat susulan berantai di ruang ${ruang}?`,`${esc(hari)} <b>${keJamT(B.awal)}–${keJamT(B.akhir)}</b> · ${B.nS} siswa · ${B.tugas.length} mapel · <b>satu kode ruang</b>.<br>Siswa masuk dengan nomor peserta dan kode itu kapan saja dalam jendela waktu. Mapel diberikan satu per satu (urutan jadwal asli) selama lamanya masih muat sebelum ${keJamT(B.akhir)}; selesai satu mapel, layar siswa menawarkan mapel berikutnya. Mapel yang tidak sempat dikerjakan kembali ke daftar Susulan.`,"Buat susulan berantai"))return;
+      /* 10 Des 2026 (laporan user): susulan 532 tak sengaja dibuat dengan hitung mundur 1 menit padahal Pengaturan 10 →
+         konfirmasi selalu menyebut angkanya; peringatan bila berbeda dari Pengaturan atau kurang dari 3 menit. */
+      const istPeringatan=()=>{const v=istSl(),at=A.asesmen.atur.istirahat_menit??10,beda=v!==at,pendek=v>0&&v<3;
+        return `<div style="margin-top:10px;padding:8px 10px;border-radius:8px;${beda||pendek?"background:#FDF1DC;border:1px solid var(--emas-tua)":"background:var(--netral-muda)"}">Hitung mundur antar mapel: <b style="font-size:1.15em">${v?v+" menit":"tanpa hitung mundur"}</b>`+
+          (beda?` <b>— berbeda dari Pengaturan (${at?at+" menit":"tanpa hitung mundur"})</b>`:"")+
+          (pendek?`<br><b>Sangat singkat:</b> siswa yang tidak menekan Ya dalam ${v} menit dianggap selesai dan harus masuk lagi.`:"")+
+          `<br><span class="small muted">Angka ini dikunci untuk susulan ini; mengubah Pengaturan nanti tidak mengubahnya.</span></div>`};
+      if(!await tanya(`Buat susulan berantai di ruang ${ruang}?`,`${esc(hari)} <b>${keJamT(B.awal)}–${keJamT(B.akhir)}</b> · ${B.nS} siswa · ${B.tugas.length} mapel · <b>satu kode ruang</b>.<br>Siswa masuk dengan nomor peserta dan kode itu kapan saja dalam jendela waktu. Mapel diberikan satu per satu (urutan jadwal asli) selama lamanya masih muat sebelum ${keJamT(B.akhir)}; selesai satu mapel, layar siswa menawarkan mapel berikutnya. Mapel yang tidak sempat dikerjakan kembali ke daftar Susulan.`+istPeringatan(),"Buat susulan berantai"))return;
       try{const r=await rpc("asm_sesi_berantai",{p_pin:PIN,p_asesmen:A.asesmen.id,p_hari:hari,p_mulai:keJamT(B.awal),p_selesai:keJamT(B.akhir),p_ruang:ruang,p_tugas:B.tugas,p_istirahat:istSl()});
         toast(`Susulan berantai dibuat di ruang ${ruang}: ${r.siswa} siswa, ${r.tugas} mapel (kode ${r.kode})`,9000);await muatUlang();TAB="pantau";PT_SESI=r.sesi;gambar();segarSusulan()}catch(e){toast(e.message,9000)}return}
     const rh=rantaiSl();
