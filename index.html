@@ -1168,8 +1168,18 @@ function tampilPeringatan(d,sekejap,jenis){const b=batasKeluar(),n=S.keluar,seja
   if((b>0&&sejak>=b)||kunciLama||S.terkunci){if(!S.terkunci){S.terkunciSejak=Date.now();S.ubahKe=(S.ubahKe||0)+1;setTimeout(()=>denyut(true),800)}S.terkunci=true;save();$("k-judul").textContent="Ujian dikunci";
     $("k-isi").innerHTML=`<b>${PESAN_KELUAR}</b><br>`+(kunciLama?`Kamu keluar <b>${d} detik</b> — lebih dari ${lamaKeluar()} detik, jadi ujian langsung dikunci.`:`Kamu meninggalkan halaman ujian <b>${n} kali</b>${b>0?` (batas ${b})`:""}.`)+` Panggil pengawas untuk membuka kunci, atau kumpulkan jawaban sekarang.`;
     // 9 Des 2026: kode/PIN yang diketik pengawas disamarkan (***) agar tidak terbaca siswa
-    $("k-aksi").innerHTML=`<input type="password" id="k-kode" placeholder="Kode buka dari pengawas" autocomplete="new-password" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;margin:8px 0"><div class="row"><button id="k-buka" class="grow">Buka kunci</button><button id="k-kumpul" class="danger">Kumpulkan jawaban</button></div>`;
-    $("k-buka").onclick=async()=>{try{await rpc("tka_buka_kunci",{p_kode:S.kode,p_token:S.token,p_kode_buka:$("k-kode").value.trim()});S.terkunci=false;S.bukaPada=S.keluar;S.ubahKe=(S.ubahKe||0)+1;save();k.classList.add("hidden");toast("Kunci dibuka oleh pengawas — lanjutkan")}catch(e){toast(e.message)}};
+    // 10 Des 2026 (keputusan user): Asesmen Bersama → dua tombol seperti layar pengawas: "Buka + ganti soal" (utama) dan
+    // "Buka kunci saja" (tekan dua kali; tanpa confirm() bawaan karena dialog peramban bisa terhitung keluar halaman)
+    const duaBuka=!!(S.pas&&!S.ujicoba);
+    $("k-aksi").innerHTML=`<input type="password" id="k-kode" placeholder="Kode buka dari pengawas" autocomplete="new-password" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;margin:8px 0"><div class="row">`+(duaBuka?`<button id="k-ganti" class="grow">Buka + ganti soal</button><button id="k-buka" class="ghost">Buka kunci saja</button>`:`<button id="k-buka" class="grow">Buka kunci</button>`)+`<button id="k-kumpul" class="danger">Kumpulkan jawaban</button></div>`+(duaBuka?`<p class="muted small" style="margin:6px 0 0">Pengawas: <b>Buka + ganti soal</b> = soal yang belum dijawab diganti, jawaban yang sudah diisi dibekukan. <b>Buka kunci saja</b> hanya bila yakin siswa tidak curang.</p>`:"");
+    const bukaOk=()=>{S.terkunci=false;S.bukaPada=S.keluar;S.ubahKe=(S.ubahKe||0)+1;save();k.classList.add("hidden")};
+    let yakinSaja=0;
+    $("k-buka").onclick=async()=>{if(duaBuka&&Date.now()-yakinSaja>5000){yakinSaja=Date.now();const b=$("k-buka");b.textContent="Yakin tanpa ganti soal? Tekan lagi";setTimeout(()=>{if($("k-buka")===b)b.textContent="Buka kunci saja"},5000);return}
+      try{await rpc("tka_buka_kunci",{p_kode:S.kode,p_token:S.token,p_kode_buka:$("k-kode").value.trim()});bukaOk();toast("Kunci dibuka oleh pengawas — lanjutkan")}catch(e){toast(e.message)}};
+    if(duaBuka)$("k-ganti").onclick=async()=>{const b=$("k-ganti");b.disabled=true;
+      try{const r=await rpc("tka_buka_ganti",{p_kode:S.kode,p_token:S.token,p_kode_buka:$("k-kode").value.trim()});bukaOk();
+        if(+r.ganti_soal>(S.gantiKe||0)&&S.pk&&S.pk.publik&&!S.submitted)gantiSoal(+r.ganti_soal);else toast("Kunci dibuka oleh pengawas — lanjutkan")}
+      catch(e){toast(e.message)}finally{b.disabled=false}};
     $("k-kumpul").onclick=async()=>{k.classList.add("hidden");if(await konfirmKumpul(S.order.filter(i=>!complete(i)).length))submit(true);else if(S.terkunci)k.classList.remove("hidden")};
   }else{$("k-judul").textContent=PESAN_KELUAR;
     $("k-isi").innerHTML=(jenis==="singkat3"?`<b>${SINGKAT_PER} kali keluar singkat dihitung 1 kali keluar.</b> `:"")+`Tercatat <b>${n} kali</b>${d?` (terakhir ${d} detik)`:""}${b>0?` — batas <b>${b}</b>${S.bukaPada?" sejak dibuka pengawas":""}. Pada batas itu ujian akan dikunci dan pengawas diberi tahu.`:"."}${lamaKeluar()>0?` Keluar lebih dari <b>${lamaKeluar()} detik</b> langsung mengunci ujian.`:""} Tetap di halaman ini sampai selesai.`;
