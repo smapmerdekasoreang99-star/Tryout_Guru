@@ -861,7 +861,9 @@ function aturJenis(j){j=JENIS[j]?j:"";if(j)document.body.dataset.jenis=j;else de
   const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--tinggi-hd",h.offsetHeight+"px")}
 function show(id){tutupGambar();V_KINI=id;aksiHd();if(!["v-start","v-tunggu","v-exam","v-result"].includes(id))aturJenis("");["v-start","v-tunggu","v-exam","v-result","v-guru","v-menu","v-siswa","v-sesi"].forEach(v=>$(v).classList.toggle("hidden",v!==id));document.body.classList.toggle("mode-dasbor",id==="v-guru");document.body.classList.toggle("mode-sesi",id==="v-sesi");$("nav").classList.toggle("hidden",id!=="v-exam");$("timer").classList.toggle("hidden",id!=="v-exam");aturTandaAir(id);window.scrollTo(0,0)}
 // Tanda air (9 Des 2026): hanya Asesmen Bersama (bukan uji coba), agar foto/screenshot soal yang tersebar ketahuan sumbernya
-function aturTandaAir(id){const w=$("tanda-air"),on=id==="v-exam"&&!!(S&&S.pas&&!S.ujicoba);document.body.classList.toggle("tanpa-pilih",on);w.classList.toggle("hidden",!on);if(!on)return;
+// 10 Des 2026 (keputusan user): teks soal tidak bisa dipilih untuk SEMUA ujian siswa (bukan uji coba guru);
+// tanda air nama untuk Asesmen Bersama dan Tryout Umum.
+function aturTandaAir(id){const w=$("tanda-air"),ujian=id==="v-exam"&&!!(S&&!S.ujicoba),on=ujian&&!!(S.pas||S.jenis==="tryout_umum");document.body.classList.toggle("tanpa-pilih",ujian);w.classList.toggle("hidden",!on);if(!on)return;
   const t=new Date(S.startAt),p=n=>String(n).padStart(2,"0"),wkt=`${p(t.getDate())}/${p(t.getMonth()+1)}/${t.getFullYear()} ${p(t.getHours())}.${p(t.getMinutes())}`;
   const baris=`${esc(S.nama||"")} · ${esc(S.nisn||"")}<br>${esc(S.kelas||"")} · ${wkt}`,isi=w.firstElementChild;
   const s=Math.max(innerWidth,innerHeight,800),n=Math.ceil(2*s/270)*Math.ceil(2*s/96),k=baris+"|"+n;   // cukup menutup layar, juga saat HP diputar
