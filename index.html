@@ -637,6 +637,7 @@ button.ns-salin.ok{background:var(--good-soft);color:var(--good);border-color:va
       <div class="ds-tiga">
         <label class="ds-isian"><span>Batas keluar halaman</span><span class="ds-satuan"><input type="number" id="se-maks" min="0" max="20" inputmode="numeric"><em>kali</em></span><small>0 = tanpa batas</small></label>
         <label class="ds-isian"><span>Abaikan keluar di bawah</span><span class="ds-satuan"><input type="number" id="se-tol" min="0" max="120" inputmode="numeric"><em>detik</em></span><small>hanya dicatat, tidak dihitung</small></label>
+        <label class="ds-isian"><span>Keluar lebih lama dari ini langsung dikunci</span><span class="ds-satuan"><input type="number" id="se-lama" min="0" max="600" inputmode="numeric"><em>detik</em></span><small>0 = mati. Bila diisi, 3 keluar singkat juga dihitung 1 kali keluar</small></label>
         <label class="ds-isian"><span>Kode buka kunci</span><input type="text" id="se-buka" autocomplete="off" spellcheck="false" placeholder="PIN guru/pengawas"><small>kosong = PIN guru, pengawas, atau operator</small></label>
       </div>
       <label class="ds-baris"><span class="ds-l"><b>Izinkan tamu</b><span>Siswa yang belum terdaftar boleh masuk dengan nama dan kelas (memakai kode akses yang sama).</span></span><span class="saklar"><input type="checkbox" role="switch" id="se-tamu"><i></i></span></label>
@@ -906,12 +907,13 @@ function newSession(nama,kelas,ident){
   S={kode:PK.kode,pk:PK,nama,kelas,nisn:id.nisn||null,token:id.token||null,tamu:!!id.tamu,sesi:id.sesi_id||null,pas:id.pas||null,seed,varian,order,perm,answers:{},cur:0,startAt:now,
     deadline:id.batas?batasLokal(id.batas,id.sekarang):now+PK.durasi*60000,submitted:false,result:null,payload:null,saved:false,keluar:0,logKeluar:[],terkunci:false,ubahKe:0,tersimpanKe:0,disimpanServer:id.disimpan_pada?new Date(id.disimpan_pada).getTime():0};
   // Asesmen Bersama (9 Des 2026): masuk lagi membawa hitungan keluar, catatan, dan kunci dari server (dulu kembali ke 0 / tidak terkunci)
-  if(S.pas&&S.pas.keluar){const kx=S.pas.keluar,lg=Array.isArray(kx.log)?kx.log:[],b=batasKeluar();S.keluar=+kx.n||0;
+  // 10 Des 2026: semua sesi bertoken (server mengirim 'keluar' di atas; Asesmen Bersama tetap di pas.keluar)
+  {const kx=(S.pas&&S.pas.keluar)||(S.token&&id.keluar)||null;if(kx){const lg=Array.isArray(kx.log)?kx.log:[],b=batasKeluar();S.keluar=+kx.n||0;
     S.logKeluar=lg.map(x=>({t:x.t,d:x.d,j:x.j,hitung:x.j!=="singkat"}));S.logTerkirim=lg.length;S.singkat=lg.filter(x=>x.j==="singkat"||x.j==="singkat3").length;
-    S.terkunci=!!kx.terkunci;if(S.terkunci)S.terkunciSejak=Date.now();else if(b>0&&S.keluar>=b)S.bukaPada=S.keluar;delete S.pas.keluar}
+    S.terkunci=!!kx.terkunci;if(S.terkunci)S.terkunciSejak=Date.now();else if(b>0&&S.keluar>=b)S.bukaPada=S.keluar;if(S.pas)delete S.pas.keluar}}
   soal.forEach((s,i)=>{const j=pre[String(s.no)];if(j&&j.v===varian[i]&&j.a!==null&&j.a!==undefined)S.answers[i]=j.a});
   // Asesmen Bersama (10 Des 2026): tanda "Buka kunci + ganti soal" ikut di jawaban sementara (b = dibekukan, g = sudah diganti)
-  if(S.pas)soal.forEach((s,i)=>{const j=pre[String(s.no)];if(!j)return;if(+j.b){(S.beku=S.beku||{})[i]=+j.b;S.gantiKe=Math.max(S.gantiKe||0,+j.b)}if(+j.g){(S.ganti=S.ganti||{})[i]=+j.g;S.gantiKe=Math.max(S.gantiKe||0,+j.g)}});
+  soal.forEach((s,i)=>{const j=pre[String(s.no)];if(!j)return;if(+j.b){(S.beku=S.beku||{})[i]=+j.b;S.gantiKe=Math.max(S.gantiKe||0,+j.b)}if(+j.g){(S.ganti=S.ganti||{})[i]=+j.g;S.gantiKe=Math.max(S.gantiKe||0,+j.g)}});
   if(lama){let t=0;soal.forEach((s,i)=>{if(S.answers[i]===undefined&&lama.varian[i]===varian[i]&&lama.answers[i]!==undefined){S.answers[i]=lama.answers[i];t++}});if(t)S.ubahKe=1}
   // masuk lagi (1 Des 2026): langsung ke soal pertama yang belum dijawab, bukan nomor 1
   if(Object.keys(S.answers).length){const k=S.order.findIndex(i=>S.answers[i]===undefined);if(k>0)S.cur=k;
@@ -1096,18 +1098,21 @@ function batasKeluar(){const st=(S&&S.pk&&S.pk.settings)||{};return st.maks_kelu
 function toleransiKeluar(){const st=(S&&S.pk&&S.pk.settings)||{};return st.toleransi_keluar===undefined?10:+st.toleransi_keluar}
 // Asesmen Bersama (9 Des 2026): keluar LEBIH LAMA dari ini langsung mengunci (Pengaturan → "Keluar lebih lama dari ... langsung dikunci").
 // Ujian lain tidak menerima nilai ini dari server → 0 = mati, perilaku lama.
-function lamaKeluar(){const st=(S&&S.pk&&S.pk.settings)||{};return S&&S.pas&&st.lama_keluar!==undefined?+st.lama_keluar:0}
+// 10 Des 2026: juga Tryout Guru (bawaan 0 = mati, guru menyalakan) & Tryout Umum (bawaan 10) — nilai dari server per sesi.
+function lamaKeluar(){const st=(S&&S.pk&&S.pk.settings)||{};return S&&st.lama_keluar!==undefined?+st.lama_keluar:0}
+// Aturan keluar ketat (3 keluar singkat = 1): Asesmen Bersama selalu; ujian lain bila "keluar lama langsung dikunci" dinyalakan
+const ketatKeluar=()=>!!(S&&(S.pas||lamaKeluar()>0));
 const SINGKAT_PER=3;   // Asesmen Bersama: tiap 3 kali keluar singkat (di bawah toleransi) dihitung 1 kali keluar
 function catatKembali(d){const tol=toleransiKeluar(),lama=lamaKeluar(),log=(S.logKeluar=S.logKeluar||[]);
   let j=d>=tol?"hitung":"singkat";
   if(lama>0&&d>lama)j="lama";
-  else if(j==="singkat"&&S.pas){S.singkat=(S.singkat||0)+1;if(S.singkat%SINGKAT_PER===0)j="singkat3"}
+  else if(j==="singkat"&&ketatKeluar()){S.singkat=(S.singkat||0)+1;if(S.singkat%SINGKAT_PER===0)j="singkat3"}
   log.push({t:new Date().toISOString(),d,hitung:j!=="singkat",j});
   if(j==="singkat"){save();kirimLogKeluar();tampilPeringatan(d,true);return}
   S.keluar=(S.keluar||0)+1;S.ubahKe=(S.ubahKe||0)+1;save();kirimLogKeluar();bunyiAlarm();tampilPeringatan(d,false,j)}
 // Catatan keluar ke server (Asesmen Bersama): seluruh catatan dikirim, server menyimpan yang terpanjang
 let LOG_KIRIM=false;
-async function kirimLogKeluar(){if(!S||!S.pas||!S.token||S.ujicoba||LOG_KIRIM)return;const n=(S.logKeluar||[]).length;if(n<=(S.logTerkirim||0))return;
+async function kirimLogKeluar(){if(!S||!S.token||S.ujicoba||LOG_KIRIM)return;   // 10 Des 2026: semua sesi bertokenconst n=(S.logKeluar||[]).length;if(n<=(S.logTerkirim||0))return;
   LOG_KIRIM=true;try{const tok=S.token;await rpc("tka_catat_keluar",{p_token:tok,p_log:S.logKeluar.slice(0,300).map(x=>({t:x.t,d:x.d,j:x.j||(x.hitung?"hitung":"singkat")}))});
     if(S&&S.token===tok){S.logTerkirim=n;save()}}catch(e){}finally{LOG_KIRIM=false}}
 /* LAYAR TETAP MENYALA — Asesmen Bersama saja (9 Des 2026, keputusan user): banyak "keluar halaman" ternyata layar HP
@@ -1116,7 +1121,8 @@ async function kirimLogKeluar(){if(!S||!S.pas||!S.token||S.ujicoba||LOG_KIRIM)re
    Dilepas begitu tampilan berganti (dikumpulkan, waktu habis → kumpul otomatis, ditutup/dilepas pengawas).
    Tidak butuh internet setelah menyala. Status dicatat ke server sekali per perubahan (tka_catat_klien 'layar'). */
 let WL=null,WL_VID=null,WL_SEDANG=false,LAYAR_CATAT="";
-const perluLayar=()=>!document.hidden&&(V_KINI==="v-tunggu"||!!(S&&S.pas&&!S.submitted&&!S.ujicoba&&V_KINI==="v-exam"));
+// 10 Des 2026: semua ujian siswa (bukan uji coba guru), dulu hanya Asesmen Bersama
+const perluLayar=()=>!document.hidden&&(V_KINI==="v-tunggu"||!!(S&&S.token&&!S.submitted&&!S.ujicoba&&V_KINI==="v-exam"));
 function tokenLayar(){return (S&&S.token)||((lsGet(KUNCI_TUNGGU,null)||{}).token)||""}
 function catatLayar(st){const tok=tokenLayar();if(!tok||LAYAR_CATAT===tok+st)return;LAYAR_CATAT=tok+st;catatKlien(tok,"layar",st)}
 function muatVideoLayar(){if(window.LAYAR_NYALA_MEDIA)return Promise.resolve();
@@ -1150,7 +1156,7 @@ document.addEventListener("selectionchange",()=>{if(!document.body.classList.con
 function pantauKeluar(){
   const aktif=()=>S&&!S.submitted&&!S.ujicoba&&!$("v-exam").classList.contains("hidden");
   // Asesmen Bersama (9 Des 2026): saat keluar dicatat di HP, agar menutup peramban lalu membuka lagi tetap terhitung
-  const pergi=()=>{if(!aktif()||KELUAR_T)return;KELUAR_T=Date.now();if(S.pas){S.keluarSejak=KELUAR_T;save()}bunyiAlarm()};
+  const pergi=()=>{if(!aktif()||KELUAR_T)return;KELUAR_T=Date.now();if(S.token){S.keluarSejak=KELUAR_T;save()}bunyiAlarm()};   // 10 Des 2026: semua sesi bertoken
   const kembali=()=>{if(!aktif()||!KELUAR_T)return;const d=Math.round((Date.now()-KELUAR_T)/1000);KELUAR_T=null;S.keluarSejak=0;catatKembali(d)};
   ["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,siapAlarm,{passive:true}));
   document.addEventListener("visibilitychange",()=>{document.hidden?pergi():kembali()});
@@ -1161,9 +1167,9 @@ function pantauKeluar(){
 }
 function tampilPeringatan(d,sekejap,jenis){const b=batasKeluar(),n=S.keluar,sejak=n-(S.bukaPada||0);const k=$("kunci");k.classList.remove("hidden");
   if(sekejap&&!S.terkunci){$("k-judul").textContent=PESAN_KELUAR;
-    const sisaS=S.pas?SINGKAT_PER-((S.singkat||0)%SINGKAT_PER):0;
+    const sisaS=ketatKeluar()?SINGKAT_PER-((S.singkat||0)%SINGKAT_PER):0;
     $("k-isi").innerHTML=`Kamu keluar ${d} detik — kali ini <b>tidak dihitung</b>. Keluar lebih lama akan dicatat dan dihitung.`+
-      (S.pas?` <br>Keluar singkat juga dicatat: <b>setiap ${SINGKAT_PER} kali keluar singkat dihitung 1 kali keluar</b>${sisaS<SINGKAT_PER?` (${sisaS} kali lagi)`:""}.`:"")+
+      (ketatKeluar()?` <br>Keluar singkat juga dicatat: <b>setiap ${SINGKAT_PER} kali keluar singkat dihitung 1 kali keluar</b>${sisaS<SINGKAT_PER?` (${sisaS} kali lagi)`:""}.`:"")+
       (lamaKeluar()>0?` <br>Keluar lebih dari <b>${lamaKeluar()} detik</b> langsung mengunci ujian.`:"");
     $("k-aksi").innerHTML=`<button id="k-lanjut" class="grow">Saya mengerti, lanjutkan</button>`;$("k-lanjut").onclick=()=>k.classList.add("hidden");return}
   const kunciLama=jenis==="lama";
@@ -1172,7 +1178,7 @@ function tampilPeringatan(d,sekejap,jenis){const b=batasKeluar(),n=S.keluar,seja
     // 9 Des 2026: kode/PIN yang diketik pengawas disamarkan (***) agar tidak terbaca siswa
     // 10 Des 2026 (keputusan user): Asesmen Bersama → dua tombol seperti layar pengawas: "Buka + ganti soal" (utama) dan
     // "Buka kunci saja" (tekan dua kali; tanpa confirm() bawaan karena dialog peramban bisa terhitung keluar halaman)
-    const duaBuka=!!(S.pas&&!S.ujicoba);
+    const duaBuka=!!((S.pas||S.sesi)&&S.token&&!S.ujicoba);   // 10 Des 2026: juga Tryout Guru & Tryout Umum
     $("k-aksi").innerHTML=`<input type="password" id="k-kode" placeholder="Kode buka dari pengawas" autocomplete="new-password" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;margin:8px 0"><div class="row">`+(duaBuka?`<button id="k-ganti" class="grow">Buka + ganti soal</button><button id="k-buka" class="ghost">Buka kunci saja</button>`:`<button id="k-buka" class="grow">Buka kunci</button>`)+`<button id="k-kumpul" class="danger">Kumpulkan jawaban</button></div>`+(duaBuka?`<p class="muted small" style="margin:6px 0 0">Pengawas: <b>Buka + ganti soal</b> = soal yang belum dijawab diganti, jawaban yang sudah diisi dibekukan. <b>Buka kunci saja</b> hanya bila yakin siswa tidak curang.</p>`:"");
     const bukaOk=()=>{S.terkunci=false;S.bukaPada=S.keluar;S.ubahKe=(S.ubahKe||0)+1;save();k.classList.add("hidden")};
     let yakinSaja=0;
@@ -1223,7 +1229,7 @@ async function kirim_(){const box=$("r-save");box.innerHTML='<span class="pill w
   for(let t=0;t<5&&!res;t++){try{res=await rpc("tka_submit2",{p:S.payload})}catch(e){err=e.message;await new Promise(r=>setTimeout(r,1000*Math.pow(2,t)+Math.random()*2000))}} // 1,2,4,8,16 dtk + acak
   $("btn-resend").disabled=false;
   if(res){S.result=res;S.saved=true;save();box.innerHTML=res.ujicoba?'<span class="pill warn">UJI COBA GURU — hasil tidak disimpan</span>':S.kemajuan?`<span class="pill good">${tesNama()} sudah terkirim ke server.</span>`:'<span class="pill good">Hasil tersimpan ke server sekolah</span>';$("r-fallback").classList.add("hidden");renderResult()}
-  else if(S.pas&&/^HP ini sudah dilepas/.test(err)){box.innerHTML=`<span class="pill bad">${esc(err)}</span><button type="button" id="btn-masuk-lagi" style="width:100%;margin-top:10px">Masuk lagi di HP ini</button>`;$("btn-masuk-lagi").onclick=()=>{location.href=location.pathname};$("btn-resend").classList.add("hidden");$("r-nilai").textContent="–";$("r-ket").textContent="Beri tahu pengawas bila kamu belum masuk di HP baru.";$("r-analisis").classList.add("hidden");$("r-peta").classList.add("hidden");$("r-fallback").classList.add("hidden")}
+  else if(/^HP ini sudah dilepas/.test(err)){box.innerHTML=`<span class="pill bad">${esc(err)}</span><button type="button" id="btn-masuk-lagi" style="width:100%;margin-top:10px">Masuk lagi di HP ini</button>`;$("btn-masuk-lagi").onclick=()=>{location.href=location.pathname};$("btn-resend").classList.add("hidden");$("r-nilai").textContent="–";$("r-ket").textContent="Beri tahu pengawas bila kamu belum masuk di HP baru.";$("r-analisis").classList.add("hidden");$("r-peta").classList.add("hidden");$("r-fallback").classList.add("hidden")}
   else{box.innerHTML=`<span class="pill bad">Gagal mengirim (${esc(err)})</span> — jawaban tersimpan di HP ini. Tekan "Kirim ulang" saat ada sinyal, atau kirim kode hasil ke guru.`;$("r-nilai").textContent="–";$("r-ket").textContent="Nilai muncul setelah jawaban terkirim.";$("r-analisis").classList.add("hidden");$("r-peta").classList.add("hidden");$("r-fallback").classList.remove("hidden")}}
 const LORD={Knowing:1,Applying:2,Reasoning:3};const lsort=(a,b)=>(LORD[a]||9)-(LORD[b]||9)||String(a).localeCompare(String(b));
 function bar(p){return `<div class="bar"><i class="${p<50?"low":p<75?"mid":""}" style="width:${p}%"></i></div>`}
@@ -1281,7 +1287,8 @@ function renderResult(){const r=S.result;show("v-result");$("r-aksi").innerHTML=
   // 9 Des 2026: benar/salah per nomor hanya dikirim server bila guru membuka kunci & pembahasan
   // 9 Des 2026: Asesmen Bersama — kunci & pembahasan tidak pernah dibuka selama asesmen berlangsung (server menolak)
   if(!r.detail){$("r-analisis").classList.add("hidden");$("r-peta").classList.add("hidden");$("r-tutup").classList.toggle("hidden",!S.token);
-    if(S.pas){$("r-tutup").querySelector("p").textContent="Kunci jawaban dan pembahasan tidak ditampilkan selama Asesmen Bersama berlangsung.";$("btn-hasil-lengkap").classList.add("hidden")}return}
+    if(S.pas){$("r-tutup").querySelector("p").textContent="Kunci jawaban dan pembahasan tidak ditampilkan selama Asesmen Bersama berlangsung.";$("btn-hasil-lengkap").classList.add("hidden")}
+    else if(S.jenis==="tryout_umum"){$("r-tutup").querySelector("p").textContent="Kunci jawaban dan pembahasan baru dibuka setelah semua kelas dan susulan Tryout Umum selesai.";}return}
   $("r-tutup").classList.add("hidden");
   const det=r.detail;const levels=[...new Set(det.map(x=>x.level).filter(Boolean))].sort(lsort);
   $("r-level").innerHTML=levels.length?levels.map(L=>{const s=det.filter(x=>x.level===L),b=s.filter(x=>x.benar).length;return `<div class="kv"><span>${LV[L]||L}</span><b>${b}/${s.length} (${pct(b,s.length)}%)</b></div>${bar(pct(b,s.length))}`}).join(""):"<p class='muted'>Level tidak diisi pada kisi-kisi.</p>";
@@ -1661,12 +1668,13 @@ function kartuSesi(s){const m=s.milik,a=[],jadwal=s.buka&&s.terjadwal,batal=seBa
     `<div class="row se-aksi">${a.join("")}</div>${m&&SE_AWAS===s.id?panelAwas(s):""}${catBatal}${catHapus}<div class="se-pantau hidden" data-pantau></div></div>`}
 /* Pengawasan sesi (batas keluar halaman, detik yang diabaikan, kode buka kunci): diisi saat membuka sesi,
    bisa diubah pemilik sesi saat sesi berjalan; HP siswa menerima angka baru lewat denyut tiap menit. */
-const awasAtur=a=>{a=a||{};return{maks_keluar:a.maks_keluar??5,toleransi_keluar:a.toleransi_keluar??10,kode_buka:a.kode_buka||""}};
-const awasTeks=a=>{const w=awasAtur(a);return (w.maks_keluar?`keluar halaman maks <b>${w.maks_keluar}×</b>`:"keluar halaman <b>tanpa batas</b>")+(w.toleransi_keluar?` (abaikan &lt; ${w.toleransi_keluar} dtk)`:"")};
+const awasAtur=a=>{a=a||{};return{maks_keluar:a.maks_keluar??5,toleransi_keluar:a.toleransi_keluar??10,lama_keluar:a.lama_keluar??(PANTAU_TO?10:0),kode_buka:a.kode_buka||""}};
+const awasTeks=a=>{const w=awasAtur(a);return (w.maks_keluar?`keluar halaman maks <b>${w.maks_keluar}×</b>`:"keluar halaman <b>tanpa batas</b>")+(w.toleransi_keluar?` (abaikan &lt; ${w.toleransi_keluar} dtk)`:"")+(w.lama_keluar?` · keluar &gt; ${w.lama_keluar} dtk langsung dikunci`:"")};
 function panelAwas(s){const w={...awasAtur(s.atur),...SE_AWAS_DRAFT};
   return `<div class="se-awas"><div class="ds-tiga" style="margin-top:0">`+
     `<label class="ds-isian"><span>Batas keluar halaman</span><span class="ds-satuan"><input type="number" data-aw="maks_keluar" min="0" max="20" inputmode="numeric" value="${esc(w.maks_keluar)}"><em>kali</em></span><small>0 = tanpa batas</small></label>`+
     `<label class="ds-isian"><span>Abaikan keluar di bawah</span><span class="ds-satuan"><input type="number" data-aw="toleransi_keluar" min="0" max="120" inputmode="numeric" value="${esc(w.toleransi_keluar)}"><em>detik</em></span><small>hanya dicatat, tidak dihitung</small></label>`+
+    `<label class="ds-isian"><span>Keluar lebih lama dari ini langsung dikunci</span><span class="ds-satuan"><input type="number" data-aw="lama_keluar" min="0" max="600" inputmode="numeric" value="${esc(w.lama_keluar)}"><em>detik</em></span><small>0 = mati; bila diisi, 3 keluar singkat = 1</small></label>`+
     `<label class="ds-isian"><span>Kode buka kunci</span><input type="text" data-aw="kode_buka" autocomplete="off" spellcheck="false" placeholder="PIN guru/pengawas" value="${esc(w.kode_buka)}"><small>kosong = PIN guru, pengawas, atau operator</small></label></div>`+
     `<div class="row"><button data-a="awas-simpan">Simpan pengawasan</button><button class="ghost" data-a="awas">Batal</button></div>`+
     `<p class="se-cat">Siswa yang sedang mengerjakan memakai angka baru paling lambat 1 menit setelah disimpan; kode buka langsung berlaku. Hitungan keluar yang sudah terjadi tidak dihapus.</p></div>`}
@@ -1696,6 +1704,8 @@ async function muatBantu(diam){const cari=$("bt-cari").value.trim();if(cari.leng
   catch(e){$("bt-info").innerHTML=`<span class="pill bad">${esc(e.message)}</span>`}}
 function kartuBantu(r,kini){const sisa=["kerja","diam","dilepas"].includes(r.status)&&r.batas?Math.max(0,Math.ceil((new Date(r.batas)-kini)/60000)):null;
   const ak=[];if(r.status==="kerja"||r.status==="diam")ak.push(`<button type="button" class="ghost" data-bl="1" title="Siswa bisa masuk lagi di HP lain; jawaban tersimpan ikut">Lepas</button>`);
+  // 10 Des 2026 (A1): siswa yang sudah mengumpulkan (mis. salah tekan Kumpulkan) dibuka lagi, jawaban lama dimuat
+  if(r.boleh_tambah&&r.status==="selesai")ak.push(`<button type="button" class="ghost" data-bb="1" title="Hasil di sesi ini dihapus; siswa masuk lagi dan melanjutkan dengan jawaban lamanya">Buka lagi</button>`);
   if(r.boleh_tambah&&r.status!=="selesai")ak.push(`<button type="button" class="${r.status==="habis"?"soft":"ghost"}" data-bt="1" title="Tambah waktu siswa ini; bila waktunya sudah habis, dihitung dari sekarang">+${btMenit()} menit</button>`);
   const ket=[];if(sisa!==null)ket.push(`sisa <b${sisa<=5?' class="bad"':""}>${sisa} mnt</b>`);
   if(r.status==="habis"&&r.batas)ket.push(`habis ${tglJam(r.batas)}`);
@@ -1723,7 +1733,11 @@ function renderBantu(kini,cari){const R=BT_ROWS,kini2=jam(new Date());
     (lama.length?`<details class="bt-lama"${$("bt-daftar").querySelector(".bt-lama[open]")?" open":""}><summary>Waktu habis lebih dari 2 jam lalu, sesi masih dibuka (${lama.length}) — tidak mendesak</summary><div style="display:flex;flex-direction:column;gap:8px">${lama.map(r=>kartuBantu(r,kini)).join("")}</div></details>`:"")}
 function tandaiBantu(k,t){k.classList.add("beres");const a=k.querySelector(".ak");if(a)a.innerHTML=`<span class="pill good">✓ ${esc(t)}</span>`}
 async function aksiBantu(el,jenis){const k=el.closest(".bt-siswa"),id=+k.dataset.s,nisn=k.dataset.n;el.disabled=true;
-  try{if(jenis==="lepas"){await rpc("tka_sesi_lepas",{p_pin:PIN,p_id:id,p_nisn:nisn});tandaiBantu(k,"Dilepas — siswa bisa masuk lagi")}
+  try{if(jenis==="bukalagi"){const nm=(k.querySelector(".nm b")||{}).textContent||nisn;
+      if(!confirm(`Buka lagi ujian ${nm}?\n\nNilai di sesi ini DIHAPUS. Jawaban terakhirnya disiapkan, lalu siswa masuk lagi (NISN + kode akses) dan melanjutkan.\nBila waktunya sudah habis, tekan + menit sesudah ini.`)){el.disabled=false;return}
+      const x=await rpc("tka_bantu_buka_lagi",{p_pin:PIN,p_id:id,p_nisn:nisn});
+      tandaiBantu(k,`Dibuka lagi (${x.n_jawaban} jawaban dimuat)${x.waktu_habis?" — waktu habis, beri + menit":""}`);if(x.waktu_habis)setTimeout(()=>muatBantu(true),800)}
+    else if(jenis==="lepas"){await rpc("tka_sesi_lepas",{p_pin:PIN,p_id:id,p_nisn:nisn});tandaiBantu(k,"Dilepas — siswa bisa masuk lagi")}
     else{const x=await rpc("tka_bantu_tambah",{p_pin:PIN,p_id:id,p_nisn:nisn,p_menit:btMenit()});tandaiBantu(k,"Waktu s.d. "+jam(x.batas||x.sampai))}}
   catch(e){el.disabled=false;toast("Gagal: "+e.message)}}
 // Dialog peringatan sebelum mengumpulkan (Bantu siswa & Pantau per sesi); fokus awal di Batal agar tidak salah tekan
@@ -1823,11 +1837,12 @@ async function aksiSesi(id,a,el){const s=SESI.find(x=>x.id===id);if(!s)return;
       finally{el.disabled=false}
       await muatSesi(true)}
     else if(a==="awas"){SE_AWAS=SE_AWAS===id?null:id;SE_AWAS_DRAFT={};renderSesi()}
-    else if(a==="awas-simpan"){const p=el.closest(".se-awas"),v=k=>p.querySelector(`[data-aw="${k}"]`),mk=+v("maks_keluar").value,tl=+v("toleransi_keluar").value,kb=v("kode_buka").value.replace(/\s/g,"").toUpperCase();
+    else if(a==="awas-simpan"){const p=el.closest(".se-awas"),v=k=>p.querySelector(`[data-aw="${k}"]`),mk=+v("maks_keluar").value,tl=+v("toleransi_keluar").value,lk=+v("lama_keluar").value,kb=v("kode_buka").value.replace(/\s/g,"").toUpperCase();
       if(v("maks_keluar").value===""||!Number.isInteger(mk)||mk<0||mk>20){toast("Batas keluar halaman 0–20 kali");v("maks_keluar").focus();return}
       if(v("toleransi_keluar").value===""||!Number.isInteger(tl)||tl<0||tl>120){toast("Abaikan keluar di bawah 0–120 detik");v("toleransi_keluar").focus();return}
+      if(v("lama_keluar").value===""||!Number.isInteger(lk)||lk<0||lk>600){toast("Keluar lebih lama dari … 0–600 detik");v("lama_keluar").focus();return}
       if(!/^[A-Z0-9]{0,20}$/.test(kb)){toast("Kode buka hanya huruf dan angka, paling panjang 20");v("kode_buka").focus();return}
-      await rpc("tka_sesi_ubah",{p_pin:PIN,p_id:id,p_aksi:"atur",p_nilai:{maks_keluar:mk,toleransi_keluar:tl,kode_buka:kb}});
+      await rpc("tka_sesi_ubah",{p_pin:PIN,p_id:id,p_aksi:"atur",p_nilai:{maks_keluar:mk,toleransi_keluar:tl,lama_keluar:lk,kode_buka:kb}});
       SE_AWAS=null;SE_AWAS_DRAFT={};toast("Pengawasan disimpan; siswa yang sedang mengerjakan ikut dalam ±1 menit");await muatSesi(true)}
     else if(a==="tutup"){if(!confirm(s.terjadwal?`Batalkan jadwal "${s.judul}" (mulai ${tglJam(s.mulai)})?\n\nSiswa tidak akan bisa masuk. Sesudahnya Anda bisa menghapus sesi ini.`:`Tutup sesi "${s.judul}" sekarang?\n\nSiswa tidak bisa masuk lagi. Siswa yang sedang mengerjakan akan mengumpulkan jawabannya otomatis dalam sekitar satu menit.`))return;
       await rpc("tka_sesi_ubah",{p_pin:PIN,p_id:id,p_aksi:"tutup"});toast("Sesi ditutup");await muatSesi(true)}
@@ -1841,7 +1856,7 @@ async function aksiSesi(id,a,el){const s=SESI.find(x=>x.id===id);if(!s)return;
 /* ---------- Form buka sesi ---------- */
 async function bukaFormSesi(kode){$("se-form").classList.remove("hidden");$("se-form-msg").textContent="";
   try{if(!PAKETS.length)PAKETS=await rpc("tka_list_paket",{p_pin:PIN})}catch(e){$("se-form-msg").innerHTML=`<span class="pill bad">${esc(e.message)}</span>`}
-  const at=GURU.atur||{};$("se-maks").value=at.maks_keluar??5;$("se-tol").value=at.toleransi_keluar??10;$("se-buka").value=at.kode_buka||"";$("se-tamu").checked=!!at.tamu;$("se-tambah").value=at.menit_tambah??10;
+  const at=GURU.atur||{};$("se-maks").value=at.maks_keluar??5;$("se-tol").value=at.toleransi_keluar??10;$("se-lama").value=at.lama_keluar??0;$("se-buka").value=at.kode_buka||"";$("se-tamu").checked=!!at.tamu;$("se-tambah").value=at.menit_tambah??10;
   document.querySelector(`[name=se-akses][value=${at.tanpa_kode?"tanpa":"kode"}]`).checked=true;document.querySelector("[name=se-kapan][value=kini]").checked=true;document.querySelector(`[name=se-pemb][value=${at.pembahasan?"ya":"tidak"}]`).checked=true;$("se-mulai").value="";$("se-akhir").value="";aturMulai();
   $("se-cari").value="";SE_PAKET=kode||"";$("se-durasi").value="";renderPaketSesi();pilihPaketSesi(SE_PAKET);
   $("se-form").scrollIntoView({behavior:"smooth"});
@@ -1886,7 +1901,7 @@ async function kirimSesi(){const p=PAKETS.find(x=>x.kode===SE_PAKET),msg=$("se-f
   if(seJadwal()&&menit<5){msg.innerHTML='<span class="pill bad">Jam sampai harus paling sedikit 5 menit sesudah jam mulai</span>';return}
   if(seJadwal()&&menit>20160){msg.innerHTML='<span class="pill bad">Sesi paling lama 14 hari</span>';return}
   if(tanpa&&ps.mode==="semua"){msg.innerHTML='<span class="pill bad">Tanpa kode akses hanya untuk kelas atau siswa tertentu. Pilih kelas pesertanya.</span>';return}
-  const atur={tanpa_kode:tanpa,pembahasan:document.querySelector("[name=se-pemb]:checked").value==="ya",tamu:$("se-tamu").checked,maks_keluar:Math.max(0,parseInt($("se-maks").value||"0",10)),toleransi_keluar:Math.max(0,parseInt($("se-tol").value||"0",10)),kode_buka:$("se-buka").value.trim().toUpperCase()};
+  const atur={tanpa_kode:tanpa,pembahasan:document.querySelector("[name=se-pemb]:checked").value==="ya",tamu:$("se-tamu").checked,maks_keluar:Math.max(0,parseInt($("se-maks").value||"0",10)),toleransi_keluar:Math.max(0,parseInt($("se-tol").value||"0",10)),lama_keluar:Math.min(600,Math.max(0,parseInt($("se-lama").value||"0",10))),kode_buka:$("se-buka").value.trim().toUpperCase()};
   $("btn-se-buka").disabled=true;msg.textContent=mulai?"Menjadwalkan…":"Membuka…";
   try{const s=await rpc("tka_sesi_buka",{p_pin:PIN,p_ujian:p.kode,p_peserta:ps,p_durasi:d,p_menit:menit,p_atur:atur,...(mulai?{p_mulai:mulai.toISOString()}:{})});
     GURU.atur={...atur,menit_tambah:mulai?(GURU.atur||{}).menit_tambah??t:t};p.aktif=true;$("se-form").classList.add("hidden");msg.textContent="";toast(s.terjadwal?"Dijadwalkan mulai "+tglJam(s.mulai):s.tanpa_kode?"Dibuka — siswa cukup mengetik NISN":"Dibuka — kode "+kodeTampil(s.kode));await muatSesi(true);tampilLayar(s)}
@@ -1895,7 +1910,7 @@ function pasangSesi(){
   $("bt-muat").onclick=()=>muatBantu();
   const btSet=v=>{$("bt-menit").value=Math.min(60,Math.max(1,v));renderBantu(BT_KINI,BT_CARI)};
   $("bt-kurang").onclick=()=>btSet(btMenit()-1);$("bt-tambah").onclick=()=>btSet(btMenit()+1);$("bt-menit").onchange=()=>btSet(btMenit());$("bt-cari").oninput=()=>{clearTimeout(BT_T);BT_T=setTimeout(()=>muatBantu(),400)};
-  $("bt-daftar").onclick=e=>{const l=e.target.closest("[data-bl]");if(l){aksiBantu(l,"lepas");return}const t=e.target.closest("[data-bt]");if(t)aksiBantu(t,"tambah")};
+  $("bt-daftar").onclick=e=>{const l=e.target.closest("[data-bl]");if(l){aksiBantu(l,"lepas");return}const t=e.target.closest("[data-bt]");if(t){aksiBantu(t,"tambah");return}const bb=e.target.closest("[data-bb]");if(bb)aksiBantu(bb,"bukalagi")};
   $("bt-massal").onclick=e=>{const b=e.target.closest("[data-bm]");if(b)massalBantu(b.dataset.bm)};
   $("btn-se-back").onclick=bukaMenu;tombolMuat("btn-se-muat",()=>muatSesi(),"se-info");$("btn-se-baru").onclick=()=>bukaFormSesi("");$("btn-se-batal").onclick=()=>$("se-form").classList.add("hidden");
   $("btn-se-buka").onclick=kirimSesi;$("se-cari").oninput=renderPaketSesi;["se-durasi","se-tambah","se-akhir"].forEach(id=>$(id).oninput=hitungSampai);$("se-mulai").oninput=()=>{const m=seMulai(),z=seAkhir();if(m&&(!z||z<=m))isiAkhirBawaan();hitungSampai()};document.querySelectorAll("[name=se-kapan]").forEach(x=>x.onchange=aturMulai);
@@ -2096,7 +2111,7 @@ window.addEventListener("DOMContentLoaded",()=>{
     else S=null}
   $("btn-resume").onclick=()=>{PK=S.pk;aturJenis(S.jenis||(S.kemajuan?"kemajuan":S.pas?"pas":""));$("hd-t").textContent=PK.judul;if(S.submitted){show("v-result");$("r-kode").value=b64e(S.payload);if(S.saved&&S.result)renderResult();else kirim()}else{show("v-exam");renderQ();startTimer();mulaiDenyut();
     // Asesmen Bersama: peramban ditutup/dimuat ulang saat ujian → lamanya dihitung sebagai keluar halaman
-    if(S.pas&&S.keluarSejak&&!S.ujicoba){const d=Math.max(0,Math.round((Date.now()-S.keluarSejak)/1000));S.keluarSejak=0;catatKembali(d)}
+    if(S.token&&S.keluarSejak&&!S.ujicoba){const d=Math.max(0,Math.round((Date.now()-S.keluarSejak)/1000));S.keluarSejak=0;catatKembali(d)}
     else if(S.terkunci)tampilPeringatan(0)}};
   {const tg=lsGet(KUNCI_TUNGGU,null);if(tg&&tg.token){
     if(!(S&&!S.submitted&&S.deadline>Date.now()))rpc("tka_lanjut_siswa",{p_token:tg.token}).then(j=>{mulaiUjian(j);if(tg.kemajuan&&S&&!S.submitted){S.kemajuan=true;save()}})
