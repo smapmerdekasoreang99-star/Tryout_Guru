@@ -113,6 +113,8 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break
 .br-lanjut b{font-size:17px;color:var(--hadir-tua)}.br-lanjut span{font-size:14px;color:var(--tinta-2)}.br-lanjut button{min-height:48px;font-size:16px}
 .br-lanjut.br-tunda{background:var(--kertas,#fff);border-color:var(--garis-2,#ccc)}.br-lanjut.br-tunda b{color:var(--tinta)}
 .br-lanjut.br-ist{background:#FBF5E8;border-color:#D9B66A}.br-lanjut.br-ist>b{color:#7A5A1E}
+/* 10 Des 2026: Buka kunci + ganti soal — soal yang jawabannya dibekukan pengawas */
+.beku-cat{background:#FFF4E5;border:1px solid #E8C48A;color:#7A5A1E;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:14px;font-weight:600}
 .br-hitung{font-size:44px;font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#7A5A1E;line-height:1.1;margin:2px 0}.br-hitung.br-hampir{color:var(--absen,#B3261E)}
 .br-lanjut .br-catat{font-size:12.5px;color:var(--tinta-3,#777)}
 .km-tombol{display:block;width:100%;margin-top:6px;background:var(--gelap);color:var(--kuning);font-weight:700;font-size:17px;text-decoration:none;border-radius:10px;padding:14px 16px;min-height:52px}
@@ -899,6 +901,8 @@ function newSession(nama,kelas,ident){
     S.logKeluar=lg.map(x=>({t:x.t,d:x.d,j:x.j,hitung:x.j!=="singkat"}));S.logTerkirim=lg.length;S.singkat=lg.filter(x=>x.j==="singkat"||x.j==="singkat3").length;
     S.terkunci=!!kx.terkunci;if(S.terkunci)S.terkunciSejak=Date.now();else if(b>0&&S.keluar>=b)S.bukaPada=S.keluar;delete S.pas.keluar}
   soal.forEach((s,i)=>{const j=pre[String(s.no)];if(j&&j.v===varian[i]&&j.a!==null&&j.a!==undefined)S.answers[i]=j.a});
+  // Asesmen Bersama (10 Des 2026): tanda "Buka kunci + ganti soal" ikut di jawaban sementara (b = dibekukan, g = sudah diganti)
+  if(S.pas)soal.forEach((s,i)=>{const j=pre[String(s.no)];if(!j)return;if(+j.b){(S.beku=S.beku||{})[i]=+j.b;S.gantiKe=Math.max(S.gantiKe||0,+j.b)}if(+j.g){(S.ganti=S.ganti||{})[i]=+j.g;S.gantiKe=Math.max(S.gantiKe||0,+j.g)}});
   if(lama){let t=0;soal.forEach((s,i)=>{if(S.answers[i]===undefined&&lama.varian[i]===varian[i]&&lama.answers[i]!==undefined){S.answers[i]=lama.answers[i];t++}});if(t)S.ubahKe=1}
   // masuk lagi (1 Des 2026): langsung ke soal pertama yang belum dijawab, bukan nomor 1
   if(Object.keys(S.answers).length){const k=S.order.findIndex(i=>S.answers[i]===undefined);if(k>0)S.cur=k;
@@ -940,7 +944,23 @@ const jamWIB=iso=>new Date(iso).toLocaleTimeString("id-ID",{hour:"2-digit",minut
 function terapkanPas(r){const off=r.sekarang?Date.parse(r.sekarang)-Date.now():0;
   const jeda=!!r.jeda;if(jeda!==!!S.jeda){S.jeda=jeda;save();$("jeda").classList.toggle("hidden",!jeda);clearInterval(DENYUT);DENYUT=setInterval(denyut,jeda?10000:30000);if(!jeda)toast("Ujian dilanjutkan — waktu jeda sudah ditambahkan")}
   if(r.pesan&&r.pesan_pada&&r.pesan_pada!==S.pesanPada){S.pesanPada=r.pesan_pada;save();tampilPesanPas(r.pesan)}
-  if(S.terkunci&&r.buka_kunci_pada&&Date.parse(r.buka_kunci_pada)-off>(S.terkunciSejak||0)-2000){S.terkunci=false;S.bukaPada=S.keluar;S.ubahKe=(S.ubahKe||0)+1;save();$("kunci").classList.add("hidden");hentiAlarm();toast("Kunci dibuka oleh pengawas — lanjutkan")}}
+  if(S.terkunci&&r.buka_kunci_pada&&Date.parse(r.buka_kunci_pada)-off>(S.terkunciSejak||0)-2000){S.terkunci=false;S.bukaPada=S.keluar;S.ubahKe=(S.ubahKe||0)+1;save();$("kunci").classList.add("hidden");hentiAlarm();toast("Kunci dibuka oleh pengawas — lanjutkan")}
+  if(+r.ganti_soal>(S.gantiKe||0)&&S.pk&&S.pk.publik&&!S.submitted)gantiSoal(+r.ganti_soal)}
+/* Asesmen Bersama (10 Des 2026, permintaan user): "Buka kunci + ganti soal" oleh pengawas/operator (asm_aksi 'buka_ganti').
+   Soal yang SUDAH dijawab tetap soal yang sama tetapi jawabannya DIBEKUKAN; soal yang BELUM dijawab pindah ke varian lain
+   (bila ada) dan pilihannya diacak ulang. Soal yang pernah diganti tidak diganti lagi. Tanda b/g ikut di jawaban sementara
+   (buildPayload), jadi tetap berlaku saat HP dimuat ulang atau siswa dilepas lalu masuk lagi. Penilaian server memakai varian per soal. */
+function gantiSoal(ke){const soal=S.pk.publik.soal,rnd=mulberry32((S.seed^Math.imul(ke,0x9E3779B1))>>>0);S.beku=S.beku||{};S.ganti=S.ganti||{};let nb=0,ng=0;
+  soal.forEach((s,i)=>{if(S.beku[i])return;
+    if(S.answers[i]!==undefined){S.beku[i]=ke;nb++;return}
+    if(S.ganti[i])return;S.ganti[i]=ke;
+    const lain=Object.keys(s.varian).sort().filter(v=>v!==S.varian[i]);if(!lain.length)return;
+    S.varian[i]=lain[Math.floor(rnd()*lain.length)];const q=s.varian[S.varian[i]];ng++;
+    if(q.bentuk==="PG"||q.bentuk==="PGK")S.perm[i]=shuffle([...q.opsi.keys()],rnd);else if(q.bentuk==="KATEGORI")S.perm[i]=shuffle([...q.baris.keys()],rnd);
+    else if(q.bentuk==="JODOH")S.perm[i]={kiri:shuffle([...q.kiri.keys()],rnd),kanan:shuffle([...q.kanan.keys()],rnd)};else S.perm[i]=null});
+  S.gantiKe=ke;S.ubahKe=(S.ubahKe||0)+1;save();if(V_KINI==="v-exam")renderQ();tandaSimpan();
+  tampilPesanPas("Pengawas mengganti soal yang belum kamu jawab. Jawaban yang sudah kamu isi dibekukan dan tidak bisa diubah lagi.");
+  catatKlien(S.token,"ganti_soal",nb+" dibekukan, "+ng+" diganti");setTimeout(()=>denyut(true),300)}
 function tampilPesanPas(t){$("pesan-pas-isi").textContent=t;$("pesan-pas").classList.remove("hidden");toast("Pesan pengawas: "+t)}
 const KUNCI_TUNGGU=CFG.lsKey+"_tunggu";let TUNGGU_T=null;
 const fmtJ=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),d=s%60;return(h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(d).padStart(2,"0")};
@@ -1002,6 +1022,7 @@ function renderQ(){
   else if(q.bentuk==="ISIAN"){h+=`<input type="text" id="isian" value="${esc(a||"")}" placeholder="Tulis jawaban" autocomplete="off">`}
   tutupGambar();$("q-card").innerHTML=h;mathRender($("q-card"));pasangPerbesar($("q-card"));
   $("q-card").querySelectorAll("input,select").forEach(el=>{el.addEventListener("change",()=>collect(i));if(el.type==="text")el.addEventListener("input",()=>collect(i))});
+  if(S.beku&&S.beku[i]){$("q-card").querySelectorAll("input,select").forEach(el=>el.disabled=true);$("q-card").insertAdjacentHTML("afterbegin",'<div class="beku-cat">🔒 Jawaban soal ini dibekukan pengawas dan tidak bisa diubah.</div>')}   // 10 Des 2026
   $("nav-pos").textContent=`${pos+1} / ${S.order.length}`;$("btn-prev").disabled=pos===0;$("btn-next").textContent=pos===S.order.length-1?"Ke daftar ›":"Berikutnya ›";renderGrid();
 }
 /* 8 Des 2026: perbesar gambar soal. Tiap gambar diberi tombol kaca pembesar; gambar di bacaan/pertanyaan juga bisa
@@ -1036,7 +1057,7 @@ function bukaGambar(src){tutupGambar();if(!src)return;const d=document.createEle
     if(p.size===0&&!gerak){const kini=Date.now();if(kini-ketukAkhir<320){ketukAkhir=0;if(st.s>1){st.s=1;st.x=0;st.y=0;terap()}else zoomDi(2.5,pt,pt,1,0,0)}else ketukAkhir=kini}};
   isi.addEventListener("pointerup",lepas);isi.addEventListener("pointercancel",lepas);
   isi.addEventListener("wheel",e=>{e.preventDefault();const m={x:e.clientX,y:e.clientY};zoomDi(st.s*(e.deltaY<0?1.2:1/1.2),m,m,st.s,st.x,st.y)},{passive:false})}
-function collect(i){const q=Q(i),c=$("q-card");
+function collect(i){if(S.beku&&S.beku[i])return;const q=Q(i),c=$("q-card");
   if(q.bentuk==="PG"){const e=c.querySelector("input[name=opt]:checked");S.answers[i]=e?+e.value:undefined}
   else if(q.bentuk==="PGK"){const v=[...c.querySelectorAll("input[name=opt]:checked")].map(e=>+e.value);S.answers[i]=v.length?v:undefined}
   else if(q.bentuk==="KATEGORI"){const o={};let any=false;q.baris.forEach((_,ri)=>{const e=c.querySelector(`input[name=r${ri}]:checked`);if(e){o[ri]=+e.value;any=true}});S.answers[i]=any?o:undefined}
@@ -1152,7 +1173,7 @@ function konfirmKumpul(kurang){return new Promise(ok=>{const m=$("konfirm-kumpul
   if(det)t=setInterval(()=>{det--;label();if(det<=0)clearInterval(t)},1000);
   const tutup=v=>{clearInterval(t);m.classList.add("hidden");ya.onclick=kb.onclick=null;ok(v)};
   ya.onclick=()=>tutup(true);kb.onclick=()=>tutup(false);m.classList.remove("hidden");kb.focus()})}
-function buildPayload(){const jaw={};S.pk.publik.soal.forEach((s,i)=>{jaw[String(s.no)]={v:S.varian[i],a:S.answers[i]===undefined?null:S.answers[i]}});
+function buildPayload(){const jaw={};S.pk.publik.soal.forEach((s,i)=>{jaw[String(s.no)]={v:S.varian[i],a:S.answers[i]===undefined?null:S.answers[i]};if(S.beku&&S.beku[i])jaw[String(s.no)].b=S.beku[i];if(S.ganti&&S.ganti[i])jaw[String(s.no)].g=S.ganti[i]});
   return {kode:S.kode,id:String(S.seed),nama:S.nama,kelas:S.kelas,nisn:S.nisn||null,token:S.token||null,keluar:S.keluar||0,log_keluar:(S.logKeluar||[]).slice(0,50),mulai:new Date(S.startAt).toISOString(),selesai:new Date().toISOString(),durasi:Math.round((Date.now()-S.startAt)/1000),jawaban:jaw}}
 async function submit(auto,pesan){if(S.submitted)return;const kurang=S.order.filter(i=>!complete(i)).length;
   if(!auto&&!await konfirmKumpul(kurang))return;if(S.submitted)return;
