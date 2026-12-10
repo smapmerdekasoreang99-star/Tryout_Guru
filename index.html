@@ -94,6 +94,10 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break
 #tanda-air .ta-isi div{font-size:11px;font-weight:500;line-height:1.3;white-space:nowrap}
 #tanda-air .ta-isi div:nth-child(odd){padding-left:110px}
 @media print{#tanda-air{display:none}}
+/* 10 Des 2026 (laporan user saat ASAS): siswa menekan lama teks soal → teks terpilih → panel Google ("Touch to Search")
+   muncul di bawah TANPA keluar halaman. Selama Asesmen Bersama teks soal tidak bisa dipilih; isian tetap bisa diketik. */
+body.tanpa-pilih #v-exam{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.tanpa-pilih #v-exam input[type=text],body.tanpa-pilih #v-exam textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #kunci{position:fixed;inset:0;background:rgba(21,35,43,.96);color:#fff;z-index:var(--lapis-tirai);display:flex;align-items:center;justify-content:center;padding:20px}
 #kunci .box{max-width:420px;background:#fff;color:var(--ink);border-radius:14px;padding:20px;text-align:center}
 /* Konfirmasi kumpulkan (1 Des 2026): banyak siswa tidak sengaja menekan Kumpulkan; jendela confirm() bawaan kadang tidak muncul di browser dalam aplikasi */
@@ -854,7 +858,7 @@ function aturJenis(j){j=JENIS[j]?j:"";if(j)document.body.dataset.jenis=j;else de
   const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--tinggi-hd",h.offsetHeight+"px")}
 function show(id){tutupGambar();V_KINI=id;aksiHd();if(!["v-start","v-tunggu","v-exam","v-result"].includes(id))aturJenis("");["v-start","v-tunggu","v-exam","v-result","v-guru","v-menu","v-siswa","v-sesi"].forEach(v=>$(v).classList.toggle("hidden",v!==id));document.body.classList.toggle("mode-dasbor",id==="v-guru");document.body.classList.toggle("mode-sesi",id==="v-sesi");$("nav").classList.toggle("hidden",id!=="v-exam");$("timer").classList.toggle("hidden",id!=="v-exam");aturTandaAir(id);window.scrollTo(0,0)}
 // Tanda air (9 Des 2026): hanya Asesmen Bersama (bukan uji coba), agar foto/screenshot soal yang tersebar ketahuan sumbernya
-function aturTandaAir(id){const w=$("tanda-air"),on=id==="v-exam"&&!!(S&&S.pas&&!S.ujicoba);w.classList.toggle("hidden",!on);if(!on)return;
+function aturTandaAir(id){const w=$("tanda-air"),on=id==="v-exam"&&!!(S&&S.pas&&!S.ujicoba);document.body.classList.toggle("tanpa-pilih",on);w.classList.toggle("hidden",!on);if(!on)return;
   const t=new Date(S.startAt),p=n=>String(n).padStart(2,"0"),wkt=`${p(t.getDate())}/${p(t.getMonth()+1)}/${t.getFullYear()} ${p(t.getHours())}.${p(t.getMinutes())}`;
   const baris=`${esc(S.nama||"")} · ${esc(S.nisn||"")}<br>${esc(S.kelas||"")} · ${wkt}`,isi=w.firstElementChild;
   const s=Math.max(innerWidth,innerHeight,800),n=Math.ceil(2*s/270)*Math.ceil(2*s/96),k=baris+"|"+n;   // cukup menutup layar, juga saat HP diputar
@@ -1133,6 +1137,11 @@ function lepasLayar(){if(WL){try{WL.release()}catch(e){}WL=null}if(WL_VID&&!WL_V
 document.addEventListener("visibilitychange",()=>{aturLayar()});   // wake lock dilepas peramban saat halaman ditinggal; minta lagi saat kembali
 ["pointerdown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(perluLayar()&&!(WL&&!WL.released)&&!(WL_VID&&!WL_VID.paused))aturLayar()},{passive:true}));
 {const showAsli=show;show=function(id){showAsli(id);aturLayar()}}
+// 10 Des 2026: cadangan untuk peramban yang mengabaikan user-select — pilihan teks soal langsung dibatalkan
+const bolehPilih=n=>{const e=n&&(n.nodeType===1?n:n.parentElement);return !!(e&&e.closest&&e.closest("input,textarea"))};
+document.addEventListener("selectstart",e=>{if(document.body.classList.contains("tanpa-pilih")&&!bolehPilih(e.target))e.preventDefault()});
+document.addEventListener("selectionchange",()=>{if(!document.body.classList.contains("tanpa-pilih"))return;const sel=getSelection();
+  if(sel&&sel.rangeCount&&!sel.isCollapsed&&!bolehPilih(sel.anchorNode))sel.removeAllRanges()});
 function pantauKeluar(){
   const aktif=()=>S&&!S.submitted&&!S.ujicoba&&!$("v-exam").classList.contains("hidden");
   // Asesmen Bersama (9 Des 2026): saat keluar dicatat di HP, agar menutup peramban lalu membuka lagi tetap terhitung
