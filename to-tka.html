@@ -209,7 +209,7 @@ function grafikGaris(seri,o={}){const semua=seri.flatMap(s=>s.titik);if(!semua.l
 /* ---------------- masuk & data ---------------- */
 const TAB_ADA=["minggu","kalender","paket","soal","sesi","rekap"],TAB_HASH=location.hash.slice(1);
 if(TAB_ADA.includes(TAB_HASH))history.replaceState(null,"",location.pathname+location.search);
-let PIN="",D=null,TAB=TAB_ADA.includes(TAB_HASH)?TAB_HASH:lsGet("to_tab","minggu"),PROG=lsGet("to_prog","wajib"),PK={},S={},J=[],SISWA={},KELAS_N={},BACA=false;
+let PIN="",D=null,TAB=TAB_ADA.includes(TAB_HASH)?TAB_HASH:lsGet("to_tab","minggu"),PROG=lsGet("to_prog","wajib"),PK={},S={},J=[],SISWA={},KELAS_N={},BACA=false,ALS={},TERB=new Set();
 const KUNCI_PIN="tka_v2_pin";
 async function masuk(pin){$("pin-pesan").textContent="Memeriksa PIN…";
   try{D=await rpc("to_data",{p_pin:pin,p_periode:$("f-periode").value||null});PIN=pin;
@@ -235,6 +235,7 @@ const ST={tunggu:["Menunggu soal","○"],telat:["Soal terlambat","!"],siap:["Soa
 const pilSt=k=>`<span class="st st-${k}">${ST[k][1]} ${ST[k][0]}</span>`;
 function siapkan(){
   PK={};D.paket.forEach(p=>PK[p.kode]=p);S={};D.sesi.forEach(s=>{s.T0=Date.parse(s.mulai);s.T1=Date.parse(s.sampai);S[s.id]=s});
+  ALS={};(D.alasan||[]).forEach(([jd,n,a,c])=>ALS[jd+"|"+n]={a,c});TERB=new Set((D.terbuka||[]).map(([s,n])=>s+"|"+n));
   SISWA={};KELAS_N={};D.siswa.forEach(([n,nm,k])=>{SISWA[n]={nama:nm,kelas:k};KELAS_N[k]=(KELAS_N[k]||0)+1});
   BACA=false;document.body.classList.toggle("baca",BACA);
   J=D.jadwal.map(j=>({...j,d0:tglD(j.mulai),d1:tglD(j.akhir),sesiSimpan:j.sesi||[],S:[]}));
@@ -416,6 +417,7 @@ function bukaLaci(id){const j=id==null?null:J.find(x=>x.id===id);let el=$("laci"
         ${saudara.length?`<label class="row small" style="gap:6px"><input type="checkbox" id="ls-saudara"${j.S.length?' data-isi="" disabled':""}> Buka juga untuk ${saudara.map(x=>esc(sasaran(x))).join(", ")} (satu sesi &amp; link per kelas)</label>`:""}
         <div class="row"><button id="ls-buka"${j.S.length?" disabled":""}>${j.S.length?"Buka sesi susulan":"Buka sesi"}</button></div></div></div>`:""}</div>
     <div class="card kolom"><h3>3. Hasil</h3>${ringkasHasil(j)}</div>
+    ${blokBelum(j)}
     ${formJadwal(j)}</div>`;
   $("laci-tutup").onclick=tutupLaci;ikatJadwal(j);ikatSesi(el,j);
   if($("lp-pasang"))$("lp-pasang").onclick=async()=>{const k=$("lp-paket").value;if(!k)return toast("Pilih paket dulu");if(j.S.length&&!confirm("Sesi yang sudah dibuka untuk TO ini tetap memakai soal lama. Lanjutkan?"))return;const ids=[j.id,...($("lp-saudara")&&$("lp-saudara").checked?saudara.map(x=>x.id):[])];
@@ -595,6 +597,30 @@ function layarQR(s,j){const m=document.createElement("div");m.className="qr-moda
     <div>Pindai, lalu masuk dengan NISN · ${esc(waktu(s.mulai))} – ${esc(waktu(s.sampai))}</div><button class="ghost" id="qr-tutup">Tutup</button>`;
   document.body.appendChild(m);try{new QRCode($("qr-isi"),{text:linkCBT(s.kode),width:420,height:420,correctLevel:QRCode.CorrectLevel.L})}catch(e){$("qr-isi").textContent=linkCBT(s.kode)}
   $("qr-tutup").onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()}}
+/* 10 Des 2026 (B3/B4): siswa belum mengerjakan + alasan; lembar terbuka (belum dikumpulkan) bukan calon susulan */
+const ALASAN={S:"Sakit",I:"Izin",T:"Terlambat",A:"Tanpa keterangan"};
+function belumJ(j){const kl=j.kelas.filter(k=>laksanaK(j,k));
+  return D.siswa.filter(s=>kl.includes(s[2])&&!j.nisn.has(s[0])).map(([nisn,nama,kelas])=>({nisn,nama,kelas,al:ALS[j.id+"|"+nisn]||null,buka:j.S.some(x=>TERB.has(x.id+"|"+nisn))}))}
+function blokBelum(j){if(!j.S.length||j.batal)return "";const B=belumJ(j);
+  if(!B.length)return `<div class="card kolom"><h3>4. Belum mengerjakan</h3><p class="small muted">${j.H.length?"Semua siswa sasaran sudah mengumpulkan.":"Belum ada kelas yang melaksanakan."}</p></div>`;
+  const terb=B.filter(b=>b.buka),cal=B.filter(b=>!b.buka),tanpa=cal.filter(b=>!b.al),kls=[...new Set(B.map(b=>b.kelas))].sort(urutID);
+  const sel=b=>BACA?(b.al?`<span class="pill">${esc(ALASAN[b.al.a])}</span>`:'<span class="kecil muted">—</span>'):`<select data-als="${esc(b.nisn)}" data-jd="${j.id}" style="padding:3px 6px;font-size:13px"><option value="">— alasan —</option>${Object.entries(ALASAN).map(([k,v])=>`<option value="${k}"${b.al&&b.al.a===k?" selected":""}>${k} · ${v}</option>`).join("")}</select>`;
+  return `<div class="card kolom"><div class="kepala"><h3>4. Belum mengerjakan <span class="small muted">(${B.length})</span></h3>
+      <div class="row" style="gap:6px"><button class="ghost mini" data-als-salin="${j.id}">Salin daftar</button>${!BACA&&tanpa.length&&j.st!=="jalan"?`<button class="ghost mini" data-als-sisa="${j.id}" title="Siswa yang belum diberi alasan (lembar terbuka tidak termasuk)">Sisanya = Tanpa keterangan (${tanpa.length})</button>`:""}</div></div>
+    <p class="small muted">${j.st==="jalan"?"Sesi masih berlangsung — daftar ini bisa berkurang. ":""}Alasan dipakai di Rekap (S · I · T · A menggantikan TH). <b>Calon susulan: ${cal.length}</b> siswa${terb.length?` · <b style="color:var(--kurang)">${terb.length} lembar belum dikumpulkan</b> — siswa sudah masuk tetapi belum menekan Kumpulkan; bukan calon susulan, minta siswa mengumpulkan atau hubungi guru`:""}.</p>
+    <div class="kolom" style="gap:6px">${kls.map(k=>{const a=B.filter(b=>b.kelas===k);return `<details${kls.length<=2?" open":""}><summary class="small" style="cursor:pointer"><b>${esc(k)}</b> · ${a.length} dari ${KELAS_N[k]||0} siswa${a.filter(b=>b.al).length?` · ${a.filter(b=>b.al).length} beralasan`:""}</summary>
+      <table style="margin:6px 0"><tbody>${a.map(b=>`<tr><td>${esc(b.nama)}</td><td>${b.buka?'<span class="pill" style="color:var(--kurang)">lembar belum dikumpulkan</span>':""}</td><td>${sel(b)}</td></tr>`).join("")}</tbody></table></details>`}).join("")}</div></div>`}
+function teksBelum(j){const B=belumJ(j);return `Belum mengerjakan TO ${j.mapel} (${sasaran(j)}), ${j.program==="wajib"?hariTgl(j.d0):tglP(j.d0)+"–"+tglP(j.d1)}:\n`+
+  [...new Set(B.map(b=>b.kelas))].sort(urutID).map(k=>k+":\n"+B.filter(b=>b.kelas===k).map((b,i)=>`${i+1}. ${b.nama}${b.buka?" (lembar belum dikumpulkan)":b.al?" — "+ALASAN[b.al.a]:""}`).join("\n")).join("\n\n")}
+async function simpanAlasan(jd,nisn,a){await rpc("to_alasan_simpan",{p_pin:PIN,p_jadwal:jd,p_nisn:nisn,p_alasan:a||null,p_catatan:null});
+  nisn.forEach(n=>{if(a)ALS[jd+"|"+n]={a,c:null};else delete ALS[jd+"|"+n]})}
+document.addEventListener("change",async e=>{const t=e.target.closest&&e.target.closest("[data-als]");if(!t)return;const jd=+t.dataset.jd;
+  try{await simpanAlasan(jd,[t.dataset.als],t.value);toast(t.value?"Alasan disimpan: "+ALASAN[t.value]:"Alasan dihapus");bukaLaci(jd)}catch(er){toast(er.message,6000);bukaLaci(jd)}});
+document.addEventListener("click",async e=>{const s1=e.target.closest&&e.target.closest("[data-als-salin]"),s2=e.target.closest&&e.target.closest("[data-als-sisa]");
+  if(s1){const j=J.find(x=>x.id===+s1.dataset.alsSalin);if(j)salin(teksBelum(j),"Daftar belum mengerjakan disalin");return}
+  if(s2){const j=J.find(x=>x.id===+s2.dataset.alsSisa);if(!j)return;const n=belumJ(j).filter(b=>!b.buka&&!b.al).map(b=>b.nisn);if(!n.length)return;
+    if(!confirm(`Tandai ${n.length} siswa yang belum diberi alasan sebagai Tanpa keterangan (A)?`))return;
+    try{await simpanAlasan(j.id,n,"A");toast(`${n.length} siswa ditandai Tanpa keterangan`);bukaLaci(j.id)}catch(er){toast(er.message,6000)}}});
 function ringkasHasil(j){if(!j.H.length)return `<p class="small muted">${j.S.length?"Belum ada siswa yang mengumpulkan.":"Belum ada hasil."}</p>`;
   const kk=j.kelas.map(k=>{const a=j.H.filter(h=>h[1]===k);return {k,n:new Set(a.map(h=>h[0])).size,t:KELAS_N[k]||0,r:rata(a.map(h=>h[3]))}});
   return `<div class="row" style="gap:16px"><span><b style="font-size:20px">${j.nisn.size}</b>/${j.target} siswa</span><span>rata-rata <b class="nil ${kelasNilai(j.rata)}">${angka(j.rata)}</b></span></div>
@@ -804,9 +830,9 @@ function dataRekap(per){if(!per)return null;const L=J.filter(j=>j.program===R_PR
   // yang mulai di tanggal sama (16 Nov) tergabung dalam satu kolom dan salah satunya hilang dari rekap.
   const kol=[];L.forEach(j=>{const k=j.mulai+"|"+j.mapel;if(!kol.some(x=>x.k===k))kol.push({k,mapel:j.mapel,tgl:j.mulai,jenis:j.jenis})});kol.sort((a,b)=>urutID(a.k,b.k));
   const kelas=[...new Set(L.flatMap(j=>j.kelas))].filter(k=>!R_SAS||R_PROG==="wajib"||k===R_SAS).sort(urutID);
-  const siswa=D.siswa.filter(s=>kelas.includes(s[2])).map(([nisn,nama,k])=>{const nil={};kol.forEach(c=>{const j=L.find(x=>x.mulai+"|"+x.mapel===c.k&&x.kelas.includes(k));
-      if(!j)return;const h=j.H.filter(h=>h[0]===nisn).sort((a,b)=>a[4]<b[4]?1:-1)[0];nil[c.k]=h?h[3]:laksanaK(j,k)?null:undefined});
-    const v=Object.values(nil).filter(x=>x!=null),wajib=Object.keys(nil).length;return {nisn,nama,kelas:k,nil,rata:rata(v),ikut:v.length,wajib}});
+  const siswa=D.siswa.filter(s=>kelas.includes(s[2])).map(([nisn,nama,k])=>{const nil={},al={};kol.forEach(c=>{const j=L.find(x=>x.mulai+"|"+x.mapel===c.k&&x.kelas.includes(k));
+      if(!j)return;const h=j.H.filter(h=>h[0]===nisn).sort((a,b)=>a[4]<b[4]?1:-1)[0];nil[c.k]=h?h[3]:laksanaK(j,k)?null:undefined;if(!h&&ALS[j.id+"|"+nisn])al[c.k]=ALS[j.id+"|"+nisn].a});
+    const v=Object.values(nil).filter(x=>x!=null),wajib=Object.keys(nil).length;return {nisn,nama,kelas:k,nil,al,rata:rata(v),ikut:v.length,wajib}});
   return {L,kol,kelas,siswa}}
 function isiRekap(per,P){const el=$("r-isi");const R=dataRekap(per);if(!R||!R.L.length){el.innerHTML='<div class="card kosong">Belum ada TO pada periode ini.</div>';return}
   const {L,kol,kelas,siswa}=R,kkm=KKM(),v=siswa.flatMap(s=>Object.values(s.nil).filter(x=>x!=null)),slot=siswa.reduce((a,s)=>a+s.wajib,0),tdk=siswa.filter(s=>s.wajib&&!s.ikut);
@@ -829,13 +855,13 @@ function isiRekap(per,P){const el=$("r-isi");const R=dataRekap(per);if(!R||!R.L.
         <div class="multi">${mapel.filter(m=>perAgg.some(x=>x.a.some(j=>j.mapel===m&&j.H.length))).map(m=>`<div><p class="small" style="margin-bottom:2px"><b>${esc(m)}</b></p>${grafikGaris([{warna:"var(--seri)",titik:perAgg.map((x,i)=>{const h=x.a.filter(j=>j.mapel===m).flatMap(j=>j.H.filter(h=>!R_SAS||R_PROG==="wajib"||h[1]===R_SAS).map(h=>h[3]));return {i,y:rata(h),tip:`<b>${esc(m)} · periode ${x.p.no}</b><br>rata-rata ${angka(rata(h))} (${h.length} nilai)`}})}],{label:P.map(p=>"P"+p.no),kkm,tinggi:150,aria:"perkembangan "+m})}</div>`).join("")||'<p class="kosong">Belum ada hasil.</p>'}</div></div></div>
     <div class="card kolom"><div class="kepala"><h3>Nilai tiap siswa <span class="small muted">(${siswa.length})</span></h3><input type="text" id="r-cari" placeholder="Cari nama atau NISN" style="min-width:220px"></div>
       <div class="gulir" style="max-height:620px;overflow:auto"><table><thead style="position:sticky;top:0;z-index:2"><tr><th>No</th><th>Nama</th><th>Kelas</th>${kol.map(c=>`<th class="n">${esc(kolLb(c))}</th>`).join("")}<th class="n">Rata-rata</th><th class="n">Ikut</th></tr></thead><tbody id="r-siswa"></tbody></table></div>
-      <p class="kecil muted">TH = tidak mengerjakan · · = TO tidak untuk kelas ini atau belum dilaksanakan</p></div>
+      <p class="kecil muted">S sakit · I izin · T terlambat · A tanpa keterangan · TH = tidak mengerjakan (belum diberi alasan) · · = TO tidak untuk kelas ini atau belum dilaksanakan</p></div>
     <div class="card kolom"><h3>Tidak ikut sama sekali di periode ini <span class="small muted">(${tdk.length})</span></h3>
       ${tdk.length?`<div class="kolom" style="gap:6px">${kelas.filter(k=>tdk.some(s=>s.kelas===k)).map(k=>{const a=tdk.filter(s=>s.kelas===k),t=siswa.filter(s=>s.kelas===k).length;
         return `<details><summary class="small" style="cursor:pointer"><b>${esc(k)}</b> · ${a.length} dari ${t} siswa${a.length===t?" — <span style='color:var(--kurang)'>seluruh kelas belum ikut</span>":""}</summary><div class="row" style="gap:6px;margin:6px 0 4px">${a.map(s=>`<span class="pill">${esc(s.nama)}</span>`).join("")}</div></details>`}).join("")}</div>`:'<p class="small muted">Semua siswa mengerjakan paling tidak satu TO.</p>'}</div>
     <div class="card grafik"><h3>Butir tersulit</h3><p class="sub">Persentase siswa menjawab benar tiap soal, per TO</p><div class="multi">${L.filter(j=>j.H.length).map(j=>{const n=Math.max(...j.H.map(h=>String(h[6]||"").length)),pb=[...Array(n)].map((_,i)=>{const a=j.H.filter(h=>String(h[6]||"").length>i);return a.length?a.filter(h=>String(h[6])[i]==="1").length/a.length*100:null});
       return `<div><p class="small" style="margin-bottom:4px"><b>${esc(j.mapel)}</b> · ${esc(sasaran(j))} · ${tglP(j.d0)}</p>${grafikBH(pb.map((x,i)=>({label:"Soal "+(i+1),nilai:x||0,warna:x<30?"var(--kurang)":x<60?"var(--cukup)":"var(--baik)",tip:`<b>Soal ${i+1}</b><br>${angka(x,0)}% benar`})),{maks:100,fmt:v=>angka(v,0)+"%"})}</div>`}).join("")||'<p class="kosong">Belum ada hasil.</p>'}</div></div>`;
-  const isiSiswa=()=>{const q=($("r-cari").value||"").trim().toLowerCase();$("r-siswa").innerHTML=siswa.filter(s=>!q||s.nama.toLowerCase().includes(q)||s.nisn.includes(q)).map((s,i)=>`<tr><td>${i+1}</td><td><b>${esc(s.nama)}</b></td><td>${esc(s.kelas)}</td>${kol.map(c=>{const x=s.nil[c.k];return `<td class="n">${x===undefined?'<span class="muted">·</span>':x===null?'<span class="kecil" style="color:var(--kurang);font-weight:700">TH</span>':`<span class="nil ${kelasNilai(x)}">${x}</span>`}</td>`}).join("")}
+  const isiSiswa=()=>{const q=($("r-cari").value||"").trim().toLowerCase();$("r-siswa").innerHTML=siswa.filter(s=>!q||s.nama.toLowerCase().includes(q)||s.nisn.includes(q)).map((s,i)=>`<tr><td>${i+1}</td><td><b>${esc(s.nama)}</b></td><td>${esc(s.kelas)}</td>${kol.map(c=>{const x=s.nil[c.k];return `<td class="n">${x===undefined?'<span class="muted">·</span>':x===null?`<span class="kecil" style="color:var(--kurang);font-weight:700"${s.al[c.k]?` title="${ALASAN[s.al[c.k]]}"`:""}>${s.al[c.k]||"TH"}</span>`:`<span class="nil ${kelasNilai(x)}">${x}</span>`}</td>`}).join("")}
     <td class="n"><b>${angka(s.rata)}</b></td><td class="n">${s.ikut}/${s.wajib}</td></tr>`).join("")};
   $("r-cari").oninput=isiSiswa;isiSiswa()}
 const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
@@ -844,9 +870,9 @@ async function unduhRekap(per){const R=dataRekap(per);if(!R||!R.L.length)throw n
   const kl=c=>`${c.mapel} ${tglP(tglD(c.tgl))}`,merah=v=>typeof v==="number"&&v<kkm?{warna:XL.merah,tebal:true}:null;
   const nama=`Rekap_Tryout_Umum_${R_PROG}_P${per.no}${R_SAS?"_"+R_SAS:""}_${tglBerkas()}.xlsx`;
   await unduhBukuXLSX({namaBerkas:nama,judulBuku:judul,lembar:[
-    {nama:"Nilai siswa",judul,sub,info:[["Batas tuntas",String(kkm)],["Keterangan","TH = tidak mengerjakan · – = TO tidak untuk kelas itu"]],beku:2,
+    {nama:"Nilai siswa",judul,sub,info:[["Batas tuntas",String(kkm)],["Keterangan","S sakit · I izin · T terlambat · A tanpa keterangan · TH = tidak mengerjakan (belum diberi alasan) · – = TO tidak untuk kelas itu"]],beku:2,
      kolom:[{t:"No",w:5},{t:"Nama",w:30},{t:"Kelas",w:8},{t:"NISN",w:13},...kol.map(c=>({t:kl(c),w:12,rata:"center"})),{t:"Rata-rata",w:10,fmt:"0.0",tebal:true,rata:"center"},{t:"Ikut",w:7,rata:"center"}],
-     baris:siswa.map((s,i)=>[i+1,s.nama,s.kelas,s.nisn,...kol.map(c=>{const x=s.nil[c.k];return x===undefined?"":x===null?"TH":x}),s.rata==null?"":Math.round(s.rata*10)/10,`${s.ikut}/${s.wajib}`]),
+     baris:siswa.map((s,i)=>[i+1,s.nama,s.kelas,s.nisn,...kol.map(c=>{const x=s.nil[c.k];return x===undefined?"":x===null?(s.al[c.k]||"TH"):x}),s.rata==null?"":Math.round(s.rata*10)/10,`${s.ikut}/${s.wajib}`]),
      warnaSel:(b,j)=>j>=4?merah(b[j]):null},
     {nama:"Rekap kelas",judul:"Rata-rata & partisipasi per kelas",sub,beku:1,melintang:false,
      kolom:[{t:"Kelas",w:9,tebal:true},{t:"Siswa",w:8},...kol.map(c=>({t:kl(c),w:12,fmt:"0.0"})),{t:"Rata-rata",w:10,fmt:"0.0",tebal:true},{t:"Partisipasi %",w:12}],
@@ -879,8 +905,8 @@ function cetakRekap(per,P){const R=dataRekap(per);if(!R||!R.L.length)return toas
       return `<h2>Dibanding periode sebelumnya (Periode ${pv.no}, ${tglP(tglD(pv.dari))}–${tglP(tglD(pv.sampai))})</h2><table><thead><tr><th class="l">Kelas</th><th>Periode ${pv.no}</th><th>Periode ${per.no}</th><th>Perubahan</th></tr></thead><tbody>${kelas.map(k=>{const a=rk(R0,k),b=rk(R,k),d=a!=null&&b!=null?b-a:null;
         return `<tr><td class="l"><b>${esc(k)}</b></td><td>${angka(a)}</td><td>${angka(b)}</td><td style="color:${d>0?"#2F7A4C":d<0?"#A8432E":"inherit"};font-weight:700">${d==null?"–":(d>0?"▲ +":d<0?"▼ ":"")+angka(d)}</td></tr>`}).join("")}</tbody></table>`})()}
     <h2>Nilai siswa</h2><table><thead><tr><th>No</th><th class="l">Nama</th><th>Kelas</th>${kol.map(c=>`<th>${kl(c)}</th>`).join("")}<th>Rata-rata</th></tr></thead><tbody>
-    ${siswa.map((s,i)=>`<tr><td>${i+1}</td><td class="l">${esc(s.nama)}</td><td>${esc(s.kelas)}</td>${kol.map(c=>{const x=s.nil[c.k];return `<td style="background:${x==null?"":warna(x)}">${x===undefined?"·":x===null?"TH":x}</td>`}).join("")}<td><b>${angka(s.rata)}</b></td></tr>`).join("")}</tbody></table>
-    <p class="kecil">TH = tidak mengerjakan · · = TO tidak untuk kelas itu · Warna: hijau ≥ ${kkm}, kuning ${kkm-15}–${kkm-1}, merah di bawahnya.</p>
+    ${siswa.map((s,i)=>`<tr><td>${i+1}</td><td class="l">${esc(s.nama)}</td><td>${esc(s.kelas)}</td>${kol.map(c=>{const x=s.nil[c.k];return `<td style="background:${x==null?"":warna(x)}">${x===undefined?"·":x===null?(s.al[c.k]||"TH"):x}</td>`}).join("")}<td><b>${angka(s.rata)}</b></td></tr>`).join("")}</tbody></table>
+    <p class="kecil">S sakit · I izin · T terlambat · A tanpa keterangan · TH = tidak mengerjakan (belum diberi alasan) · · = TO tidak untuk kelas itu · Warna: hijau ≥ ${kkm}, kuning ${kkm-15}–${kkm-1}, merah di bawahnya.</p>
     <div class="ttd"><div>Soreang, ${new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}<br>Koordinator Tryout Umum<br><br><br><br>Puspa Adiyuka Nurzanah, S.Pd.</div></div></div></body></html>`);
   w.document.close()}
 
