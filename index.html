@@ -58,7 +58,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .zm-bungkus{position:relative;display:inline-block;max-width:100%;vertical-align:middle}.stim .zm-bungkus{display:block;width:fit-content}
 .zm-bungkus>img{cursor:zoom-in}
 .zm-btn{position:absolute;right:4px;bottom:4px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(21,35,43,.72);color:#fff;font-size:17px;line-height:34px;padding:0;text-align:center;cursor:zoom-in;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-#zm{position:fixed;inset:0;z-index:150;background:#0c1218;display:flex;flex-direction:column;color:#fff}
+#zm{position:fixed;inset:0;z-index:150;background:#0c1218;display:flex;flex-direction:column;color:#fff;touch-action:none;overscroll-behavior:contain}
 #zm .zm-atas{position:relative;z-index:1;background:#0c1218;box-shadow:0 2px 8px rgba(0,0,0,.5);display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:13px;line-height:1.35}
 #zm .zm-atas span{flex:1;opacity:.85}
 #zm .zm-tutup{background:#fff;color:#15232b;border:0;border-radius:9px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer}
@@ -860,7 +860,7 @@ function aksiHd(){$("hd-aksi").classList.toggle("hidden",!(PIN&&PERAN&&V_GURU.in
 const JENIS={kemajuan:"TES KEMAJUAN MATEMATIKA DASAR",pas:"ASESMEN BERSAMA",tryout_umum:"TRYOUT UMUM",latihan:"LATIHAN / ULANGAN GURU"};
 function aturJenis(j){j=JENIS[j]?j:"";if(j)document.body.dataset.jenis=j;else delete document.body.dataset.jenis;const p=$("pita-jenis");p.textContent=j?JENIS[j]:"";p.classList.toggle("hidden",!j);
   const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--tinggi-hd",h.offsetHeight+"px")}
-function show(id){tutupGambar();V_KINI=id;aksiHd();if(!["v-start","v-tunggu","v-exam","v-result"].includes(id))aturJenis("");["v-start","v-tunggu","v-exam","v-result","v-guru","v-menu","v-siswa","v-sesi"].forEach(v=>$(v).classList.toggle("hidden",v!==id));document.body.classList.toggle("mode-dasbor",id==="v-guru");document.body.classList.toggle("mode-sesi",id==="v-sesi");$("nav").classList.toggle("hidden",id!=="v-exam");$("timer").classList.toggle("hidden",id!=="v-exam");aturTandaAir(id);window.scrollTo(0,0)}
+function show(id){tutupGambar();V_KINI=id;setTimeout(jagaKembali,0);aksiHd();if(!["v-start","v-tunggu","v-exam","v-result"].includes(id))aturJenis("");["v-start","v-tunggu","v-exam","v-result","v-guru","v-menu","v-siswa","v-sesi"].forEach(v=>$(v).classList.toggle("hidden",v!==id));document.body.classList.toggle("mode-dasbor",id==="v-guru");document.body.classList.toggle("mode-sesi",id==="v-sesi");$("nav").classList.toggle("hidden",id!=="v-exam");$("timer").classList.toggle("hidden",id!=="v-exam");aturTandaAir(id);window.scrollTo(0,0)}
 // Tanda air (9 Des 2026): hanya Asesmen Bersama (bukan uji coba), agar foto/screenshot soal yang tersebar ketahuan sumbernya
 // 10 Des 2026 (keputusan user): teks soal tidak bisa dipilih untuk SEMUA ujian siswa (bukan uji coba guru);
 // tanda air nama untuk Asesmen Bersama dan Tryout Umum.
@@ -963,7 +963,7 @@ function terapkanPas(r){const off=r.sekarang?Date.parse(r.sekarang)-Date.now():0
    (buildPayload), jadi tetap berlaku saat HP dimuat ulang atau siswa dilepas lalu masuk lagi. Penilaian server memakai varian per soal. */
 function gantiSoal(ke){const soal=S.pk.publik.soal,rnd=mulberry32((S.seed^Math.imul(ke,0x9E3779B1))>>>0);S.beku=S.beku||{};S.ganti=S.ganti||{};let nb=0,ng=0;
   soal.forEach((s,i)=>{if(S.beku[i])return;
-    if(S.answers[i]!==undefined){S.beku[i]=ke;nb++;return}
+    if(S.answers[i]!==undefined){S.beku[i]=ke;S.bekuA=S.bekuA||{};S.bekuA[i]=JSON.parse(JSON.stringify(S.answers[i]));nb++;return}
     if(S.ganti[i])return;S.ganti[i]=ke;
     const lain=Object.keys(s.varian).sort().filter(v=>v!==S.varian[i]);if(!lain.length)return;
     S.varian[i]=lain[Math.floor(rnd()*lain.length)];const q=s.varian[S.varian[i]];ng++;
@@ -1033,7 +1033,10 @@ function renderQ(){
   else if(q.bentuk==="ISIAN"){h+=`<input type="text" id="isian" value="${esc(a||"")}" placeholder="Tulis jawaban" autocomplete="off">`}
   tutupGambar();$("q-card").innerHTML=h;mathRender($("q-card"));pasangPerbesar($("q-card"));
   $("q-card").querySelectorAll("input,select").forEach(el=>{el.addEventListener("change",()=>collect(i));if(el.type==="text")el.addEventListener("input",()=>collect(i))});
-  if(S.beku&&S.beku[i]){$("q-card").querySelectorAll("input,select").forEach(el=>el.disabled=true);$("q-card").insertAdjacentHTML("afterbegin",'<div class="beku-cat">🔒 Jawaban soal ini dibekukan pengawas dan tidak bisa diubah.</div>')}   // 10 Des 2026
+  if(S.beku&&S.beku[i]){const bs=bekuSebagian(i);
+    if(bs){Object.keys(bs).forEach(k=>$("q-card").querySelectorAll(q.bentuk==="KATEGORI"?`input[name=r${k}]`:`select[data-li="${k}"]`).forEach(el=>el.disabled=true));
+      $("q-card").insertAdjacentHTML("afterbegin",'<div class="beku-cat">🔒 Bagian yang sudah kamu isi dibekukan pengawas. Bagian yang belum diisi masih bisa dijawab.</div>')}
+    else{$("q-card").querySelectorAll("input,select").forEach(el=>el.disabled=true);$("q-card").insertAdjacentHTML("afterbegin",'<div class="beku-cat">🔒 Jawaban soal ini dibekukan pengawas dan tidak bisa diubah.</div>')}}   // 10 Des 2026
   $("nav-pos").textContent=`${pos+1} / ${S.order.length}`;$("btn-prev").disabled=pos===0;$("btn-next").textContent=pos===S.order.length-1?"Ke daftar ›":"Berikutnya ›";renderGrid();
 }
 /* 8 Des 2026: perbesar gambar soal. Tiap gambar diberi tombol kaca pembesar; gambar di bacaan/pertanyaan juga bisa
@@ -1046,9 +1049,22 @@ function pasangPerbesar(akar){akar.querySelectorAll("img").forEach(im=>{if(im.cl
     t.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();bukaGambar(im.currentSrc||im.src)});
     if(!im.closest("label"))im.addEventListener("click",e=>{e.preventDefault();bukaGambar(im.currentSrc||im.src)})};
   if(im.complete)pasang();else im.addEventListener("load",pasang,{once:true})})}
-function tutupGambar(){const d=document.getElementById("zm");if(d)d.remove();document.removeEventListener("keydown",escGambar)}
+/* 11 Des 2026 (laporan ASAS): siswa menutup gambar dengan tombol/gerakan KEMBALI Android → peramban meninggalkan halaman ujian
+   → dihitung keluar & dikunci. Kini membuka gambar menambah satu langkah riwayat: Kembali hanya menutup gambar.
+   Selama layar soal tampil, Kembali tidak meninggalkan halaman (langkah jaga dipasang lagi). */
+let ZM_RIWAYAT=false,ZM_ABAI=0,JAGA_KEMBALI=false;
+function tutupGambar(dariKembali){const d=document.getElementById("zm");if(d)d.remove();document.removeEventListener("keydown",escGambar);
+  if(ZM_RIWAYAT){ZM_RIWAYAT=false;if(!dariKembali){ZM_ABAI++;try{history.back()}catch(e){ZM_ABAI--}}}}
+function ujianTampil(){return V_KINI==="v-exam"&&!!(S&&!S.submitted)}
+function jagaKembali(){if(JAGA_KEMBALI||!ujianTampil())return;try{history.pushState({jaga:1},"");JAGA_KEMBALI=true}catch(e){}}
+window.addEventListener("popstate",()=>{
+  if(ZM_ABAI>0){ZM_ABAI--;return}                          // langkah gambar dibuang sendiri oleh tutupGambar
+  if(document.getElementById("zm")){tutupGambar(true);return}
+  JAGA_KEMBALI=false;
+  if(ujianTampil()){jagaKembali();toast("Tombol Kembali tidak dipakai selama ujian")}});
 function escGambar(e){if(e.key==="Escape")tutupGambar()}
 function bukaGambar(src){tutupGambar();if(!src)return;const d=document.createElement("div");d.id="zm";
+  try{history.pushState({zm:1},"");ZM_RIWAYAT=true}catch(e){}
   d.innerHTML='<div class="zm-atas"><span>Cubit dua jari untuk memperbesar, geser untuk melihat bagian lain. Ketuk dua kali untuk kembali ke ukuran awal.</span><button type="button" class="zm-tutup">✕ Tutup</button></div><div class="zm-isi"><img alt=""></div>';
   const im=d.querySelector("img"),isi=d.querySelector(".zm-isi");im.src=src;document.body.appendChild(d);
   d.querySelector(".zm-tutup").onclick=tutupGambar;document.addEventListener("keydown",escGambar);
@@ -1068,12 +1084,17 @@ function bukaGambar(src){tutupGambar();if(!src)return;const d=document.createEle
     if(p.size===0&&!gerak){const kini=Date.now();if(kini-ketukAkhir<320){ketukAkhir=0;if(st.s>1){st.s=1;st.x=0;st.y=0;terap()}else zoomDi(2.5,pt,pt,1,0,0)}else ketukAkhir=kini}};
   isi.addEventListener("pointerup",lepas);isi.addEventListener("pointercancel",lepas);
   isi.addEventListener("wheel",e=>{e.preventDefault();const m={x:e.clientX,y:e.clientY};zoomDi(st.s*(e.deltaY<0?1.2:1/1.2),m,m,st.s,st.x,st.y)},{passive:false})}
-function collect(i){if(S.beku&&S.beku[i])return;const q=Q(i),c=$("q-card");
+// 11 Des 2026: soal B-S/menjodohkan yang dibekukan saat baru terjawab sebagian → bagian yang belum diisi tetap bisa dijawab
+function bekuSebagian(i){if(!(S.beku&&S.beku[i]))return null;const q=Q(i);if(q.bentuk!=="KATEGORI"&&q.bentuk!=="JODOH")return null;
+  const b=(S.bekuA&&S.bekuA[i])||S.answers[i];if(!b||typeof b!=="object")return null;
+  const n=q.bentuk==="KATEGORI"?q.baris.length:q.kiri.length;return Object.keys(b).length<n?b:null}
+function collect(i){const bs=bekuSebagian(i);if(S.beku&&S.beku[i]&&!bs)return;const q=Q(i),c=$("q-card");
   if(q.bentuk==="PG"){const e=c.querySelector("input[name=opt]:checked");S.answers[i]=e?+e.value:undefined}
   else if(q.bentuk==="PGK"){const v=[...c.querySelectorAll("input[name=opt]:checked")].map(e=>+e.value);S.answers[i]=v.length?v:undefined}
   else if(q.bentuk==="KATEGORI"){const o={};let any=false;q.baris.forEach((_,ri)=>{const e=c.querySelector(`input[name=r${ri}]:checked`);if(e){o[ri]=+e.value;any=true}});S.answers[i]=any?o:undefined}
   else if(q.bentuk==="JODOH"){const o={};let any=false;c.querySelectorAll("select").forEach(s=>{if(s.value!==""){o[+s.dataset.li]=+s.value;any=true}});S.answers[i]=any?o:undefined}
   else if(q.bentuk==="ISIAN"){const v=c.querySelector("#isian").value.trim();S.answers[i]=v||undefined}
+  if(bs)S.answers[i]=Object.assign({},S.answers[i]||{},bs);   // bagian yang dibekukan tidak bisa berubah
   S.ubahKe=(S.ubahKe||0)+1;save();renderGrid();tandaSimpan();}
 function complete(i){const q=Q(i),a=S.answers[i];if(a===undefined)return false;if(q.bentuk==="KATEGORI")return Object.keys(a).length===q.baris.length;if(q.bentuk==="JODOH")return Object.keys(a).length===q.kiri.length;return true}
 function renderGrid(){const g=$("grid");g.innerHTML=S.order.map((i,pos)=>`<button class="${complete(i)?"ans":""} ${pos===S.cur?"cur":""}" data-pos="${pos}">${pos+1}</button>`).join("");g.querySelectorAll("button").forEach(b=>b.onclick=()=>{S.cur=+b.dataset.pos;save();renderQ()});$("prog").textContent=`${S.order.filter(complete).length} dari ${S.order.length} terjawab lengkap`}
@@ -1112,7 +1133,8 @@ function catatKembali(d){const tol=toleransiKeluar(),lama=lamaKeluar(),log=(S.lo
   S.keluar=(S.keluar||0)+1;S.ubahKe=(S.ubahKe||0)+1;save();kirimLogKeluar();bunyiAlarm();tampilPeringatan(d,false,j)}
 // Catatan keluar ke server (Asesmen Bersama): seluruh catatan dikirim, server menyimpan yang terpanjang
 let LOG_KIRIM=false;
-async function kirimLogKeluar(){if(!S||!S.token||S.ujicoba||LOG_KIRIM)return;   // 10 Des 2026: semua sesi bertokenconst n=(S.logKeluar||[]).length;if(n<=(S.logTerkirim||0))return;
+async function kirimLogKeluar(){if(!S||!S.token||S.ujicoba||LOG_KIRIM)return;   // 10 Des 2026: semua sesi bertoken
+  const n=(S.logKeluar||[]).length;if(n<=(S.logTerkirim||0))return;
   LOG_KIRIM=true;try{const tok=S.token;await rpc("tka_catat_keluar",{p_token:tok,p_log:S.logKeluar.slice(0,300).map(x=>({t:x.t,d:x.d,j:x.j||(x.hitung?"hitung":"singkat")}))});
     if(S&&S.token===tok){S.logTerkirim=n;save()}}catch(e){}finally{LOG_KIRIM=false}}
 /* LAYAR TETAP MENYALA — Asesmen Bersama saja (9 Des 2026, keputusan user): banyak "keluar halaman" ternyata layar HP
@@ -1160,7 +1182,8 @@ function pantauKeluar(){
   const kembali=()=>{if(!aktif()||!KELUAR_T)return;const d=Math.round((Date.now()-KELUAR_T)/1000);KELUAR_T=null;S.keluarSejak=0;catatKembali(d)};
   ["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,siapAlarm,{passive:true}));
   document.addEventListener("visibilitychange",()=>{document.hidden?pergi():kembali()});
-  window.addEventListener("blur",pergi);window.addEventListener("focus",kembali);
+  // 11 Des 2026: blur tanpa halaman tersembunyi selama lapisan gambar terbuka (gestur/sistem saat mencubit) tidak dihitung
+  window.addEventListener("blur",()=>{if(document.getElementById("zm")&&!document.hidden)return;pergi()});window.addEventListener("focus",kembali);
   window.addEventListener("pagehide",pergi);
   document.addEventListener("contextmenu",e=>{if(aktif())e.preventDefault()});
   document.addEventListener("copy",e=>{if(aktif())e.preventDefault()});
