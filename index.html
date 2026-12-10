@@ -842,8 +842,11 @@ function pecahan(h){const pc=(a,b)=>'<span class="pec"><span>'+a+'</span><span>'
     if(/^(1[89]|20)\d\d$/.test(b))return m;                              // nomor/tahun 3/2024
     if(p==="("&&s[o-1]==="^")return m;                                    // di dalam pangkat ^(2/3)
     return p+pc(a,b)})}
-function autoSup(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];let n;while((n=w.nextNode()))if(/[\^\/]/.test(n.nodeValue)&&!(n.parentElement&&n.parentElement.closest(".katex,script,style")))nodes.push(n);
-  const sup=t=>pecahan(esc(t)).replace(/\^\(([^()]{1,24})\)/g,"<sup>$1</sup>").replace(/\^(-?[0-9A-Za-z°]{1,6})/g,"<sup>$1</sup>");
+/* 10 Des 2026: angka pangkat/indeks Unicode (mis. 10⁻³, H₂O) ditulis ulang sebagai <sup>/<sub> huruf biasa — sebagian HP tidak punya huruf ⁻ ₖ dsb. sehingga tampil kotak. ¹²³ saja dibiarkan (selalu ada di font). */
+const UNI_SUP=Object.fromEntries([..."⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱ"].map((c,i)=>[c,[..."0123456789+−=()ni"][i]]));
+const UNI_SUB=Object.fromEntries([..."₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₔₕₖₗₘₙₚₛₜ"].map((c,i)=>[c,[..."0123456789+−=()aeoxəhklmnpst"][i]]));
+function autoSup(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];let n;while((n=w.nextNode()))if(/[\^\/\u2070-\u209F]/.test(n.nodeValue)&&!(n.parentElement&&n.parentElement.closest(".katex,script,style")))nodes.push(n);
+  const sup=t=>pecahan(esc(t)).replace(/\^\(([^()]{1,24})\)/g,"<sup>$1</sup>").replace(/\^(-?[0-9A-Za-z°]{1,6})/g,"<sup>$1</sup>").replace(/[\u00B9\u00B2\u00B3\u2070-\u207F]+/g,m=>/[\u2070-\u207F]/.test(m)?"<sup>"+[...m].map(ch=>UNI_SUP[ch]||ch).join("")+"</sup>":m).replace(/[\u2080-\u209C]+/g,m=>"<sub>"+[...m].map(ch=>UNI_SUB[ch]||ch).join("")+"</sub>");
   for(const t of nodes){const html=t.nodeValue.split(/(\\\(.*?\\\)|\$\$.*?\$\$|\\\[.*?\\\])/s).map((seg,i)=>i%2?esc(seg):sup(seg)).join("");if(html!==esc(t.nodeValue)){const s=document.createElement("span");s.innerHTML=html;t.replaceWith(s)}}}
 /* Rumus yang lebih lebar dari wadahnya (mis. persamaan reaksi panjang di layar HP) tidak terpotong (20 Okt 2026): diperkecil sampai pas (paling kecil ±65%); bila masih terlalu panjang, dijadikan baris sendiri yang bisa digeser ke samping. */
 function rumusLebar(el){el.querySelectorAll(".katex").forEach(k=>{if(k.closest(".katex-display"))return;k.style.fontSize="";k.classList.remove("rumus-lebar");const w=k.parentElement&&k.parentElement.closest(".stim,.q,.opt>span:last-child,td,li,.k,div");if(!w)return;const r=k.getBoundingClientRect(),ada=w.getBoundingClientRect().right-r.left;if(ada<=0||r.width<=ada+1)return;const p=ada/r.width;if(p>=0.65)k.style.fontSize=(1.21*p*0.97).toFixed(3)+"em";else{k.style.fontSize="0.8em";k.classList.add("rumus-lebar")}})}
