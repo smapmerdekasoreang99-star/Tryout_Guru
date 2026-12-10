@@ -1230,7 +1230,8 @@ function kunciAPK(j){if(!S||S.submitted)return;const log=(S.logKeluar=S.logKelua
   log.push({t:new Date().toISOString(),d:0,hitung:true,j:"lama"});S.keluar=(S.keluar||0)+1;S.ubahKe=(S.ubahKe||0)+1;save();kirimLogKeluar();bunyiAlarm();
   tampilPeringatan(0,false,"lama",j==="layar_terbagi"?"Kamu membuka <b>layar terbagi</b>, jadi ujian langsung dikunci.":"Kamu <b>melepas sematan layar</b>, jadi ujian langsung dikunci.")}
 if(APK){{const showAsli=show;show=function(id){showAsli(id);aturAPK()}}
-  window.addEventListener("merdeka-app",e=>{const j=e.detail&&e.detail.jenis;if(APK_AKTIF&&(j==="sematan_lepas"||j==="layar_terbagi"))kunciAPK(j)});
+  window.addEventListener("merdeka-app",e=>{const j=e.detail&&e.detail.jenis;if(!APK_AKTIF)return;if(j==="minta_sematan")APK_TENANG=Date.now()+6000;   // APK 0.5: dialog sematan muncul lagi
+    if(j==="sematan_lepas"||j==="layar_terbagi")kunciAPK(j)});
   setInterval(aturAPK,5000)}   // ikut perubahan pengaturan guru di tengah sesi
 function mintaLayarPenuh(){try{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})}catch(e){}}
 
