@@ -195,6 +195,7 @@ h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
 /* rekap */
 .rk-tabel td.nm{min-width:180px}
 /* pantau */
+.pt-hero .row>label.small{display:flex;flex-direction:column;gap:5px;flex:1 1 260px;min-width:0;max-width:420px}.pt-hero #pt-sesi{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
 .pt-hero{background:var(--gelap);color:var(--tinta-terang);border-color:var(--gelap)}.pt-hero .alis{color:var(--emas)}.pt-hero .small,.pt-hero .muted{color:var(--tinta-terang-2)}
 .pt-atas{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}.pt-atas h3{font-size:24px}
 .pt-sisa{text-align:right}.pt-sisa b{display:block;font-family:"Fraunces",Georgia,serif;font-size:36px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}.pt-sisa span{font-size:13px;color:var(--tinta-terang-2)}
@@ -1120,8 +1121,23 @@ function ptKabar(){const n=ptLanjut(),el=$("pt-kabar"),s=PT.sesi,b=[];
   el.classList.toggle("hidden",!b.length);el.innerHTML=b.join("");
   if($("pt-ke"))$("pt-ke").onclick=()=>ptPilih(n.id);if($("pt-otomatis"))$("pt-otomatis").onclick=()=>{PT_SESI=null;PT_AUTO=null;PT_RUANG=null;muatPantau()}}
 async function muatPantau(){const no=++PT_NO,aid=A.asesmen.id;try{const r=await rpc("asm_pantau",{p_pin:PIN,p_asesmen:aid,p_sesi:PT_SESI||PT_AUTO});if(no!==PT_NO||!A||A.asesmen.id!==aid)return;
-  PT=gabungRantai(r);segarOtomatis(r);if(PT.sesi&&PT_SISA&&PT.sesi.id===PT_SISA.id)PT_SISA=null;PT_OFF=Date.parse(PT.sekarang)-Date.now();gambarPantau();if(PT_RUANG)gambarLaci();if(PT_ST)gambarLaciStatus();if(ptPindah())muatPantau()}
+  PT=gabungRantai(r);segarOtomatis(r);if(PT.sesi&&PT_SISA&&PT.sesi.id===PT_SISA.id)PT_SISA=null;PT_OFF=Date.parse(PT.sekarang)-Date.now();jagaGulir(()=>{gambarPantau();if(PT_RUANG)gambarLaci();if(PT_ST)gambarLaciStatus()});if(ptPindah())muatPantau()}
   catch(e){$("pt-segar").textContent="Gagal memuat: "+e.message}}
+/* 11 Des 2026 (laporan user): pembaruan Pantau tiap 15 detik menggambar ulang isi → daftar di laci ruang/status,
+   tabel cari siswa, dan "Perlu tindakan" kembali ke atas; kartu yang berubah tinggi menggeser halaman.
+   jagaGulir menyimpan posisi gulir tiap kotak bergulir + satu patokan di layar, lalu memulihkannya sesudah digambar ulang. */
+function jagaGulir(gambar){
+  const KOTAK=".laci>div, #tab-pantau .gulir, #tab-pantau .umpan";
+  const kunci=el=>{const a=el.closest("[id]");const sama=a?[...a.querySelectorAll(KOTAK)]:[];return (a?a.id:"")+"|"+el.className+"|"+sama.indexOf(el)};
+  const posisi=new Map();document.querySelectorAll(KOTAK).forEach(el=>{if(el.scrollTop>0)posisi.set(kunci(el),el.scrollTop)});
+  let pat=null;const tab=$("tab-pantau");
+  if(tab&&!tab.classList.contains("hidden")&&!document.querySelector(".laci")){
+    let terbaik=null;tab.querySelectorAll(".kr[data-r], [id]").forEach(el=>{const t=el.getBoundingClientRect().top;if(t>=0&&t<innerHeight&&(!terbaik||t<terbaik.t))terbaik={el,t}});
+    if(terbaik)pat={k:terbaik.el.id?"#"+terbaik.el.id:null,r:terbaik.el.dataset.r,t:terbaik.t}}
+  gambar();
+  document.querySelectorAll(KOTAK).forEach(el=>{const v=posisi.get(kunci(el));if(v)el.scrollTop=v});
+  if(pat){const el=pat.k?document.getElementById(pat.k.slice(1)):[...tab.querySelectorAll(".kr[data-r]")].find(x=>x.dataset.r===pat.r);
+    if(el){const d=el.getBoundingClientRect().top-pat.t;if(Math.abs(d)>1)window.scrollBy(0,d)}}}
 function hitung(L){const h={};L.forEach(x=>h[x.status]=(h[x.status]||0)+1);return h}
 function gambarPantau(){const P=PT,s=P.sesi,kini=Date.now()+PT_OFF;
   const urutSesi=(a,b)=>String(a.hari||"").localeCompare(String(b.hari||""))||Date.parse(a.mulai)-Date.parse(b.mulai)||a.ke-b.ke;   // 7 Des 2026: jam sama → urut nomor sesi
