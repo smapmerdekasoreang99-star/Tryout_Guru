@@ -1216,14 +1216,15 @@ function tampilPeringatan(d,sekejap,jenis,alasan){const b=batasKeluar(),n=S.kelu
   }else{$("k-judul").textContent=PESAN_KELUAR;
     $("k-isi").innerHTML=(jenis==="singkat3"?`<b>${SINGKAT_PER} kali keluar singkat dihitung 1 kali keluar.</b> `:"")+`Tercatat <b>${n} kali</b>${d?` (terakhir ${d} detik)`:""}${b>0?` — batas <b>${b}</b>${S.bukaPada?" sejak dibuka pengawas":""}. Pada batas itu ujian akan dikunci dan pengawas diberi tahu.`:"."}${lamaKeluar()>0?` Keluar lebih dari <b>${lamaKeluar()} detik</b> langsung mengunci ujian.`:""} Tetap di halaman ini sampai selesai.`;
     $("k-aksi").innerHTML=`<button id="k-lanjut" class="grow">Saya mengerti, lanjutkan</button>`;$("k-lanjut").onclick=()=>k.classList.add("hidden")}}
-/* APLIKASI SISWA (APK Android) — 10 Des 2026, permintaan user: sambungan pertama, KHUSUS TRYOUT GURU.
+/* APLIKASI SISWA (APK Android) — 10 Des 2026, permintaan user: sambungan pertama untuk Tryout Guru.
    Hanya berlaku bila halaman dibuka di dalam APK (window.MerdekaApp ada); di peramban biasa tidak ada yang berubah.
    Selama soal tampil, bila guru menyalakan "Keluar lebih lama dari ini langsung dikunci" (> 0 detik):
    APK menyematkan layar, memblokir tangkapan layar, dan menjaga layar menyala; dilepas saat dikumpulkan/keluar dari soal.
    Melepas sematan atau membuka layar terbagi = ujian langsung dikunci (dicatat sebagai keluar "lama", 0 detik).
-   Asesmen Bersama, Tryout Umum, dan Tes Kemajuan BELUM (menunggu ASAS selesai). Rencana: RENCANA_APK_UJIAN.md. */
+   11 Des 2026 (sesudah ASAS & susulan, permintaan user): berlaku juga untuk Asesmen Bersama, Tryout Umum, dan Tes Kemajuan,
+   dengan aturan yang sama — penguncian APK hanya bila "keluar lebih lama … langsung dikunci" sesi itu > 0. Rencana: RENCANA_APK_UJIAN.md. */
 const APK=window.MerdekaApp||null;let APK_AKTIF=false;
-const perluAPK=()=>!!(APK&&S&&S.token&&!S.submitted&&!S.ujicoba&&V_KINI==="v-exam"&&!S.pas&&S.jenis!=="tryout_umum"&&!S.kemajuan&&lamaKeluar()>0);
+const perluAPK=()=>!!(APK&&S&&S.token&&!S.submitted&&!S.ujicoba&&V_KINI==="v-exam"&&lamaKeluar()>0);
 function aturAPK(){if(!APK)return;const p=perluAPK();if(p===APK_AKTIF)return;APK_AKTIF=p;
   try{if(p){APK_TENANG=Date.now()+6000;APK.mulaiUjian()}else APK.selesaiUjian()}catch(e){}}
 function kunciAPK(j){if(!S||S.submitted)return;const log=(S.logKeluar=S.logKeluar||[]);
