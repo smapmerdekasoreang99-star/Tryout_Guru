@@ -195,6 +195,7 @@ h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
 /* rekap */
 .rk-tabel td.nm{min-width:180px}
 /* pantau */
+.h-balik{position:sticky;top:6px;z-index:20;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.h-balik button{box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .pt-hero .row>label.small{display:flex;flex-direction:column;gap:5px;flex:1 1 260px;min-width:0;max-width:420px}.pt-hero #pt-sesi{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
 .pt-hero{background:var(--gelap);color:var(--tinta-terang);border-color:var(--gelap)}.pt-hero .alis{color:var(--emas)}.pt-hero .small,.pt-hero .muted{color:var(--tinta-terang-2)}
 .pt-atas{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}.pt-atas h3{font-size:24px}
@@ -439,6 +440,7 @@ tr.sorot td{background:var(--emas-muda)!important}
 
   <!-- Hasil Siswa (21 Okt 2026): Dasbor Hasil yang sama (index.html, mode tanam), khusus paket di Folder Soal -->
   <div id="tab-hasil" class="hidden">
+    <div id="h-balik"></div>
     <div class="hal"><span class="hal-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/></svg></span><div class="hal-t"><h2>Hasil Siswa</h2><p>Nilai dan analisis tiap paket soal. Pindah paket lewat <b>Ganti ujian</b> di bawah.</p></div></div>
     <div class="card kolom">
       <div id="h-isi"></div>
@@ -556,7 +558,7 @@ async function buka(id){if(A&&A.asesmen.id!==id){PT_SESI=null;PT_AUTO=null;PT_SI
   gambar();}
 async function muatUlang(){if(A)await buka(A.asesmen.id)}
 const draf=()=>A.asesmen.status==="draf";
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;gambar()});
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.tab==="pantau"&&PT_BALIK)return ptBalik();if(b.dataset.tab!=="hasil")PT_BALIK=null;TAB=b.dataset.tab;gambar()});
 function gambar(){
   const a=A.asesmen,st=STATUS[a.status];
   $("k-nama").textContent=a.nama;
@@ -678,7 +680,8 @@ $("rk-xlsx").onclick=e=>jalankanUnduh(e.target,async()=>{
 /* ---------------- Hasil Siswa: Dasbor Hasil (index.html?tanam=1&hanya=…) dalam iframe ----------------
    PIN ikut dari sessionStorage tab ini (tka_v2_pin). Tinggi iframe mengikuti isinya. */
 let H_SRC="",H_T=null;
-function gHasil(){const box=$("h-isi"),kode=[...new Set(A.naskah.map(n=>n.paket).filter(Boolean))];
+function gHasil(){$("h-balik").innerHTML=PT_BALIK?`<div class="h-balik"><button id="h-balik-btn">← Kembali ke Pantau${PT_BALIK.ruang?" · Ruang "+esc(PT_BALIK.ruang):PT_BALIK.st?" · daftar siswa":""}</button><span class="small muted">sedang melihat hasil ${esc(PT_BALIK.nama||"siswa")}</span></div>`:"";if(PT_BALIK)$("h-balik-btn").onclick=ptBalik;
+  const box=$("h-isi"),kode=[...new Set(A.naskah.map(n=>n.paket).filter(Boolean))];
   if(!kode.length){H_SRC="";box.innerHTML='<p class="muted">Belum ada paket di Folder Soal. Pasang paket di tab <b>Folder Soal</b> dulu.</p>';return}
   // Lihat hasil dari Pantau (7 Des 2026): buka paket siswa itu dan sorot barisnya (?sorot=NISN, hanya mode tanam)
   const sr=H_SOROT&&kode.includes(H_SOROT.paket)?H_SOROT:null;H_SOROT=null;
@@ -1257,9 +1260,14 @@ const tombolSiswa=x=>{const ak=[];if(x.status==="terkunci")ak.push(`<button clas
       if(["selesai","ditutup"].includes(x.status)&&!x.hasil_lain)ak.push(`<button class="ghost mini" data-la="reset" data-n="${x.nisn}" title="Hapus hasil sesi ini agar siswa bisa mengerjakan ulang (misalnya tak sengaja menekan Kumpulkan)">Reset</button>`);
   return ak.join("")};
 /* 7 Des 2026 (kasus layar kosong ASAS Senin): Lihat hasil → tab Hasil Siswa pada paket milik siswa (mapel/tingkatnya), baris siswa disorot */
-let H_SOROT=null;
+let H_SOROT=null,PT_BALIK=null;
+/* 11 Des 2026 (permintaan user): sesudah Lihat hasil, kembali ke Pantau membuka lagi laci ruang/daftar status yang tadi dilihat
+   pada posisi gulir yang sama (lewat tombol "Kembali ke Pantau" atau menu Pantau) */
+function ptBalik(){const b=PT_BALIK;PT_BALIK=null;TAB="pantau";if(b){PT_RUANG=b.ruang;PT_ST=b.st}gambar();if(!b)return;
+  const awal=Date.now(),pulih=()=>{const l=$(b.st?"laci-status":"laci-ruang");if(l&&l.firstElementChild&&l.firstElementChild.scrollHeight>b.gulir){l.firstElementChild.scrollTop=b.gulir;return}
+    if(!b.ruang&&!b.st){if(PT&&$("pt-ruang").children.length&&document.documentElement.scrollHeight>=b.y+innerHeight/2||Date.now()-awal>6000){window.scrollTo(0,b.y);return}setTimeout(pulih,150);return}if(Date.now()-awal<6000)setTimeout(pulih,150)};pulih()}
 function lihatHasil(x){const n=NASKAH(x.naskah);if(!n.paket)return toast("Naskah siswa ini belum punya paket soal");
-  H_SOROT={paket:n.paket,nisn:x.nisn,nama:x.nama};PT_RUANG=null;PT_ST=null;["laci-ruang","laci-status"].forEach(id=>{const l=$(id);if(l)l.remove()});
+  H_SOROT={paket:n.paket,nisn:x.nisn,nama:x.nama};const lc=$("laci-status")||$("laci-ruang");PT_BALIK={ruang:PT_RUANG,st:PT_ST,gulir:lc&&lc.firstElementChild?lc.firstElementChild.scrollTop:0,y:scrollY,nama:x.nama};PT_RUANG=null;PT_ST=null;["laci-ruang","laci-status"].forEach(id=>{const l=$(id);if(l)l.remove()});
   TAB="hasil";gambar();window.scrollTo(0,0)}
 /* 7 Des 2026: Tidak hadir dengan alasan, sekali tandai untuk sesi berikutnya (asm_tidak_hadir). Susulan tetap diputuskan operator. */
 async function tidakHadir(x){const s=PT.sesi,besok=new Date(Date.parse(s.hari+"T12:00:00+07:00")+864e5).toLocaleDateString("sv-SE",WIB);
