@@ -1102,6 +1102,7 @@ let tick=null;function startTimer(){clearInterval(tick);const f=()=>{if(S.jeda){
 
 /* ================= PANTAU KELUAR HALAMAN ================= */
 let KELUAR_T=null;
+let APK_TENANG=0;   // Aplikasi Siswa (APK): sampai saat ini blur karena dialog sematan layar tidak dihitung keluar
 /* Alarm: sirene gelombang kotak 2 detik (terdengar jelas di pengeras HP). Peramban baru mengizinkan
    suara setelah ada ketukan, jadi AudioContext disiapkan pada ketukan pertama. Berbunyi saat halaman
    ditinggalkan (bila peramban mengizinkan audio di latar) dan sekali lagi saat kembali bila keluarnya
@@ -1183,12 +1184,12 @@ function pantauKeluar(){
   ["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,siapAlarm,{passive:true}));
   document.addEventListener("visibilitychange",()=>{document.hidden?pergi():kembali()});
   // 11 Des 2026: blur tanpa halaman tersembunyi selama lapisan gambar terbuka (gestur/sistem saat mencubit) tidak dihitung
-  window.addEventListener("blur",()=>{if(document.getElementById("zm")&&!document.hidden)return;pergi()});window.addEventListener("focus",kembali);
+  window.addEventListener("blur",()=>{if(document.getElementById("zm")&&!document.hidden)return;if(Date.now()<APK_TENANG&&!document.hidden)return;pergi()});window.addEventListener("focus",kembali);
   window.addEventListener("pagehide",pergi);
   document.addEventListener("contextmenu",e=>{if(aktif())e.preventDefault()});
   document.addEventListener("copy",e=>{if(aktif())e.preventDefault()});
 }
-function tampilPeringatan(d,sekejap,jenis){const b=batasKeluar(),n=S.keluar,sejak=n-(S.bukaPada||0);const k=$("kunci");k.classList.remove("hidden");
+function tampilPeringatan(d,sekejap,jenis,alasan){const b=batasKeluar(),n=S.keluar,sejak=n-(S.bukaPada||0);const k=$("kunci");k.classList.remove("hidden");
   if(sekejap&&!S.terkunci){$("k-judul").textContent=PESAN_KELUAR;
     const sisaS=ketatKeluar()?SINGKAT_PER-((S.singkat||0)%SINGKAT_PER):0;
     $("k-isi").innerHTML=`Kamu keluar ${d} detik — kali ini <b>tidak dihitung</b>. Keluar lebih lama akan dicatat dan dihitung.`+
@@ -1197,7 +1198,7 @@ function tampilPeringatan(d,sekejap,jenis){const b=batasKeluar(),n=S.keluar,seja
     $("k-aksi").innerHTML=`<button id="k-lanjut" class="grow">Saya mengerti, lanjutkan</button>`;$("k-lanjut").onclick=()=>k.classList.add("hidden");return}
   const kunciLama=jenis==="lama";
   if((b>0&&sejak>=b)||kunciLama||S.terkunci){if(!S.terkunci){S.terkunciSejak=Date.now();S.ubahKe=(S.ubahKe||0)+1;setTimeout(()=>denyut(true),800)}S.terkunci=true;save();$("k-judul").textContent="Ujian dikunci";
-    $("k-isi").innerHTML=`<b>${PESAN_KELUAR}</b><br>`+(kunciLama?`Kamu keluar <b>${d} detik</b> — lebih dari ${lamaKeluar()} detik, jadi ujian langsung dikunci.`:`Kamu meninggalkan halaman ujian <b>${n} kali</b>${b>0?` (batas ${b})`:""}.`)+` Panggil pengawas untuk membuka kunci, atau kumpulkan jawaban sekarang.`;
+    $("k-isi").innerHTML=`<b>${PESAN_KELUAR}</b><br>`+(alasan?alasan:kunciLama?`Kamu keluar <b>${d} detik</b> — lebih dari ${lamaKeluar()} detik, jadi ujian langsung dikunci.`:`Kamu meninggalkan halaman ujian <b>${n} kali</b>${b>0?` (batas ${b})`:""}.`)+` Panggil pengawas untuk membuka kunci, atau kumpulkan jawaban sekarang.`;
     // 9 Des 2026: kode/PIN yang diketik pengawas disamarkan (***) agar tidak terbaca siswa
     // 10 Des 2026 (keputusan user): Asesmen Bersama → dua tombol seperti layar pengawas: "Buka + ganti soal" (utama) dan
     // "Buka kunci saja" (tekan dua kali; tanpa confirm() bawaan karena dialog peramban bisa terhitung keluar halaman)
@@ -1215,6 +1216,23 @@ function tampilPeringatan(d,sekejap,jenis){const b=batasKeluar(),n=S.keluar,seja
   }else{$("k-judul").textContent=PESAN_KELUAR;
     $("k-isi").innerHTML=(jenis==="singkat3"?`<b>${SINGKAT_PER} kali keluar singkat dihitung 1 kali keluar.</b> `:"")+`Tercatat <b>${n} kali</b>${d?` (terakhir ${d} detik)`:""}${b>0?` — batas <b>${b}</b>${S.bukaPada?" sejak dibuka pengawas":""}. Pada batas itu ujian akan dikunci dan pengawas diberi tahu.`:"."}${lamaKeluar()>0?` Keluar lebih dari <b>${lamaKeluar()} detik</b> langsung mengunci ujian.`:""} Tetap di halaman ini sampai selesai.`;
     $("k-aksi").innerHTML=`<button id="k-lanjut" class="grow">Saya mengerti, lanjutkan</button>`;$("k-lanjut").onclick=()=>k.classList.add("hidden")}}
+/* APLIKASI SISWA (APK Android) — 10 Des 2026, permintaan user: sambungan pertama, KHUSUS TRYOUT GURU.
+   Hanya berlaku bila halaman dibuka di dalam APK (window.MerdekaApp ada); di peramban biasa tidak ada yang berubah.
+   Selama soal tampil, bila guru menyalakan "Keluar lebih lama dari ini langsung dikunci" (> 0 detik):
+   APK menyematkan layar, memblokir tangkapan layar, dan menjaga layar menyala; dilepas saat dikumpulkan/keluar dari soal.
+   Melepas sematan atau membuka layar terbagi = ujian langsung dikunci (dicatat sebagai keluar "lama", 0 detik).
+   Asesmen Bersama, Tryout Umum, dan Tes Kemajuan BELUM (menunggu ASAS selesai). Rencana: RENCANA_APK_UJIAN.md. */
+const APK=window.MerdekaApp||null;let APK_AKTIF=false;
+const perluAPK=()=>!!(APK&&S&&S.token&&!S.submitted&&!S.ujicoba&&V_KINI==="v-exam"&&!S.pas&&S.jenis!=="tryout_umum"&&!S.kemajuan&&lamaKeluar()>0);
+function aturAPK(){if(!APK)return;const p=perluAPK();if(p===APK_AKTIF)return;APK_AKTIF=p;
+  try{if(p){APK_TENANG=Date.now()+6000;APK.mulaiUjian()}else APK.selesaiUjian()}catch(e){}}
+function kunciAPK(j){if(!S||S.submitted)return;const log=(S.logKeluar=S.logKeluar||[]);
+  log.push({t:new Date().toISOString(),d:0,hitung:true,j:"lama"});S.keluar=(S.keluar||0)+1;S.ubahKe=(S.ubahKe||0)+1;save();kirimLogKeluar();bunyiAlarm();
+  tampilPeringatan(0,false,"lama",j==="layar_terbagi"?"Kamu membuka <b>layar terbagi</b>, jadi ujian langsung dikunci.":"Kamu <b>melepas sematan layar</b>, jadi ujian langsung dikunci.")}
+if(APK){{const showAsli=show;show=function(id){showAsli(id);aturAPK()}}
+  window.addEventListener("merdeka-app",e=>{const j=e.detail&&e.detail.jenis;if(!APK_AKTIF)return;if(j==="minta_sematan")APK_TENANG=Date.now()+6000;   // APK 0.5: dialog sematan muncul lagi
+    if(j==="sematan_lepas"||j==="layar_terbagi")kunciAPK(j)});
+  setInterval(aturAPK,5000)}   // ikut perubahan pengaturan guru di tengah sesi
 function mintaLayarPenuh(){try{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})}catch(e){}}
 
 /* ================= KUMPUL & HASIL ================= */
