@@ -640,6 +640,7 @@ button.ns-salin.ok{background:var(--good-soft);color:var(--good);border-color:va
         <label class="ds-isian"><span>Keluar lebih lama dari ini langsung dikunci</span><span class="ds-satuan"><input type="number" id="se-lama" min="0" max="600" inputmode="numeric"><em>detik</em></span><small>0 = mati. Bila diisi, 3 keluar singkat juga dihitung 1 kali keluar</small></label>
         <label class="ds-isian"><span>Kode buka kunci</span><input type="text" id="se-buka" autocomplete="off" spellcheck="false" placeholder="PIN guru/pengawas"><small>kosong = PIN guru, pengawas, atau operator</small></label>
       </div>
+      <label class="ds-baris"><span class="ds-l"><b>Wajib Aplikasi Siswa</b><span>Siswa hanya bisa masuk dari Aplikasi Siswa (APK Android). Siswa iPhone/laptop belum bisa masuk bila ini menyala.</span></span><span class="saklar"><input type="checkbox" role="switch" id="se-apk"><i></i></span></label>
       <label class="ds-baris"><span class="ds-l"><b>Izinkan tamu</b><span>Siswa yang belum terdaftar boleh masuk dengan nama dan kelas (memakai kode akses yang sama).</span></span><span class="saklar"><input type="checkbox" role="switch" id="se-tamu"><i></i></span></label>
     </details>
     <div class="row" style="margin-top:12px"><button id="btn-se-buka">Buka</button><button class="ghost" id="btn-se-batal">Batal</button></div>
@@ -887,7 +888,21 @@ function aturForm(){$("f-siswa").classList.toggle("hidden",MODE!=="siswa");$("f-
 const kodeAkses=()=>$("akses").value.replace(/\D/g,"");
 // Batas waktu dihitung dari selisih jam server, jadi jam HP yang salah tidak berpengaruh
 const batasLokal=(batas,sekarang)=>Date.now()+Math.max(0,new Date(batas)-new Date(sekarang));
-function galatMasuk(m){const b=$("login-info");b.classList.remove("hidden","jenis-tes");b.style.background="var(--bad-soft)";b.style.color="var(--bad)";b.textContent=m;b.scrollIntoView({behavior:"smooth",block:"nearest"})}
+/* WAJIB APLIKASI SISWA (11 Des 2026, sama dengan Matdas/Literasi/ER). Di dalam Aplikasi Siswa (APK >= 0.7) halaman meminta waktu server
+   lalu tanda tangan APK atas isian siswa (NISN / nomor peserta, persis yang dikirim); server memeriksanya bila sesi diatur wajib.
+   Di peramban biasa / APK lama: {} (argumen p_apk tidak dikirim, sesi yang tidak wajib tetap bisa dimasuki seperti dulu). */
+async function apkTanda(isian){const A=window.MerdekaApp;if(!A||typeof A.tandaTangan!=="function")return{};
+  try{const t=await rpc("apk_waktu",{});const s=A.tandaTangan(isian,String(t));return s?{p_apk:s}:{}}catch(e){return{}}}
+async function wajibAPK(el){const A=window.MerdekaApp,lama=!!A&&typeof A.tandaTangan!=="function";
+  el.textContent=lama?"Ujian ini wajib memakai Aplikasi Siswa versi terbaru. Aplikasi di HP-mu masih versi lama: perbarui dulu, lalu masuk lagi."
+    :A?"Ujian ini wajib memakai Aplikasi Siswa, tetapi pemeriksaan aplikasi gagal. Periksa jam & internet HP, lalu coba lagi."
+    :"Ujian ini wajib memakai Aplikasi Siswa. Buka aplikasi Merdeka Siswa di HP-mu, lalu masuk dari sana.";
+  let unduh="";try{unduh=(await(await fetch("/aplikasi-siswa/versi.json?t="+Date.now(),{cache:"no-store"})).json()).unduh||""}catch(e){}
+  if(!unduh||(A&&!lama))return;const b=document.createElement("a");b.href=unduh;b.target="_blank";b.rel="noopener";
+  b.style.cssText="display:inline-block;margin-top:8px;font-weight:700;color:inherit;text-decoration:underline";
+  b.textContent=lama?"Perbarui Aplikasi Siswa":"Belum punya? Unduh Aplikasi Siswa";
+  if(lama&&typeof A.bukaUnduhan==="function")b.onclick=ev=>{ev.preventDefault();A.bukaUnduhan(unduh)};el.append(document.createElement("br"),b)}
+function galatMasuk(m){const b=$("login-info");b.classList.remove("hidden","jenis-tes");b.style.background="var(--bad-soft)";b.style.color="var(--bad)";b.textContent=m;if(/Aplikasi Siswa/.test(m||""))wajibAPK(b);b.scrollIntoView({behavior:"smooth",block:"nearest"})}
 /* Asesmen Bersama: jawaban di HP ini yang belum sempat sampai ke server saat siswa dilepas; hanya mengisi soal yang kosong */
 const KUNCI_LEPAS=CFG.lsKey+"_lepas";
 function simpananLama(nisn,kode){const c=x=>x&&!(x.submitted&&x.saved)&&x.nisn===nisn&&x.kode===kode&&x.answers&&x.varian?x:null;return c(S)||c(lsGet(KUNCI_LEPAS,null))}
@@ -1713,14 +1728,15 @@ function kartuSesi(s){const m=s.milik,a=[],jadwal=s.buka&&s.terjadwal,batal=seBa
     `<div class="row se-aksi">${a.join("")}</div>${m&&SE_AWAS===s.id?panelAwas(s):""}${catBatal}${catHapus}<div class="se-pantau hidden" data-pantau></div></div>`}
 /* Pengawasan sesi (batas keluar halaman, detik yang diabaikan, kode buka kunci): diisi saat membuka sesi,
    bisa diubah pemilik sesi saat sesi berjalan; HP siswa menerima angka baru lewat denyut tiap menit. */
-const awasAtur=a=>{a=a||{};return{maks_keluar:a.maks_keluar??5,toleransi_keluar:a.toleransi_keluar??10,lama_keluar:a.lama_keluar??(PANTAU_TO?10:0),kode_buka:a.kode_buka||""}};
-const awasTeks=a=>{const w=awasAtur(a);return (w.maks_keluar?`keluar halaman maks <b>${w.maks_keluar}×</b>`:"keluar halaman <b>tanpa batas</b>")+(w.toleransi_keluar?` (abaikan &lt; ${w.toleransi_keluar} dtk)`:"")+(w.lama_keluar?` · keluar &gt; ${w.lama_keluar} dtk langsung dikunci`:"")};
+const awasAtur=a=>{a=a||{};return{maks_keluar:a.maks_keluar??5,toleransi_keluar:a.toleransi_keluar??10,lama_keluar:a.lama_keluar??(PANTAU_TO?10:0),kode_buka:a.kode_buka||"",wajib_apk:!!a.wajib_apk}};
+const awasTeks=a=>{const w=awasAtur(a);return (w.maks_keluar?`keluar halaman maks <b>${w.maks_keluar}×</b>`:"keluar halaman <b>tanpa batas</b>")+(w.toleransi_keluar?` (abaikan &lt; ${w.toleransi_keluar} dtk)`:"")+(w.lama_keluar?` · keluar &gt; ${w.lama_keluar} dtk langsung dikunci`:"")+(w.wajib_apk?" · <b>wajib Aplikasi Siswa</b>":"")};
 function panelAwas(s){const w={...awasAtur(s.atur),...SE_AWAS_DRAFT};
   return `<div class="se-awas"><div class="ds-tiga" style="margin-top:0">`+
     `<label class="ds-isian"><span>Batas keluar halaman</span><span class="ds-satuan"><input type="number" data-aw="maks_keluar" min="0" max="20" inputmode="numeric" value="${esc(w.maks_keluar)}"><em>kali</em></span><small>0 = tanpa batas</small></label>`+
     `<label class="ds-isian"><span>Abaikan keluar di bawah</span><span class="ds-satuan"><input type="number" data-aw="toleransi_keluar" min="0" max="120" inputmode="numeric" value="${esc(w.toleransi_keluar)}"><em>detik</em></span><small>hanya dicatat, tidak dihitung</small></label>`+
     `<label class="ds-isian"><span>Keluar lebih lama dari ini langsung dikunci</span><span class="ds-satuan"><input type="number" data-aw="lama_keluar" min="0" max="600" inputmode="numeric" value="${esc(w.lama_keluar)}"><em>detik</em></span><small>0 = mati; bila diisi, 3 keluar singkat = 1</small></label>`+
     `<label class="ds-isian"><span>Kode buka kunci</span><input type="text" data-aw="kode_buka" autocomplete="off" spellcheck="false" placeholder="PIN guru/pengawas" value="${esc(w.kode_buka)}"><small>kosong = PIN guru, pengawas, atau operator</small></label></div>`+
+    `<label class="ds-baris"><span class="ds-l"><b>Wajib Aplikasi Siswa</b><span>Siswa hanya bisa masuk dari Aplikasi Siswa (APK Android). Siswa iPhone/laptop belum bisa masuk bila ini menyala. Berlaku untuk siswa yang masuk sesudah disimpan.</span></span><span class="saklar"><input type="checkbox" role="switch" data-aw="wajib_apk" ${(w.wajib_apk===true||w.wajib_apk==="true")?"checked":""}><i></i></span></label>`+
     `<div class="row"><button data-a="awas-simpan">Simpan pengawasan</button><button class="ghost" data-a="awas">Batal</button></div>`+
     `<p class="se-cat">Siswa yang sedang mengerjakan memakai angka baru paling lambat 1 menit setelah disimpan; kode buka langsung berlaku. Hitungan keluar yang sudah terjadi tidak dihapus.</p></div>`}
 /* Bantu siswa lintas sesi (1 Des 2026): operator memantau dari pusat lewat HP. Tanpa kata cari = hanya yang perlu
@@ -1887,7 +1903,7 @@ async function aksiSesi(id,a,el){const s=SESI.find(x=>x.id===id);if(!s)return;
       if(v("toleransi_keluar").value===""||!Number.isInteger(tl)||tl<0||tl>120){toast("Abaikan keluar di bawah 0–120 detik");v("toleransi_keluar").focus();return}
       if(v("lama_keluar").value===""||!Number.isInteger(lk)||lk<0||lk>600){toast("Keluar lebih lama dari … 0–600 detik");v("lama_keluar").focus();return}
       if(!/^[A-Z0-9]{0,20}$/.test(kb)){toast("Kode buka hanya huruf dan angka, paling panjang 20");v("kode_buka").focus();return}
-      await rpc("tka_sesi_ubah",{p_pin:PIN,p_id:id,p_aksi:"atur",p_nilai:{maks_keluar:mk,toleransi_keluar:tl,lama_keluar:lk,kode_buka:kb}});
+      await rpc("tka_sesi_ubah",{p_pin:PIN,p_id:id,p_aksi:"atur",p_nilai:{maks_keluar:mk,toleransi_keluar:tl,lama_keluar:lk,kode_buka:kb,wajib_apk:v("wajib_apk").checked}});
       SE_AWAS=null;SE_AWAS_DRAFT={};toast("Pengawasan disimpan; siswa yang sedang mengerjakan ikut dalam ±1 menit");await muatSesi(true)}
     else if(a==="tutup"){if(!confirm(s.terjadwal?`Batalkan jadwal "${s.judul}" (mulai ${tglJam(s.mulai)})?\n\nSiswa tidak akan bisa masuk. Sesudahnya Anda bisa menghapus sesi ini.`:`Tutup sesi "${s.judul}" sekarang?\n\nSiswa tidak bisa masuk lagi. Siswa yang sedang mengerjakan akan mengumpulkan jawabannya otomatis dalam sekitar satu menit.`))return;
       await rpc("tka_sesi_ubah",{p_pin:PIN,p_id:id,p_aksi:"tutup"});toast("Sesi ditutup");await muatSesi(true)}
@@ -1901,7 +1917,7 @@ async function aksiSesi(id,a,el){const s=SESI.find(x=>x.id===id);if(!s)return;
 /* ---------- Form buka sesi ---------- */
 async function bukaFormSesi(kode){$("se-form").classList.remove("hidden");$("se-form-msg").textContent="";
   try{if(!PAKETS.length)PAKETS=await rpc("tka_list_paket",{p_pin:PIN})}catch(e){$("se-form-msg").innerHTML=`<span class="pill bad">${esc(e.message)}</span>`}
-  const at=GURU.atur||{};$("se-maks").value=at.maks_keluar??5;$("se-tol").value=at.toleransi_keluar??10;$("se-lama").value=at.lama_keluar??0;$("se-buka").value=at.kode_buka||"";$("se-tamu").checked=!!at.tamu;$("se-tambah").value=at.menit_tambah??10;
+  const at=GURU.atur||{};$("se-maks").value=at.maks_keluar??5;$("se-tol").value=at.toleransi_keluar??10;$("se-lama").value=at.lama_keluar??0;$("se-buka").value=at.kode_buka||"";$("se-tamu").checked=!!at.tamu;$("se-apk").checked=!!at.wajib_apk;$("se-tambah").value=at.menit_tambah??10;
   document.querySelector(`[name=se-akses][value=${at.tanpa_kode?"tanpa":"kode"}]`).checked=true;document.querySelector("[name=se-kapan][value=kini]").checked=true;document.querySelector(`[name=se-pemb][value=${at.pembahasan?"ya":"tidak"}]`).checked=true;$("se-mulai").value="";$("se-akhir").value="";aturMulai();
   $("se-cari").value="";SE_PAKET=kode||"";$("se-durasi").value="";renderPaketSesi();pilihPaketSesi(SE_PAKET);
   $("se-form").scrollIntoView({behavior:"smooth"});
@@ -1946,7 +1962,7 @@ async function kirimSesi(){const p=PAKETS.find(x=>x.kode===SE_PAKET),msg=$("se-f
   if(seJadwal()&&menit<5){msg.innerHTML='<span class="pill bad">Jam sampai harus paling sedikit 5 menit sesudah jam mulai</span>';return}
   if(seJadwal()&&menit>20160){msg.innerHTML='<span class="pill bad">Sesi paling lama 14 hari</span>';return}
   if(tanpa&&ps.mode==="semua"){msg.innerHTML='<span class="pill bad">Tanpa kode akses hanya untuk kelas atau siswa tertentu. Pilih kelas pesertanya.</span>';return}
-  const atur={tanpa_kode:tanpa,pembahasan:document.querySelector("[name=se-pemb]:checked").value==="ya",tamu:$("se-tamu").checked,maks_keluar:Math.max(0,parseInt($("se-maks").value||"0",10)),toleransi_keluar:Math.max(0,parseInt($("se-tol").value||"0",10)),lama_keluar:Math.min(600,Math.max(0,parseInt($("se-lama").value||"0",10))),kode_buka:$("se-buka").value.trim().toUpperCase()};
+  const atur={tanpa_kode:tanpa,pembahasan:document.querySelector("[name=se-pemb]:checked").value==="ya",tamu:$("se-tamu").checked,maks_keluar:Math.max(0,parseInt($("se-maks").value||"0",10)),toleransi_keluar:Math.max(0,parseInt($("se-tol").value||"0",10)),lama_keluar:Math.min(600,Math.max(0,parseInt($("se-lama").value||"0",10))),kode_buka:$("se-buka").value.trim().toUpperCase(),wajib_apk:$("se-apk").checked};
   $("btn-se-buka").disabled=true;msg.textContent=mulai?"Menjadwalkan…":"Membuka…";
   try{const s=await rpc("tka_sesi_buka",{p_pin:PIN,p_ujian:p.kode,p_peserta:ps,p_durasi:d,p_menit:menit,p_atur:atur,...(mulai?{p_mulai:mulai.toISOString()}:{})});
     GURU.atur={...atur,menit_tambah:mulai?(GURU.atur||{}).menit_tambah??t:t};p.aktif=true;$("se-form").classList.add("hidden");msg.textContent="";toast(s.terjadwal?"Dijadwalkan mulai "+tglJam(s.mulai):s.tanpa_kode?"Dibuka — siswa cukup mengetik NISN":"Dibuka — kode "+kodeTampil(s.kode));await muatSesi(true);tampilLayar(s)}
@@ -1975,7 +1991,7 @@ function pasangSesi(){
     const kp=e.target.closest("[data-kumpul]");if(kp){tanyaKumpul("Kumpulkan jawaban di sesi ini?","<p>Hanya siswa yang waktunya sudah habis lebih dari 2 menit dan belum mengirim.</p>",0).then(ya=>{if(!ya)return;kp.disabled=true;
       rpc("tka_kumpulkan_simpanan",{p_pin:PIN,p_id:id}).then(r=>{toast(`${r.dikumpulkan} dikumpulkan${r.belum_habis?`, ${r.belum_habis} belum habis waktunya`:""}${r.gagal?`, ${r.gagal} gagal`:""}`);muatPantau(id,true)}).catch(er=>{kp.disabled=false;toast("Gagal: "+er.message)})});return}
     const b=e.target.closest("button[data-a]");if(b)aksiSesi(id,b.dataset.a,b)});
-  d.addEventListener("input",e=>{const w=e.target.closest("[data-aw]");if(w)SE_AWAS_DRAFT[w.dataset.aw]=w.value});
+  d.addEventListener("input",e=>{const w=e.target.closest("[data-aw]");if(w)SE_AWAS_DRAFT[w.dataset.aw]=w.type==="checkbox"?w.checked:w.value});
   d.addEventListener("input",e=>{const i=e.target.closest("[data-menit]"),k=i&&i.closest("[data-sesi]");if(k)SE_MENIT[+k.dataset.sesi]=i.value});
   d.addEventListener("keydown",e=>{const i=e.target.closest("[data-menit]");if(i&&e.key==="Enter"){e.preventDefault();const w=i.closest(".se-menit");if(w)w.querySelector("button").click()}});
   d.addEventListener("change",e=>{const c=e.target.closest("input[data-a]");if(!c)return;const k=c.closest("[data-sesi]");if(k)aksiSesi(+k.dataset.sesi,c.dataset.a,c)})}
@@ -2176,13 +2192,13 @@ window.addEventListener("DOMContentLoaded",()=>{
     $("btn-start").disabled=true;
     try{
       if(MODE==="siswa"){const nisn=$("nisn").value.replace(/\s+/g,"").toUpperCase();if(!nisn){galatMasuk("Isi NISN (atau nomor peserta untuk Asesmen Bersama) dahulu.");$("nisn").focus();return}
-        const c=await rpc("tka_cek_masuk",{p_nisn:nisn,p_kode_akses:kode});PENDING={nisn,kode};
+        const c=await rpc("tka_cek_masuk",{p_nisn:nisn,p_kode_akses:kode,...await apkTanda(nisn)});PENDING={nisn,kode};
         const box=$("login-info");box.classList.remove("hidden");box.style.background="var(--good-soft)";box.style.color="var(--good)";
         aturJenis(c.jenis);box.classList.toggle("jenis-tes",!!JENIS[c.jenis]);const L=c.lanjut;
         box.innerHTML=(JENIS[c.jenis]?`<span class="uj-jenis">${JENIS[c.jenis]}</span><br>`:"")+`<b>Apakah ini kamu?</b><div class="konfirm"><span class="nm">${esc(c.nama)}</span><span>Kelas <b>${esc(c.kelas)}</b> · ${c.pas&&c.pas.no_peserta?`No. peserta <b>${esc(c.pas.no_peserta)}</b>`:`NISN ${esc(c.nisn)}`}</span>`+
           `<div class="uj"><b>${esc(c.ujian.judul)}</b><br>${c.kemajuan?`Kelompok <b>${esc(c.kelompok_md||"")}</b> · paket dipilih otomatis sesuai kelompokmu<br>`:""}${L?`<b>Kamu melanjutkan tes ini</b> · ${L.n_jawab} jawaban tersimpan · sisa sekitar ${L.menit} menit<br>`:""}${[c.ujian.mapel,c.ujian.n_soal+" soal","waktu "+c.ujian.menit+" menit"].filter(Boolean).map(esc).join(" · ")}${c.pas?`<br>Ruang <b>${esc(c.pas.ruang)}</b> · Sesi ${esc(c.pas.sesi)}${c.pas.berantai?" (susulan berantai)":""} · ${esc(c.pas.mapel||"")} · soal terbuka pukul <b>${jamWIB(c.pas.mulai_soal)}</b> WIB`:""}</div></div>`+
           `<div class="row"><button id="btn-ya" class="grow">Ya, benar — mulai mengerjakan</button><button id="btn-bukan" class="ghost">Bukan saya</button></div>`;
-        $("btn-ya").onclick=async()=>{const b=$("btn-ya");b.disabled=true;try{mulaiUjian(await rpc("tka_masuk",{p_nisn:PENDING.nisn,p_kode_akses:PENDING.kode}))}catch(e){galatMasuk(e.message)}finally{b.disabled=false}};
+        $("btn-ya").onclick=async()=>{const b=$("btn-ya");b.disabled=true;try{mulaiUjian(await rpc("tka_masuk",{p_nisn:PENDING.nisn,p_kode_akses:PENDING.kode,...await apkTanda(PENDING.nisn)}))}catch(e){galatMasuk(e.message)}finally{b.disabled=false}};
         $("btn-bukan").onclick=()=>{PENDING=null;box.classList.add("hidden");aturJenis("");$("nisn").value="";$("nisn").focus();toast("Periksa kembali NISN atau nomor pesertamu, atau minta bantuan guru")};
         box.scrollIntoView({behavior:"smooth"})}
       else{const n=$("nama").value.trim(),kl=$("kelas").value.trim();if(n.length<3||!kl){galatMasuk("Isi nama lengkap dan kelas dahulu.");return}

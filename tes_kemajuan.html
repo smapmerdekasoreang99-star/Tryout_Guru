@@ -104,6 +104,9 @@ const galat = (id, pesan) => { const el = $(id); el.textContent = pesan; el.clas
 // Ujian lain yang belum selesai di perangkat ini akan didahulukan index.html; minta diselesaikan dulu.
 function ujianTerbuka() { try { const s = JSON.parse(localStorage.getItem(KUNCI_SESI) || "null"); return s && s.pk && !s.submitted && s.deadline > Date.now() ? s : null; } catch (e) { return null; } }
 
+/* Wajib Aplikasi Siswa (11 Des 2026): tanda tangan APK >= 0.7 atas NISN, diperiksa server bila sesi diatur wajib. */
+async function apkTanda(isian) { const A = window.MerdekaApp; if (!A || typeof A.tandaTangan !== "function") return {};
+  try { const t = await rpc("apk_waktu", {}); const s = A.tandaTangan(isian, String(t)); return s ? { p_apk: s } : {}; } catch (e) { return {}; } }
 let NISN = "";
 $("btn-cek").onclick = async () => {
   galat("galat", "");
@@ -111,7 +114,7 @@ $("btn-cek").onclick = async () => {
   if (!n) { galat("galat", "Isi NISN dahulu."); $("nisn").focus(); return; }
   const b = $("btn-cek"); b.disabled = true; b.textContent = "Memeriksa…";
   try {
-    const c = await rpc("tka_kemajuan_cek", { p_nisn: n });
+    const c = await rpc("tka_kemajuan_cek", { p_nisn: n, ...await apkTanda(n) });
     NISN = n;
     $("k-nama").textContent = c.nama;
     $("k-sub").textContent = `Kelas ${c.kelas} · kelompok ${c.kelompok_md} · NISN ${c.nisn}`;
@@ -145,7 +148,7 @@ $("btn-mulai").onclick = async () => {
   const b = $("btn-mulai"), teks = b.textContent; b.disabled = true; b.textContent = "Membuka soal…";
   try {
     // Server memindahkan pengerjaan yang belum selesai ke HP/browser ini (yang lama berhenti); jawaban tersimpan ikut.
-    const m = await rpc("tka_kemajuan_masuk", { p_nisn: NISN });
+    const m = await rpc("tka_kemajuan_masuk", { p_nisn: NISN, ...await apkTanda(NISN) });
     localStorage.setItem(KUNCI_TUNGGU, JSON.stringify({ token: m.token, kemajuan: true }));
     location.href = "index.html";
   } catch (e) { galat("galat2", e.message); b.disabled = false; b.textContent = teks; }

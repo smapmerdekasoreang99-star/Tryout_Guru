@@ -345,6 +345,8 @@ tr.sorot td{background:var(--emas-muda)!important}
         <fieldset><legend>Kode</legend>
           <label class="f">Cakupan kode akses<select id="at-lingkup"><option value="ruang">Per ruang (paling ketat)</option><option value="mapel">Per mapel</option><option value="tingkat">Per angkatan (10/11/12)</option><option value="semua">Satu kode untuk semua</option></select></label>
           <label class="f">Kode buka kunci (kosong = PIN pengawas)<input type="text" id="at-kode" autocomplete="off"></label></fieldset>
+        <fieldset><legend>Aplikasi Siswa</legend>
+          <label class="pilih-al" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="at-apk" style="margin-top:4px"><span><b>Wajib Aplikasi Siswa</b><br><span class="small muted">Siswa hanya bisa masuk dari Aplikasi Siswa (APK Android). Siswa iPhone/laptop belum bisa masuk bila ini menyala. Berlaku untuk siswa yang masuk sesudah disimpan.</span></span></label></fieldset>
         <fieldset><legend>Susulan berantai</legend>
           <label class="f">Hitung mundur antar mapel (menit)<input type="number" id="at-istirahat" min="0" max="30"></label>
           <p class="small muted at-ket" id="at-istirahat-ket"></p></fieldset>
@@ -708,7 +710,7 @@ async function gRingkas(){
     ["terbit","Terbit",draf()?"Belum":"Sudah",draf()?"periksa lalu terbitkan":"siswa masuk sesuai jadwal",draf()?0:2]];
   $("r-langkah").innerHTML=L.map(([t,j,v,k,st,p],i)=>`<button type="button" class="lk ${st===2?"ok":st===1?"sebagian":""}" data-ke="${t}"><span class="a"><span class="bul">${st===2?"✓":i+1}</span>${j}</span><span class="v">${v}</span><span class="k">${k}</span>${p===undefined?"":`<span class="jalur"><i style="width:${Math.round(p*100)}%"></i></span>`}</button>`).join("");
   document.querySelectorAll("#r-langkah .lk").forEach(b=>b.onclick=()=>{if(b.dataset.ke==="terbit")return $("r-terbit").scrollIntoView({behavior:"smooth",block:"center"});TAB=b.dataset.ke;gambar();window.scrollTo(0,0)});
-  $("at-pintu").value=at.pintu_menit;$("at-terlambat").value=at.terlambat_menit;$("at-maks").value=at.maks_keluar;$("at-tol").value=at.toleransi_keluar;$("at-lama").value=at.lama_keluar??10;$("at-kode").value=at.kode_buka||"";
+  $("at-pintu").value=at.pintu_menit;$("at-terlambat").value=at.terlambat_menit;$("at-maks").value=at.maks_keluar;$("at-tol").value=at.toleransi_keluar;$("at-lama").value=at.lama_keluar??10;$("at-kode").value=at.kode_buka||"";$("at-apk").checked=!!at.wajib_apk;
   // 8 Des 2026 malam (keputusan user): istirahat dikunci saat susulan berantai dibuat; selama masih ada yang belum berakhir, isian tidak aktif
   {const brJ=A.sesi.filter(x=>x.rantai&&x.rantai===x.id&&!x.batal&&Date.parse(x.akhir)>Date.now()),ki=$("at-istirahat");ki.value=at.istirahat_menit??10;ki.disabled=brJ.length>0;
    $("at-istirahat-ket").innerHTML=brJ.length?`<b>Terkunci</b> selama susulan berantai ${brJ.map(x=>esc(tglPendek(x.hari))+" "+jam(x.mulai)).join(", ")} belum berakhir. Nilai lain diisi di formulir saat membuat susulan berantai baru.`
@@ -742,7 +744,7 @@ async function batalTerbit(){
   if(!await tanya("Batal terbit?","Kode akses dan sesi ujian PAS ini dihapus, asesmen kembali menjadi draf. Hanya bisa bila belum ada siswa yang masuk.","Batal terbit"))return;
   try{await rpc("asm_batal_terbit",{p_pin:PIN,p_id:A.asesmen.id});toast("Kembali menjadi draf");muatUlang()}catch(e){toast(e.message,6000)}}
 $("btn-atur").onclick=async()=>{const n=id=>Math.max(0,parseInt($(id).value||"0",10));
-  try{await rpc("asm_simpan",{p_pin:PIN,p_id:A.asesmen.id,p_nama:"",p_atur:{pintu_menit:n("at-pintu"),terlambat_menit:n("at-terlambat"),maks_keluar:n("at-maks"),toleransi_keluar:n("at-tol"),lama_keluar:Math.min(120,n("at-lama")),kode_buka:$("at-kode").value.trim(),...($("at-istirahat").disabled?{}:{istirahat_menit:Math.min(30,n("at-istirahat"))}),...(draf()?{lingkup_kode:$("at-lingkup").value}:{})}});
+  try{await rpc("asm_simpan",{p_pin:PIN,p_id:A.asesmen.id,p_nama:"",p_atur:{pintu_menit:n("at-pintu"),terlambat_menit:n("at-terlambat"),maks_keluar:n("at-maks"),toleransi_keluar:n("at-tol"),lama_keluar:Math.min(120,n("at-lama")),kode_buka:$("at-kode").value.trim(),wajib_apk:$("at-apk").checked,...($("at-istirahat").disabled?{}:{istirahat_menit:Math.min(30,n("at-istirahat"))}),...(draf()?{lingkup_kode:$("at-lingkup").value}:{})}});
     toast("Aturan tersimpan"+(draf()?"":". Pintu masuk (dibuka/ditutup) langsung berlaku untuk semua sesi; aturan keluar halaman & kode buka berlaku untuk sesi yang disiapkan sesudah ini."),8000);muatUlang()}catch(e){toast(e.message)}};
 
 /* ---------------- Excel: baca ---------------- */
