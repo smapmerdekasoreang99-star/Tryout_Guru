@@ -84,8 +84,8 @@ tr.perlu td{background:var(--bad-soft)}
 <header class="top"><img src="assets/logo.png" alt=""><div><div class="t">Kontrol Pelaksanaan</div><div class="sub" id="h-sub">Asesmen Merdeka — pengawas</div></div>
   <div class="kanan"><button id="btn-ganti" class="hidden">Ganti ruang</button><a href="Panduan_Asesmen_Bersama.pdf" target="_blank" rel="noopener" title="Panduan operator & pengawas (PDF)">📘 Panduan</a><a href="index.html?guru">Menu utama</a></div></header>
 <div class="wrap">
-  <div class="card" id="kartu-pin"><div class="row"><input type="password" id="pin" placeholder="PIN pengawas / operator" autocomplete="off" style="flex:1"><button id="btn-pin">Masuk</button></div>
-    <p class="small muted" id="pin-pesan" style="margin-top:6px">Masukkan PIN pengawas. Layar ini menampilkan kode akses ruang dan keadaan setiap siswa.</p></div>
+  <div class="card" id="kartu-pin"><div class="row"><input type="password" id="pin" placeholder="PIN pribadi guru / PIN pengawas" autocomplete="off" style="flex:1"><button id="btn-pin">Masuk</button></div>
+    <p class="small muted" id="pin-pesan" style="margin-top:6px">Masukkan <b>PIN pribadi guru</b> Anda (dari operator) atau PIN pengawas. Dengan PIN pribadi, nama Anda tercatat sebagai pengawas ruang dan tampil di Pantau operator. Layar ini menampilkan kode akses ruang dan keadaan setiap siswa.</p></div>
 
   <section id="v-pilih" class="hidden">
     <div class="card"><h2 id="p-judul">Pilih ruang</h2><p class="small muted" id="p-ket" style="margin:4px 0 8px"></p><div class="ringkas-pilih" id="p-ringkas"></div><div class="pilih" id="p-ruang"></div></div>
@@ -99,6 +99,7 @@ tr.perlu td{background:var(--bad-soft)}
         <div class="row" style="justify-content:space-between"><div><div class="small muted" id="l-asesmen"></div><h2 id="l-ruang"></h2></div><span class="pill" id="l-tahap"></span></div>
         <div class="jam-besar" id="l-jam">—</div>
         <div class="small" id="l-ket"></div>
+        <div class="small" id="l-pengawas" style="margin-top:2px"></div>
         <div class="angka" id="l-angka"></div>
         <div class="row" style="margin-top:4px">
           <button class="ghost" id="btn-jeda">Jeda ruang</button>
@@ -116,7 +117,7 @@ tr.perlu td{background:var(--bad-soft)}
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>Siswa di ruang ini</h3><span class="small muted" id="l-segar"></span></div>
       <div class="gulir"><table><thead><tr><th>No</th><th>Siswa</th><th>Mapel</th><th>Status</th><th>Terjawab</th><th>Sisa</th><th>Keluar</th><th>Kabar</th><th>Aksi</th></tr></thead><tbody id="l-siswa"></tbody></table></div>
-      <p class="small muted" style="margin-top:8px"><b>Kode buka kunci</b> di HP siswa: PIN pengawas (atau kode buka dari operator) — lalu pilih <b>Buka + ganti soal</b> (utama) atau <b>Buka kunci saja</b>; atau tekan tombol yang sama di sini. <b>Buka + ganti soal</b>: soal yang belum dijawab diganti, jawaban terisi dibekukan. <b>Buka kunci saja</b> hanya bila yakin siswa tidak curang (layar mati sendiri, HP hang). <b>Lepas</b>: siswa pindah HP; jawaban tersimpan ikut. <b>Tidak hadir</b>: otomatis masuk daftar susulan. <b>Tutup</b>: ujian siswa itu diakhiri dan jawaban tersimpan dikirim (untuk kecurangan yang terbukti).</p>
+      <p class="small muted" style="margin-top:8px"><b>Kode buka kunci</b> di HP siswa: PIN pribadi guru atau PIN pengawas (atau kode buka dari operator) — lalu pilih <b>Buka + ganti soal</b> (utama) atau <b>Buka kunci saja</b>; atau tekan tombol yang sama di sini. <b>Buka + ganti soal</b>: soal yang belum dijawab diganti, jawaban terisi dibekukan. <b>Buka kunci saja</b> hanya bila yakin siswa tidak curang (layar mati sendiri, HP hang). <b>Lepas</b>: siswa pindah HP; jawaban tersimpan ikut. <b>Tidak hadir</b>: otomatis masuk daftar susulan. <b>Tutup</b>: ujian siswa itu diakhiri dan jawaban tersimpan dikirim (untuk kecurangan yang terbukti).</p>
     </div>
   </section>
 </div>
@@ -128,7 +129,7 @@ tr.perlu td{background:var(--bad-soft)}
 const SB=(()=>{const c=window.TKA_SUPABASE||{};return c.url&&c.key?c:null})();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),3500)}
+function toast(m,ms){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),ms||3500)}
 async function rpc(fn,args){if(!SB)throw new Error("Server belum diatur (config.js)");
   const r=await fetch(`${SB.url}/rest/v1/rpc/${fn}`,{method:"POST",headers:{"Content-Type":"application/json","apikey":SB.key,.../^eyJ[\w-]*\.[\w-]+\.[\w-]*$/.test(SB.key)?{"Authorization":"Bearer "+SB.key}:{}},body:JSON.stringify(args||{})});
   let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint||j.error))||("HTTP "+r.status));return j}
@@ -144,6 +145,9 @@ const dtkR=d=>{d=+d||0;return d>=60?Math.floor(d/60)+"m "+String(d%60).padStart(
 const URUT_ST=["terkunci","diam","keluar","belum","tunggu","kerja","kirim","selesai","antre","kurang_waktu","ditutup","ditahan","tidak_hadir"];
 
 let PIN="",PERAN="",AS=null,RUANG="",DATA=null,OFF=0,T=null,DETIK=null,QR_KODE="";
+// 11 Des 2026: nama pengawas ruang (guru dengan PIN pribadi / "PIN pengawas") dari asm_ruang_sesi.pengawas {id:{nama,kabar}}; aktif = kabar < 3 menit
+const namaPgw=(o,kini)=>Object.values(o||{}).filter(x=>x&&x.nama).sort((a,b)=>Date.parse(b.kabar)-Date.parse(a.kabar)).map(x=>({nama:x.nama,kabar:x.kabar,aktif:kini-Date.parse(x.kabar)<180000}));
+const laluR=t=>{const m=Math.max(0,Math.round((Date.now()+OFF-Date.parse(t))/60000));return m<60?m+" mnt lalu":"pukul "+new Date(t).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}).replace(":",".")};
 const sp=new URLSearchParams(location.search);
 
 async function masuk(pin){$("pin-pesan").textContent="Memeriksa PIN…";
@@ -196,7 +200,7 @@ function gambarPilih(){const P=PILIH,s=P&&P.sesi,kini=Date.now()+OFF;
     const pgOk=R&&R.pengawas_kabar&&kini-Date.parse(R.pengawas_kabar)<180000;
     const kk=ada?[`<span>${L.length} siswa</span>`,sls?`<span>Selesai ${sls}</span>`:"",h.tidak_hadir?`<span>Tidak hadir ${h.tidak_hadir}</span>`:"",h.ditahan?`<span>Ditahan ${h.ditahan}</span>`:"",
       h.diam?`<span class="awas">${h.diam} tidak aktif</span>`:"",h.keluar?`<span class="awas">${h.keluar} keluar halaman</span>`:"",R.tambah?`<span>+${R.tambah} mnt</span>`:"",
-      `<span><i class="ttk ${pgOk?"ok":""}"></i>${pgOk?"pengawas terhubung":"layar pengawas belum terbuka"}</span>`].join(""):"";
+      `<span><i class="ttk ${pgOk?"ok":""}"></i>${(()=>{const N=namaPgw(R.pengawas,kini).filter(x=>x.aktif).map(x=>esc(x.nama));return pgOk?(N.length?"pengawas: "+N.join(", "):"pengawas terhubung"):"layar pengawas belum terbuka"})()}</span>`].join(""):"";
     return`<button class="kr ${kls}" data-r="${esc(r.kode)}" aria-label="Ruang ${esc(r.kode)}${ada?`: ${b} belum masuk, ${k} ${sebelum?"sudah masuk":"mengerjakan"}, ${t} terkunci`:""}">
       <span class="kh"><span><span class="kode">${esc(r.kode)}</span>${r.nama?`<span class="nm" style="display:block">${esc(r.nama)}</span>`:""}</span>${lb?`<span class="lb">${esc(lb)}</span>`:""}</span>
       ${ada?`<span class="tiga"><span class="v-belum${kosong(b)}"><b>${b}</b><span class="a">Belum masuk</span></span><span class="v-kerja${kosong(k)}"><b>${k}</b><span class="a">${sebelum?"Sudah masuk":"Mengerjakan"}</span></span><span class="v-kunci${kosong(t)}"><b>${t}</b><span class="a">Terkunci</span></span></span>
@@ -234,6 +238,9 @@ function gambarKabar(){const n=sesiLanjut(),el=$("l-kabar"),kunci=n?DATA.sesi.id
   el.querySelector("button").onclick=()=>pilihSesi(n.id)}
 async function muat(){const no=++NO_MUAT,ru=RUANG,tuju=SESI_PILIH||SESI_AUTO;
   try{const r=await rpc("asm_ruang_layar",{p_pin:PIN,p_asesmen:AS.id,p_ruang:ru,p_sesi:tuju});if(no!==NO_MUAT||ru!==RUANG)return;   // jawaban lama diabaikan
+    // 11 Des 2026: guru (PIN pribadi) terikat ke ruang pertama yang dibukanya pada sesi ini → kembali ke ruangnya
+    if(r.terikat){toast(`Anda pengawas Ruang ${r.terikat} pada sesi ini. Bila salah ruang: tekan Ganti ruang, minta operator menekan "Lepas" pada nama Anda di Pantau, lalu pilih ruang yang benar.`,9000);
+      if(AS.ruang.some(x=>x.kode===r.terikat))bukaRuang(r.terikat);else pilihRuang();return}
     OFF=Date.parse(r.sekarang)-Date.now();DATA=r;gambar();gambarSesi();if(!$("penuh").classList.contains("hidden"))isiPenuh();cekPindah();
     if(Date.now()-HARI_T>300000)muatHari()}
   catch(e){if(no!==NO_MUAT)return;
@@ -252,6 +259,7 @@ $("l-siswa").addEventListener("pointerdown",e=>{const tr=e.target.closest("tr[da
 function gambar(){const r=DATA;$("l-asesmen").textContent=r.asesmen?r.asesmen.nama:AS.nama;
   $("l-ruang").textContent="Ruang "+r.ruang+(r.ruang_nama?" · "+r.ruang_nama:"")+(r.sesi?" · "+namaSesi(r.sesi):"");
   $("l-segar").textContent="Diperbarui "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  {const L=namaPgw(r.pengawas,Date.now()+OFF);$("l-pengawas").innerHTML=L.length?"Pengawas ruang ini: "+L.map(x=>x.aktif?`<b>${esc(x.nama)}</b>`:`${esc(x.nama)} <span class="muted">(${laluR(x.kabar)})</span>`).join(", ")+(PERAN==="guru"&&r.sesi?' <span class="muted">· Anda terikat ke ruang ini selama sesi ini. Salah ruang: tekan <b>Ganti ruang</b>, minta operator menekan <b>Lepas</b> pada nama Anda di Pantau, lalu pilih ruang yang benar.</span>':""):""}
   if(!r.sesi){$("l-tahap").textContent="Tidak ada sesi";$("l-jam").textContent="—";$("l-ket").innerHTML=r.berikut&&r.berikut.length?"Sesi berikutnya: "+r.berikut.map(s=>`${new Date(s.mulai).toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Jakarta"})} Sesi ${s.ke} ${jam(s.mulai)}`).join(" · "):"Tidak ada sesi lagi untuk ruang ini.";
     $("l-kode").textContent="— — —";$("l-qr").classList.add("hidden");$("l-siswa").innerHTML="";$("l-angka").innerHTML="";return}
   $("l-tahap").className="pill "+(r.jeda?"p-terkunci":"p-kerja");

@@ -10,7 +10,7 @@ module.exports = ({ H1, H2, H3, P, UL, OL, TB, KOTAK }) => [
   H2("Siapa memakai apa"),
   TB(["Peran", "PIN", "Halaman", "Tugas"], [
     ["**Kurikulum / operator**", "PIN kurikulum atau PIN operator", "**Menu utama → Asesmen Bersama**", "Membuat asesmen, mengunggah peserta & jadwal, memasang paket, menerbitkan, mencetak kartu/kode, memantau semua ruang, membuat susulan, membaca hasil."],
-    ["**Pengawas ruang**", "PIN pengawas", "**Menu utama → Kontrol Pelaksanaan**", "Menampilkan kode akses untuk ruangnya, memantau siswa di ruangnya, membuka kunci, jeda, pesan, menandai tidak hadir."],
+    ["**Pengawas ruang**", "**PIN pribadi guru** (dianjurkan: nama tampil di Pantau) atau PIN pengawas", "**Menu utama → Kontrol Pelaksanaan**", "Menampilkan kode akses untuk ruangnya, memantau siswa di ruangnya, membuka kunci, jeda, pesan, menandai tidak hadir."],
     ["**Guru mapel**", "PIN guru", "Pustaka Paket", "Menyusun dan mengunggah paket soal mapelnya. Paket dipasang operator di Folder Soal."],
     ["**Siswa**", "—", "Halaman siswa (alamat biasa)", "Masuk dengan **nomor peserta + kode akses** (atau pindai QR di layar pengawas). Nomor peserta tertulis di kartu peserta."],
   ], [1.5, 1.1, 1.9, 3.5]),
@@ -149,6 +149,7 @@ module.exports = ({ H1, H2, H3, P, UL, OL, TB, KOTAK }) => [
     "**Pesan ke layar ruang ini** — tampil di HP siswa dalam ±30 detik.",
     "**Pindah ruang** — memindahkan siswa ke ruang lain di sesi yang sama (pada cakupan per ruang, siswa memakai kode ruang barunya).",
     "**Buka layar ruang ↗** — membuka Kontrol Pelaksanaan ruang itu di tab baru (cadangan bila pengawas kesulitan).",
+    "**Pengawas: nama guru + Lepas** — guru yang mengawasi dengan PIN pribadi tampil namanya (tebal = layar terhubung). **Lepas** dipakai bila guru salah memilih ruang: minta guru menekan **Ganti ruang** dahulu, lalu tekan Lepas; guru kemudian memilih ruang yang benar.",
     "**Reset** (siswa Selesai) — menghapus hasil sesi ini agar siswa bisa mengerjakan ulang (mis. tak sengaja menekan Kumpulkan). **Jawaban lamanya dimuat lagi**. Bila sesinya sudah berakhir, aplikasi menawarkan **Jadwalkan susulan** untuk siswa itu. Tercatat di jejak.",
     "**Batalkan** pada siswa **Ditahan** — membuka tahanan (tugas sudah diselesaikan): siswa langsung boleh masuk walau pintu sudah ditutup, dan **tidak ditahan lagi di sesi-sesi berikutnya**."),
   KOTAK("info", "Status ditahan: Tahan dan Batalkan berlaku ke sesi-sesi berikutnya",
@@ -234,8 +235,8 @@ module.exports = ({ H1, H2, H3, P, UL, OL, TB, KOTAK }) => [
   /* ============================ 6 ============================ */
   H1("Untuk Pengawas Ruang"),
   H2("Sebelum siswa masuk"),
-  OL("Buka Asesmen Merdeka di laptop/HP ruang, ketuk **Masuk guru / pengawas**, ketik **PIN pengawas**.",
-    "Pilih **Kontrol Pelaksanaan**, lalu ketuk **ruang Anda**. Ruang diingat di perangkat ini; **Ganti ruang** di pojok kanan atas bila salah.",
+  OL("Buka Asesmen Merdeka di laptop/HP ruang, ketuk **Masuk guru / pengawas**, ketik **PIN pribadi guru** Anda (dari operator; semua guru punya, termasuk yang tidak mengajar Matematika Dasar). Masuk lewat **Asesmen Merdeka**, bukan halaman guru Matematika Dasar. Nama Anda tampil sebagai pengawas ruang di Pantau operator dan tercatat di jejak tindakan. PIN pengawas bersama tetap bisa dipakai, tetapi tanpa nama. Ubin **Kontrol Pelaksanaan** muncul di menu guru selama ada asesmen bersama yang terbit.",
+    "Pilih **Kontrol Pelaksanaan**, lalu ketuk **ruang Anda**. Ruang diingat di perangkat ini. Dengan PIN pribadi, Anda **terikat ke ruang itu selama sesi berjalan**: membuka ruang lain akan dikembalikan ke ruang Anda, dan tindakan hanya berlaku untuk siswa ruang Anda. **Salah ruang:** tekan **Ganti ruang**, minta operator menekan **Lepas** pada nama Anda (Pantau → kotak ruang), lalu pilih ruang yang benar. Sesi berikutnya Anda bebas memilih ruang lagi.",
     "Biarkan layar terbuka sepanjang sesi. Layar memperbarui diri tiap 15 detik dan memberi tahu operator bahwa ruang Anda **terhubung**.",
     "Saat kode tampil, tekan **Tampilkan layar penuh** (atau ketuk QR) dan arahkan ke siswa / proyektor, atau tulis di papan. **Tutup** mengembalikan layar biasa.",
     "Pada cakupan **per mapel / per angkatan**, layar bisa menampilkan **beberapa kode berlabel** (mis. *Matematika · 12 siswa*) tanpa QR. Tulis semuanya di papan beserta labelnya."),
@@ -244,7 +245,7 @@ module.exports = ({ H1, H2, H3, P, UL, OL, TB, KOTAK }) => [
   H2("Membaca layar"),
   P("Bagian atas menampilkan tahap (**Belum dibuka · Pintu dibuka · Berjalan · DIJEDA · Selesai**), jam hitung mundur besar, keterangan jam penting, dan jumlah siswa per status. Di bawahnya tabel siswa ruang Anda, diurutkan dari yang paling perlu ditangani."),
   TB(["Status", "Artinya", "Yang dilakukan"], [
-    ["**Terkunci**", "Keluar halaman melebihi batas.", "Datangi siswa. Ketik PIN pengawas (atau kode buka) di HP-nya, atau tekan **Buka kunci** di layar Anda."],
+    ["**Terkunci**", "Keluar halaman melebihi batas.", "Datangi siswa. Ketik PIN pribadi Anda atau PIN pengawas (atau kode buka) di HP-nya, atau tekan **Buka kunci** di layar Anda."],
     ["**Tidak aktif**", "HP tidak memberi kabar beberapa menit (layar mati, sinyal, baterai).", "Cek HP siswa. Jawaban yang tersimpan aman di server."],
     ["**Keluar halaman**", "Sedang/baru saja meninggalkan halaman ujian.", "Tegur; kolom Keluar menunjukkan jumlahnya."],
     ["**Belum masuk**", "Belum memasukkan nomor peserta + kode.", "Setelah pintu ditutup: **Buka akses** (terlambat) atau **Tidak hadir**."],
