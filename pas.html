@@ -1263,6 +1263,7 @@ const tombolSiswa=x=>{const ak=[];if(x.status==="terkunci")ak.push(`<button clas
       if(["selesai","ditutup"].includes(x.status))ak.push(`<button class="ghost mini" data-la="hasil" data-n="${x.nisn}" title="Buka Hasil Siswa paket milik siswa ini">Lihat hasil</button>`);
       // 9 Des 2026: Reset hanya untuk hasil sesi ini; nilai dari sesi lain di-reset dari Pantau sesi asalnya
       if(["selesai","ditutup"].includes(x.status)&&!x.hasil_lain)ak.push(`<button class="ghost mini" data-la="reset" data-n="${x.nisn}" title="Hapus hasil sesi ini agar siswa bisa mengerjakan ulang (misalnya tak sengaja menekan Kumpulkan)">Reset</button>`);
+  ak.push(`<span data-seb="${esc(x.nisn)}" data-seb-nama="${esc(x.nama)}"></span>`);   // 14 Des 2026: "Izinkan tutup" bila laptopnya memakai Safe Exam Browser
   return ak.join("")};
 /* 7 Des 2026 (kasus layar kosong ASAS Senin): Lihat hasil → tab Hasil Siswa pada paket milik siswa (mapel/tingkatnya), baris siswa disorot */
 let H_SOROT=null,PT_BALIK=null;
@@ -1771,5 +1772,8 @@ $("btn-kode-xlsx").onclick=e=>jalankanUnduh(e.target,async()=>{
     kolom:[{t:"Tanggal",w:12},{t:"Sesi",w:7},{t:"Jam",w:14},{t:"Ruang",w:9},{t:"Nama ruang",w:22},{t:"Kode akses",w:13,tebal:true}],baris,beku:1,melintang:false,
     catatan:["Simpan berkas ini baik-baik. Kode yang sama tampil otomatis di layar pengawas 10 menit sebelum soal terbuka."]}]});return nama});
 </script>
+<script src="/aplikasi-siswa/seb/izin.js?v=1"></script>
+<script>/* Tombol "Izinkan tutup" bagi siswa yang memakai Safe Exam Browser (14 Des 2026) */
+window.SebIzin && SebIzin.pasang({ app: "tka", rpc, pin: () => PIN, toast, kelas: "ghost mini" });</script>
 </body>
 </html>

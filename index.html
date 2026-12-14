@@ -1313,6 +1313,19 @@ function tampilPeringatan(d,sekejap,jenis,alasan){const b=batasKeluar(),n=S.kelu
    11 Des 2026 (sesudah ASAS & susulan, permintaan user): berlaku juga untuk Asesmen Bersama, Tryout Umum, dan Tes Kemajuan,
    dengan aturan yang sama — penguncian APK hanya bila "keluar lebih lama … langsung dikunci" sesi itu > 0. Rencana: RENCANA_APK_UJIAN.md. */
 const APK=window.MerdekaApp||null;let APK_AKTIF=false;
+/* Menutup Safe Exam Browser atas izin pengawas dan tombol "Tutup aplikasi" di layar masuk (14 Des 2026, permintaan user).
+   Rincian di beranda/aplikasi-siswa/seb/tutup.js; hanya dimuat di Safe Exam Browser. */
+if(diSEB()){const sk=document.createElement("script");sk.src="/aplikasi-siswa/seb/tutup.js?v=1";
+  const belumKirim=()=>!!(S&&S.pk&&S.token&&!S.saved&&!S.ujicoba),tunggu=()=>!!((lsGet(KUNCI_TUNGGU,null)||{}).token);
+  sk.onload=()=>SebTutup.pasang({app:"tka",rpc,token:()=>belumKirim()?S.token:((lsGet(KUNCI_TUNGGU,null)||{}).token||""),kerja:()=>belumKirim()||tunggu(),perluKumpul:belumKirim,
+    kosong:()=>S&&S.order&&!S.submitted?S.order.filter(i=>!complete(i)).length:0,
+    masuk:()=>V_KINI===""||V_KINI==="v-start"?document.querySelector("#v-start .card.form"):null,
+    // tanpa tunda acak: satu siswa saja; gagal = jawaban tetap di laptop dan aplikasi tidak ditutup
+    async kumpul(){if(!S||S.saved)return;S.segera=true;PK=PK||S.pk;hentiAlarm();
+      if(!S.submitted)await submit(true,"Mengirim jawaban…");else if(!KIRIM_ON)await kirim();
+      for(let i=0;i<120&&KIRIM_ON;i++)await new Promise(r=>setTimeout(r,500));
+      if(S&&!S.saved)throw new Error("Periksa internet laptop ini.")}});
+  document.head.append(sk)}
 const perluAPK=()=>!!(APK&&S&&S.token&&!S.submitted&&!S.ujicoba&&V_KINI==="v-exam"&&lamaKeluar()>0);
 function aturAPK(){if(!APK)return;const p=perluAPK();if(p===APK_AKTIF)return;APK_AKTIF=p;
   try{if(p){APK_TENANG=Date.now()+6000;APK.mulaiUjian()}else APK.selesaiUjian()}catch(e){}}
@@ -1342,7 +1355,7 @@ async function submit(auto,pesan){if(S.submitted)return;const kurang=S.order.fil
   // pengumpulan otomatis serentak (waktu habis / sesi ditutup) disebar dalam 60 detik agar server tidak dibanjiri
   // (uji beban 11 Okt 2026: 226 siswa dalam 30 detik membuat server tersendat; 60 detik + percobaan ulang tetap < kelonggaran 2 menit)
   if(auto&&S.kemajuan)pesan=`Waktu ${tesNama()} habis — jawabanmu dikunci dan sedang dikirim ke server. Jangan tutup halaman ini…`;
-  if(auto){const tunda=Math.floor(Math.random()*60000);$("r-save").innerHTML=`<span class="pill warn">${esc(pesan||"Waktu habis — jawaban dikunci, mengirim dalam beberapa detik…")}</span>`;await new Promise(r=>setTimeout(r,tunda))}
+  if(auto&&!S.segera){const tunda=Math.floor(Math.random()*60000);$("r-save").innerHTML=`<span class="pill warn">${esc(pesan||"Waktu habis — jawaban dikunci, mengirim dalam beberapa detik…")}</span>`;await new Promise(r=>setTimeout(r,tunda));if(!S||S.saved)return}
   await kirim()}
 /* Tes kemajuan Matdas (1 Des 2026, permintaan user; HANYA pengerjaan dari tes_kemajuan.html, S.kemajuan):
    klaster = Tes-1, Tes Umum = Tes-2. Saat waktu habis jawaban terkirim otomatis dengan pesan "Tes-N sudah terkirim ke server",
@@ -1929,7 +1942,7 @@ async function muatPantau(id,diam){const box=document.querySelector(`[data-sesi=
       `<div class="tbl-wrap"><table class="rekap" data-beku="2"><tr><th>#</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Sisa waktu</th><th>Nilai</th><th>Masuk</th><th>Keluar hal.</th><th></th></tr>`+
       (tampil.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nama)}${r.tamu?' <span class="pill warn">tamu</span>':""}</td><td>${kelasTampil(r,j.sesi&&j.sesi.ujian)}</td><td><span class="pk-pill ${r.c}">${r.st}</span>${r.tambah?` <span class="pill warn" title="Tambahan waktu khusus siswa ini">+${r.tambah} mnt</span>`:""}${r.n_masuk>1?` <span class="pill warn" title="Berapa kali siswa ini masuk (pindah HP/browser atau dilepas). Terlalu sering bisa berarti dibukakan orang lain.">masuk ${r.n_masuk}×</span>`:""}${!r.hasil&&r.disimpan_pada?`<div class="muted small">tersimpan ${jam(r.disimpan_pada)}</div>`:""}</td><td>${sisaWaktu(r,kini)}</td>`+
         `<td class="n">${r.hasil?`<span class="nilai ${r.hasil.nilai>=75?"t":r.hasil.nilai>=60?"s":"r"}">${r.hasil.nilai}</span>${tandaHasil(r.hasil)}`:"–"}</td><td>${r.masuk?jam(r.masuk.mulai):"–"}</td><td class="n">${r.hasil?(r.hasil.keluar||0)+"×":"–"}</td>`+
-        `<td>${r.nisn&&r.st==="Tidak aktif"?`<button class="ghost mini" data-lepas="${esc(r.nisn)}" title="Siswa ini boleh masuk lagi dari perangkat lain">Lepas</button>`:""}${bolehTambah&&r.nisn&&!r.tamu&&!r.hasil?` <button class="ghost mini" data-tambah="${esc(r.nisn)}" data-nama="${esc(r.nama)}" title="Tambah waktu khusus siswa ini, misalnya karena terlambat masuk atau HP bermasalah">+ Waktu</button>`:""}</td></tr>`).join("")||'<tr><td colspan="9" class="muted">Tidak ada.</td></tr>')+`</table></div>`+
+        `<td>${r.nisn&&r.st==="Tidak aktif"?`<button class="ghost mini" data-lepas="${esc(r.nisn)}" title="Siswa ini boleh masuk lagi dari perangkat lain">Lepas</button>`:""}${bolehTambah&&r.nisn&&!r.tamu&&!r.hasil?` <button class="ghost mini" data-tambah="${esc(r.nisn)}" data-nama="${esc(r.nama)}" title="Tambah waktu khusus siswa ini, misalnya karena terlambat masuk atau HP bermasalah">+ Waktu</button>`:""}${r.nisn?`<span data-seb="${esc(r.nisn)}" data-seb-nama="${esc(r.nama)}"></span>`:""}</td></tr>`).join("")||'<tr><td colspan="9" class="muted">Tidak ada.</td></tr>')+`</table></div>`+
       `<p class="ds-catatan"><b>Tidak aktif</b> = HP tidak memberi kabar lebih dari 3 menit (layar mati, sinyal hilang, atau pindah perangkat). <b>Lepas</b> (hanya muncul pada siswa <b>Tidak aktif</b>; siswa lain yang perlu pindah HP dicari lewat <b>Bantu siswa</b>) membuat siswa itu bisa masuk lagi dari perangkat lain; jawaban yang sudah tersimpan otomatis ikut pindah, dan waktunya tetap dihitung sejak pertama masuk (tambahan waktu untuk semua siswa lewat <b>+ Tambah</b> di kartu sesi). <b>Sisa waktu</b> dihitung dari jam server dan diperbarui tiap 20 detik; tekan <b>+ Waktu</b> sebelum habis, karena HP otomatis mengumpulkan saat waktunya habis. <b>+ Waktu</b> menambah waktu hanya untuk satu siswa, misalnya karena terlambat masuk: waktunya bertambah dan boleh melewati batas akhir sesi, sedangkan siswa lain tidak berubah. Isi angka negatif untuk mengurangi. <b>Tutup sekarang</b> mengakhiri semua, termasuk tambahan ini.</p>`;
     SE_PANTAU_HTML=box.innerHTML;gulir()}
   catch(e){box.innerHTML=`<span class="pill bad">${esc(e.message)}</span>`}}
@@ -2376,5 +2389,8 @@ window.addEventListener("DOMContentLoaded",()=>{
   });
 })();
 </script>
+<script src="/aplikasi-siswa/seb/izin.js?v=1"></script>
+<script>/* Tombol "Izinkan tutup" bagi siswa yang memakai Safe Exam Browser (14 Des 2026) */
+window.SebIzin && SebIzin.pasang({ app: "tka", rpc, pin: () => PIN, toast, kelas: "ghost mini" });</script>
 </body>
 </html>

@@ -90,6 +90,14 @@ const $ = (id) => document.getElementById(id);
 const SB = (() => { const c = window.TKA_SUPABASE || {}; const u = (c.url || "").trim().replace(/\/+$/, ""), k = (c.key || "").trim(); return u && k ? { url: u, key: k } : null; })();
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const KUNCI_SESI = "tka_v2_sesi", KUNCI_TUNGGU = "tka_v2_sesi_tunggu";   // sama dengan index.html (CFG.lsKey)
+/* Safe Exam Browser: tombol "Tutup aplikasi" di layar NISN (14 Des 2026); rincian di beranda/aplikasi-siswa/seb/tutup.js */
+if (window.SafeExamBrowser || /\bSEB\//.test(navigator.userAgent)) {
+  const baca = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }, sk = document.createElement("script");
+  const belum = () => { const s = baca(KUNCI_SESI), t = baca(KUNCI_TUNGGU); return s && s.token && !s.saved && !s.ujicoba ? s.token : (t && t.token) || ""; };
+  sk.src = "/aplikasi-siswa/seb/tutup.js?v=1";
+  sk.onload = () => SebTutup.pasang({ app: "tka", rpc, token: belum, kerja: () => !!belum(), masuk: () => ($("kotak-nisn").classList.contains("hidden") ? null : $("kotak-nisn")) });
+  document.head.append(sk);
+}
 
 async function rpc(fn, args) {
   if (!SB) throw new Error("Server belum diatur. Hubungi admin.");
