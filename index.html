@@ -931,6 +931,23 @@ async function apkTanda(isian){const A=window.MerdekaApp;if(!A||typeof A.tandaTa
 const diSEB = () => !!window.SafeExamBrowser || /\bSEB\//.test(navigator.userAgent);
 // Untuk aturan keluar: hanya bila SEB memberi Config Key (nama browser saja mudah dipalsukan).
 const SEBterkunci = () => { try { return /^[0-9a-f]{64}$/i.test(window.SafeExamBrowser.security.configKey || ""); } catch (e) { return false; } };
+/* Tombol "Selesai, tutup aplikasi" di Safe Exam Browser (14 Des 2026, permintaan user): hanya dipasang di layar selesai
+   (jawaban tersimpan di server / sesi kelas berakhir). Membuka quitURL berkas .seb → SEB menutup tanpa sandi pengawas.
+   Keluar di tengah ujian tetap perlu sandi. Dua ketukan; di peramban biasa & APK tidak tampil. */
+function tombolTutupSEB(wadah) {
+  if (!wadah || !diSEB() || wadah.querySelector(".tutup-seb")) return;
+  const w = document.createElement("div"), b = document.createElement("button"), k = document.createElement("div");
+  w.className = "tutup-seb"; w.style.cssText = "margin-top:14px;width:100%;text-align:center"; k.style.cssText = "font-size:13px;margin-top:6px;opacity:.8";
+  b.type = "button"; b.textContent = "Selesai, tutup aplikasi"; k.textContent = "Menutup Safe Exam Browser. Tidak perlu sandi pengawas.";
+  let yakin = 0;
+  b.onclick = () => {
+    if (Date.now() - yakin > 5000) { yakin = Date.now(); b.textContent = "Yakin? Tekan sekali lagi untuk menutup"; setTimeout(() => { if (Date.now() - yakin >= 5000) b.textContent = "Selesai, tutup aplikasi"; }, 5050); return; }
+    b.disabled = true; b.textContent = "Menutup…";
+    setTimeout(() => { b.disabled = false; yakin = 0; b.textContent = "Selesai, tutup aplikasi"; k.textContent = "Belum tertutup? Panggil pengawas untuk mengetik sandi keluar."; }, 4000);
+    location.href = "/aplikasi-siswa/seb/selesai.html";
+  };
+  w.append(b, k); wadah.append(w);
+}
 // Dibuka dari browser biasa: yang sudah punya aplikasi diarahkan membukanya, yang belum diberi tautan unduh (14 Des 2026)
 function petunjukAPK(m, apa) {
   m.textContent = apa + " ini wajib memakai Aplikasi Siswa, tidak bisa lewat Chrome atau browser lain.";
@@ -1396,7 +1413,7 @@ async function tawarBerantai(){if(!S||!S.pas||!S.pas.berantai||!S.token||S.ujico
   try{const i=await rpc("asm_berantai_istirahat",{p_token:tok,p_aksi:"mulai"});if(!S||S.token!==tok||!el.isConnected)return;hitung(i.sampai,Date.parse(i.sekarang)-Date.now())}
   catch(e){if(el.isConnected)polos()}}
 function renderResult(){const r=S.result;show("v-result");$("r-aksi").innerHTML=S.kemajuan&&!S.ujicoba?kemajuanAksi():S.ujicoba?'<button class="soft" id="btn-r-menu">‹ Kembali ke menu utama</button>':'<button class="ghost" id="btn-r-awal">Kembali ke halaman awal</button>';
-  if(S.kemajuan&&!S.ujicoba){}else if(S.ujicoba)$("btn-r-menu").onclick=()=>{try{localStorage.removeItem(CFG.lsKey)}catch(e){}S=null;$("resume-box").classList.add("hidden");bukaMenu()};else $("btn-r-awal").onclick=()=>{location.href=location.pathname};tawarBerantai();$("r-analisis").classList.remove("hidden");$("r-peta").classList.remove("hidden");
+  if(S.kemajuan&&!S.ujicoba){}else if(S.ujicoba)$("btn-r-menu").onclick=()=>{try{localStorage.removeItem(CFG.lsKey)}catch(e){}S=null;$("resume-box").classList.add("hidden");bukaMenu()};else $("btn-r-awal").onclick=()=>{location.href=location.pathname};if(S.saved&&!S.ujicoba)tombolTutupSEB($("r-aksi").parentNode);tawarBerantai();$("r-analisis").classList.remove("hidden");$("r-peta").classList.remove("hidden");
   $("r-nilai").textContent=r.nilai;$("r-ket").textContent=`${r.benar} dari ${r.n} soal benar · ${fmtT(S.payload.durasi)} · ${S.nama} (${S.kelas})`;
   // 9 Des 2026: benar/salah per nomor hanya dikirim server bila guru membuka kunci & pembahasan
   // 9 Des 2026: Asesmen Bersama — kunci & pembahasan tidak pernah dibuka selama asesmen berlangsung (server menolak)
