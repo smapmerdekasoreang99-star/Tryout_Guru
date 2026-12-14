@@ -640,7 +640,7 @@ button.ns-salin.ok{background:var(--good-soft);color:var(--good);border-color:va
         <label class="ds-isian"><span>Keluar lebih lama dari ini langsung dikunci</span><span class="ds-satuan"><input type="number" id="se-lama" min="0" max="600" inputmode="numeric"><em>detik</em></span><small>0 = mati. Bila diisi, 3 keluar singkat juga dihitung 1 kali keluar</small></label>
         <label class="ds-isian"><span>Kode buka kunci</span><input type="text" id="se-buka" autocomplete="off" spellcheck="false" placeholder="PIN guru/pengawas"><small>kosong = PIN guru, pengawas, atau operator</small></label>
       </div>
-      <label class="ds-baris"><span class="ds-l"><b>Wajib Aplikasi Siswa</b><span>Siswa hanya bisa masuk dari Aplikasi Siswa (APK Android). Siswa iPhone/laptop belum bisa masuk bila ini menyala.</span></span><span class="saklar"><input type="checkbox" role="switch" id="se-apk"><i></i></span></label>
+      <label class="ds-baris"><span class="ds-l"><b>Wajib Aplikasi Siswa</b><span>Siswa hanya bisa masuk dari Aplikasi Siswa (HP Android) atau Safe Exam Browser (laptop Windows dan iPhone; Mac masih diuji). Chrome dan browser lain ditolak.</span></span><span class="saklar"><input type="checkbox" role="switch" id="se-apk"><i></i></span></label>
       <label class="ds-baris"><span class="ds-l"><b>Izinkan tamu</b><span>Siswa yang belum terdaftar boleh masuk dengan nama dan kelas (memakai kode akses yang sama).</span></span><span class="saklar"><input type="checkbox" role="switch" id="se-tamu"><i></i></span></label>
     </details>
     <div class="row" style="margin-top:12px"><button id="btn-se-buka">Buka</button><button class="ghost" id="btn-se-batal">Batal</button></div>
@@ -956,7 +956,7 @@ function petunjukAPK(m, apa) {
   const hp = /Android/i.test(navigator.userAgent), ios = /iPhone|iPad/i.test(navigator.userAgent);
   const tautan = (alamat, teks) => { const a = document.createElement("a"); a.href = alamat; a.target = "_blank"; a.rel = "noopener"; a.textContent = teks;
     a.style.cssText = "display:inline-block;padding:4px 0;font-weight:700;color:inherit;text-decoration:underline"; return a; };
-  if (ios) { baris("iPhone atau iPad?", "Belum bisa dipakai untuk sesi ini. Beri tahu guru atau pengawas."); return; }
+  if (ios) { baris("iPhone atau iPad?", "").append(tautan("/aplikasi-siswa/seb/", "Buka halaman Safe Exam Browser"), ", lalu pilih aplikasinya di sana."); return; }
   if (!hp) baris("Laptop Windows atau Mac?", "").append(tautan("/aplikasi-siswa/seb/", "Buka halaman Safe Exam Browser"), ", lalu pilih aplikasinya di sana.");
   if (!hp) baris("HP Android?", "Buka aplikasi Merdeka Siswa dari layar HP dan masuk dari sana.");
   else baris("Sudah punya?", "Tutup Chrome, lalu buka aplikasi Merdeka Siswa dari layar HP dan masuk dari sana.");
@@ -1823,7 +1823,7 @@ function panelAwas(s){const w={...awasAtur(s.atur),...SE_AWAS_DRAFT};
     `<label class="ds-isian"><span>Abaikan keluar di bawah</span><span class="ds-satuan"><input type="number" data-aw="toleransi_keluar" min="0" max="120" inputmode="numeric" value="${esc(w.toleransi_keluar)}"><em>detik</em></span><small>hanya dicatat, tidak dihitung</small></label>`+
     `<label class="ds-isian"><span>Keluar lebih lama dari ini langsung dikunci</span><span class="ds-satuan"><input type="number" data-aw="lama_keluar" min="0" max="600" inputmode="numeric" value="${esc(w.lama_keluar)}"><em>detik</em></span><small>0 = mati; bila diisi, 3 keluar singkat = 1</small></label>`+
     `<label class="ds-isian"><span>Kode buka kunci</span><input type="text" data-aw="kode_buka" autocomplete="off" spellcheck="false" placeholder="PIN guru/pengawas" value="${esc(w.kode_buka)}"><small>kosong = PIN guru, pengawas, atau operator</small></label></div>`+
-    `<label class="ds-baris"><span class="ds-l"><b>Wajib Aplikasi Siswa</b><span>Siswa hanya bisa masuk dari Aplikasi Siswa (APK Android). Siswa iPhone/laptop belum bisa masuk bila ini menyala. Berlaku untuk siswa yang masuk sesudah disimpan.</span></span><span class="saklar"><input type="checkbox" role="switch" data-aw="wajib_apk" ${(w.wajib_apk===true||w.wajib_apk==="true")?"checked":""}><i></i></span></label>`+
+    `<label class="ds-baris"><span class="ds-l"><b>Wajib Aplikasi Siswa</b><span>Siswa hanya bisa masuk dari Aplikasi Siswa (HP Android) atau Safe Exam Browser (laptop Windows dan iPhone; Mac masih diuji). Chrome dan browser lain ditolak. Berlaku untuk siswa yang masuk sesudah disimpan.</span></span><span class="saklar"><input type="checkbox" role="switch" data-aw="wajib_apk" ${(w.wajib_apk===true||w.wajib_apk==="true")?"checked":""}><i></i></span></label>`+
     `<div class="row"><button data-a="awas-simpan">Simpan pengawasan</button><button class="ghost" data-a="awas">Batal</button></div>`+
     `<p class="se-cat">Siswa yang sedang mengerjakan memakai angka baru paling lambat 1 menit setelah disimpan; kode buka langsung berlaku. Hitungan keluar yang sudah terjadi tidak dihapus.</p></div>`}
 /* Bantu siswa lintas sesi (1 Des 2026): operator memantau dari pusat lewat HP. Tanpa kata cari = hanya yang perlu
