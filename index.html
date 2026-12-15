@@ -1198,12 +1198,16 @@ let APK_TENANG=0;   // Aplikasi Siswa (APK): sampai saat ini blur karena dialog 
 const ALARM_DETIK=2,PESAN_KELUAR="Dilarang keras, keluar halaman ini selama ujian !!!";
 let ALARM_CTX=null,ALARM_NODE=null;
 function siapAlarm(){try{if(!ALARM_CTX){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ALARM_CTX=new AC()}if(ALARM_CTX.state==="suspended")ALARM_CTX.resume().catch(()=>{})}catch(e){}}
-function bunyiAlarm(){if(!ALARM_CTX)return;hentiAlarm();try{const c=ALARM_CTX,o=c.createOscillator(),g=c.createGain(),t=c.currentTime;
+// 15 Des 2026: di APK 0.11+ alarm dibunyikan APK lewat aliran ALARM bervolume maksimum (volume HP kecil tidak lagi
+// membuat alarm pelan). APK lama / browser / SEB tetap memakai WebAudio.
+const alarmApk=()=>{const A=window.MerdekaApp;return A&&typeof A.alarm==="function"?A:null};
+function bunyiAlarm(){const A=alarmApk();if(A){try{A.alarm(ALARM_DETIK*1000)}catch(e){}try{if(navigator.vibrate)navigator.vibrate([500,250,500,250,500])}catch(e){}return}
+  if(!ALARM_CTX)return;hentiAlarm();try{const c=ALARM_CTX,o=c.createOscillator(),g=c.createGain(),t=c.currentTime;
   o.type="square";g.gain.value=0.35;o.connect(g);g.connect(c.destination);
   const n=Math.ceil(ALARM_DETIK/0.5);for(let i=0;i<n;i++)o.frequency.setValueAtTime(i%2?660:990,t+i*0.5);
   o.start(t);o.stop(t+n*0.5);ALARM_NODE=o;o.onended=()=>{if(ALARM_NODE===o)ALARM_NODE=null}}catch(e){}
   try{if(navigator.vibrate)navigator.vibrate([500,250,500,250,500])}catch(e){}}
-function hentiAlarm(){if(ALARM_NODE){try{ALARM_NODE.stop()}catch(e){}ALARM_NODE=null}}
+function hentiAlarm(){const A=alarmApk();if(A){try{A.hentiAlarm()}catch(e){}}if(ALARM_NODE){try{ALARM_NODE.stop()}catch(e){}ALARM_NODE=null}}
 function batasKeluar(){const st=(S&&S.pk&&S.pk.settings)||{};return st.maks_keluar===undefined?5:+st.maks_keluar}
 function toleransiKeluar(){const st=(S&&S.pk&&S.pk.settings)||{};return st.toleransi_keluar===undefined?10:+st.toleransi_keluar}
 // Asesmen Bersama (9 Des 2026): keluar LEBIH LAMA dari ini langsung mengunci (Pengaturan → "Keluar lebih lama dari ... langsung dikunci").
